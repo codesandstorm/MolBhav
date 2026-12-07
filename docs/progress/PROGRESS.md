@@ -1,0 +1,42 @@
+# Sprint progress log
+
+The 48-hour sprint: screenshot or email in, explained negotiation playbook out, deployed. Append one entry after every merged PR: hours, what changed, what is next. Numbers only from a test run or a measurement, each with its command. No accuracy, F1 or kappa figure appears here unless it comes from the frozen-test evaluation.
+
+Earlier phases (A to C1) are logged in [docs/product/progress_log.md](../product/progress_log.md).
+
+## Baseline (pre-flight), 2026-12-07 22:37 +0530, main at `30c4d41`
+
+On Windows, after `npm ci`:
+
+| Check | Command | Result |
+|---|---|---|
+| Unit and property tests | `npm test` | 37 files, 1,030 passed, 1 skipped, 0 failed |
+| — app | | 8 files, 40 passed |
+| — site | | 8 files, 44 passed |
+| — analyser | | 3 files, 204 passed |
+| — engine | | 3 files, 64 passed |
+| — gold | | 9 files, 62 passed, 1 skipped (the frozen-split hash check: no split yet) |
+| — planner | | 5 files, 526 passed |
+| — tokens | | 1 file, 90 passed |
+| Hand-verified examples | `npm run test:hand` | 14 passed (13 examples and the count check) |
+| App e2e | `CI=1 npm run test:e2e -w apps/app` | 19 passed (5.9 min) |
+| Site e2e and budgets | `CI=1 npm run test:e2e -w apps/site` | 26 passed (2.5 min) |
+| Lint | `npm run lint` | pass |
+| Typecheck | `npm run typecheck` | pass |
+| Format | `npm run format:check` | pass on tracked files; locally it flags only an untracked, uncommitted backup folder that CI does not have |
+| App build | `npm run build -w apps/app` | JS 335.15 kB (gzip 107.09 kB); CSS 32.89 kB (gzip 6.54 kB); analyser worker 27.39 kB; PWA precache 7 entries (387.05 KiB) |
+
+Site budgets, from this site e2e run (`apps/site/.budget/report.json`, 29 runs, local, throttled mobile profile). All pass.
+
+| Metric | Median | Budget |
+|---|---|---|
+| HTML + CSS (gzip) | 18.2 KB | 50 KB |
+| Everything before interaction | 234.7 KB | 300 KB |
+| Hero 3D JS after first scroll (gzip) | 239.8 KB | 350 KB |
+| LCP, lab-throttled (min 508, max 812) | 560 ms | 2,500 ms |
+| CLS before interaction | 0.001 | 0.1 |
+| TBT before interaction (max 136) | 14 ms | 200 ms |
+| TBT in the 3 s after the first scroll | 371 ms | none set |
+| First scroll → scene live | 3,337 ms | none set |
+
+Ports 4173, 4180, 4181 and 4321 were free before and after the run.

@@ -15,7 +15,7 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "dev": "npm run dev -w apps/app",
-    "test": "npm run test --workspaces --if-present",
+    "test": "node scripts/check-boundaries.ts && node --test scripts/*.test.ts && npm run test --workspaces --if-present",
     "test:hand": "npm run test:hand -w packages/engine",
     "test:e2e": "npm run test:e2e -w apps/app && npm run test:e2e -w apps/site",
     "build": "npm run build --workspaces --if-present",
