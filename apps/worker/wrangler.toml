@@ -1,0 +1,18 @@
+# MolBhav API Worker (track T4). Deployed by T7 only; never `wrangler deploy` from a track branch.
+name = "molbhav-worker"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Cloudflare Workers AI through the binding: no API key and no secret.
+[ai]
+binding = "AI"
+
+[vars]
+# the only origin allowed to call the API (CORS). A local default: T7 sets the deployed app origin.
+SITE_ORIGIN = "http://localhost:4173"
+# which Provider adapter answers /v1/draft (apps/worker/src/provider.ts)
+PROVIDER = "workers-ai"
+# the Workers AI text model id
+MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"
+# estimated Neurons the Worker may spend per UTC day before it answers with the template fallback
+DAILY_NEURON_BUDGET = "9000"
