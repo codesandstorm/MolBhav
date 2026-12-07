@@ -1,0 +1,88 @@
+/* S1–S3 extraction screens: tokens only, dark, 44 px targets, 360 px first. */
+.bubbles {
+  display: grid;
+  gap: var(--mb-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bubble {
+  max-width: 92%;
+  padding: var(--mb-space-3) var(--mb-space-4);
+  border: 1px solid var(--mb-color-border);
+  border-radius: var(--mb-radius-lg);
+  background: var(--mb-color-surface-raised);
+}
+.bubble-client {
+  justify-self: start;
+}
+.bubble-me {
+  justify-self: end;
+  background: var(--mb-color-surface);
+}
+.bubble-head,
+.bubble-actions,
+.sender-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mb-space-2);
+}
+.bubble-head {
+  justify-content: space-between;
+}
+.toggle {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--mb-space-3);
+  border: 1px solid var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-pill);
+  background: transparent;
+  color: var(--mb-color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.toggle[aria-pressed='true'] {
+  background: var(--mb-color-chip-bg);
+  color: var(--mb-color-chip-text);
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--mb-color-focus);
+}
+.amt {
+  border-radius: var(--mb-radius-sm);
+  background: var(--mb-color-warning-bg);
+  color: var(--mb-color-warning-text);
+}
+.amt-ok {
+  background: var(--mb-color-chip-bg);
+  color: var(--mb-color-chip-text);
+}
+.ocr-low {
+  text-decoration: underline wavy var(--mb-color-danger);
+}
+.bubble-check,
+.bubble-warn {
+  font-size: var(--mb-text-sm);
+  color: var(--mb-color-warning-text);
+}
+.amounts {
+  display: grid;
+  gap: var(--mb-space-3);
+  margin: var(--mb-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.amount-meta {
+  margin-inline-start: var(--mb-space-2);
+  font-size: var(--mb-text-sm);
+  color: var(--mb-color-text-muted);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
