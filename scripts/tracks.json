@@ -1,0 +1,111 @@
+{
+  "$comment": "File ownership per sprint track (docs/product/19_sprint_contract.md §3). Checked by scripts/check-boundaries.ts on every PR from a phase-t<n>-* branch. Change this file only in a contract PR.",
+  "contract": [
+    "packages/explain/**",
+    "packages/thread/package.json",
+    "packages/thread/tsconfig.json",
+    "packages/thread/vitest.config.ts",
+    "packages/thread/src/types.ts",
+    "packages/thread/src/guards.ts",
+    "packages/thread/src/index.ts",
+    "packages/thread/test/contract.test.ts",
+    "scripts/tracks.json",
+    "scripts/check-boundaries.ts",
+    "scripts/check-boundaries.test.ts",
+    "docs/product/19_sprint_contract.md",
+    "package.json"
+  ],
+  "locked": [
+    "packages/engine/test/hand_verified.json",
+    "packages/tokens/src/**",
+    "ml/gold/data/**",
+    ".github/**"
+  ],
+  "shared": [
+    "package-lock.json",
+    "docs/progress/PROGRESS.md",
+    "docs/product/11_claims_register.md"
+  ],
+  "tracks": {
+    "t1": {
+      "name": "input and extraction",
+      "owns": [
+        "apps/app/src/extract/**",
+        "apps/app/src/ocr.worker.ts",
+        "apps/app/test/extract/**",
+        "apps/app/test/fixtures/**",
+        "apps/app/public/ocr/**",
+        "apps/app/scripts/**",
+        "apps/app/package.json",
+        "apps/app/vite.config.ts",
+        "scripts/fixtures/**"
+      ]
+    },
+    "t2": {
+      "name": "thread model and playbook",
+      "owns": ["packages/thread/src/**", "packages/thread/test/**"]
+    },
+    "t3": {
+      "name": "explainability",
+      "owns": [
+        "packages/engine/src/explain.ts",
+        "packages/engine/src/index.ts",
+        "packages/engine/test/explain*.test.ts",
+        "packages/engine/package.json",
+        "packages/analyser/src/explain.ts",
+        "packages/analyser/src/index.ts",
+        "packages/analyser/test/explain*.test.ts",
+        "packages/analyser/package.json",
+        "packages/planner/src/explain.ts",
+        "packages/planner/src/index.ts",
+        "packages/planner/test/explain*.test.ts",
+        "packages/planner/package.json",
+        "apps/app/src/components/Why*.tsx",
+        "apps/app/src/components/why*.ts",
+        "apps/app/test/why*.test.ts",
+        "apps/app/test/why*.test.tsx"
+      ]
+    },
+    "t4": {
+      "name": "backend worker",
+      "owns": ["apps/worker/**"]
+    },
+    "t5": {
+      "name": "ML pipeline",
+      "owns": [
+        "ml/model/**",
+        "packages/analyser/src/model/**",
+        "packages/analyser/test/model*.test.ts",
+        "packages/analyser/package.json"
+      ]
+    },
+    "t6": {
+      "name": "frontend flow",
+      "owns": [
+        "apps/app/src/**",
+        "apps/app/e2e/**",
+        "apps/app/test/**",
+        "apps/app/index.html",
+        "apps/app/public/**",
+        "apps/app/package.json",
+        "apps/app/playwright.config.ts",
+        "docs/product/screens/**"
+      ]
+    },
+    "t7": {
+      "name": "deploy",
+      "owns": [
+        "apps/app/public/_headers",
+        "apps/site/public/_headers",
+        "apps/app/wrangler.toml",
+        "apps/site/wrangler.toml",
+        "apps/worker/wrangler.toml",
+        "apps/app/vite.config.ts",
+        "apps/site/astro.config.mjs",
+        "scripts/smoke-deployed.mjs",
+        "docs/product/16_deploy.md",
+        "docs/report/**"
+      ]
+    }
+  }
+}
