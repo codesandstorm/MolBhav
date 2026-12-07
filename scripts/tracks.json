@@ -7,7 +7,6 @@
     "packages/thread/vitest.config.ts",
     "packages/thread/src/types.ts",
     "packages/thread/src/guards.ts",
-    "packages/thread/src/index.ts",
     "packages/thread/test/contract.test.ts",
     "scripts/tracks.json",
     "scripts/check-boundaries.ts",
