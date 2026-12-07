@@ -51,7 +51,7 @@ Helpers:
 **Contract** (contract PRs only):
 
 - `packages/explain/**`
-- `packages/thread/src/types.ts`, `guards.ts`, `index.ts`, and its package files
+- `packages/thread/src/types.ts` and `guards.ts`, and its package files (T2 owns `index.ts`, to export its modules)
 - `packages/thread/test/contract.test.ts`
 - `scripts/tracks.json`, `scripts/check-boundaries.ts` and its test
 - this document

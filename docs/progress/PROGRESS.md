@@ -56,3 +56,9 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
   - `npm run test:hand`: 14 passed, unchanged.
 - **CI:** lint, typecheck and test green on run 47875540604. The boundary step logged "not a track branch; not checked".
 - **Next:** T2 and T3 run in parallel worktrees, and merge first. Then T1 and T6, then T4, T5 and T7.
+
+## PR (contract fix): `phase-s1-contract-index`
+
+- **Hours:** about 0.1.
+- **Changed:** `packages/thread/src/index.ts` moves from the contract to T2's owned paths, so T2 can export its modules. `types.ts` and `guards.ts` stay in the contract, and `contract.test.ts` still imports both through `index.ts`.
+- **Next:** the T1 to T7 track sessions start from main.
