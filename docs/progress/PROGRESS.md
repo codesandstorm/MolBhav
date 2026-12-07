@@ -40,3 +40,19 @@ Site budgets, from this site e2e run (`apps/site/.budget/report.json`, 29 runs, 
 | First scroll → scene live | 3,337 ms | none set |
 
 Ports 4173, 4180, 4181 and 4321 were free before and after the run.
+
+## PR #6: contract (`phase-s0-contract`), merged 2026-12-07
+
+- **Hours:** about 0.5 (pre-flight and contract, 22:20 to 22:50 +0530).
+- **Changed:**
+  - `@molbhav/explain`: the trace format, with five labels, two languages, validation, `chain` and `untraced`.
+  - `@molbhav/thread`: types, plus the `FloorSafe` and `SafePrice` brands.
+  - `scripts/check-boundaries.ts` and `scripts/tracks.json`: file ownership per track, run first in `npm test`.
+  - `docs/product/19_sprint_contract.md`.
+  - No numeric code changed.
+- **Tests:**
+  - `npm test`: 1,044 workspace tests passed, 1 skipped. That is 1,030 from before, plus explain 7 and thread 7.
+  - Boundary script: 6 node:test cases.
+  - `npm run test:hand`: 14 passed, unchanged.
+- **CI:** lint, typecheck and test green on run 47875540604. The boundary step logged "not a track branch; not checked".
+- **Next:** T2 and T3 run in parallel worktrees, and merge first. Then T1 and T6, then T4, T5 and T7.
