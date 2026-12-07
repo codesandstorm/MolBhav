@@ -10,7 +10,8 @@
     "./labels": "./src/labels.ts",
     "./format": "./src/format.ts",
     "./client": "./src/client.ts",
-    "./serve": "./src/serve.ts"
+    "./serve": "./src/serve.ts",
+    "./model": "./src/model/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
