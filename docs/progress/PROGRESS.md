@@ -62,3 +62,13 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
 - **Hours:** about 0.1.
 - **Changed:** `packages/thread/src/index.ts` moves from the contract to T2's owned paths, so T2 can export its modules. `types.ts` and `guards.ts` stay in the contract, and `contract.test.ts` still imports both through `index.ts`.
 - **Next:** the T1 to T7 track sessions start from main.
+
+## PR (contract update): `phase-s2-contract-privacy`
+
+- **Hours:** about 0.1.
+- **Changed** (owner's sprint update):
+  - The opt-in AI call sends only a structured brief: move, objection, confirmed numbers, chosen option, language, tone. It sends no client text and no free text.
+  - The default provider is Workers AI, through the AI binding.
+  - T4 owns `docs/privacy.md`.
+  - T4 merges a Worker skeleton early, so T7 can deploy early.
+  - Track branches update with `git merge origin/main`.

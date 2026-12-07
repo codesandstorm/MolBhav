@@ -67,7 +67,7 @@
     },
     "t4": {
       "name": "backend worker",
-      "owns": ["apps/worker/**"]
+      "owns": ["apps/worker/**", "docs/privacy.md"]
     },
     "t5": {
       "name": "ML pipeline",
