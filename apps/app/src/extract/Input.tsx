@@ -85,6 +85,10 @@ export function Input({
           Add screenshots of the chat, the emails, or paste the messages. They are read on this
           device and never leave it.
         </p>
+        <p className="privacy-line" data-rule="">
+          <span className="lock" aria-hidden="true" />
+          Your chat is read on this device only. It is never uploaded or stored.
+        </p>
       </header>
 
       <Glass>
