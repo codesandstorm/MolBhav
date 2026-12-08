@@ -2,14 +2,17 @@
 name = "molbhav-worker"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
+# served at https://molbhav-worker.<account subdomain>.workers.dev (docs/product/16_deploy.md)
+workers_dev = true
 
 # Cloudflare Workers AI through the binding: no API key and no secret.
 [ai]
 binding = "AI"
 
 [vars]
-# the only origin allowed to call the API (CORS). A local default: T7 sets the deployed app origin.
-SITE_ORIGIN = "http://localhost:4173"
+# the only origin allowed to call the API (CORS): the deployed app (docs/product/16_deploy.md).
+# For local work: npx wrangler dev --var SITE_ORIGIN:http://localhost:4173
+SITE_ORIGIN = "https://molbhav-app.pages.dev"
 # which Provider adapter answers /v1/draft (apps/worker/src/provider.ts)
 PROVIDER = "workers-ai"
 # the Workers AI text model id; it must have a Neuron price in src/budget.ts or it is never called
