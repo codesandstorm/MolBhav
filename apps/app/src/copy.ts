@@ -12,9 +12,16 @@ export const copy = {
     headlineEmphasis: 'a number you can defend.',
     sub: 'Calculate your floor, read your client’s reply, and choose a counter that trades instead of caves.',
     example: 'Try an example deal',
+    sample: 'Try a sample conversation',
+    sampleNote:
+      'The sample is an invented client chat built into the app: no upload and no internet needed.',
     start: 'Start my deal',
     ageLine: 'MolBhav is for freelancers aged 18 or over.',
     privacy: 'Your deals stay on this device. Nothing you type is sent to us.',
+  },
+  sample: {
+    banner:
+      'Sample data: an invented client chat and the example deal, read on this device. Nothing is sent.',
   },
   setup: {
     title: 'Your deal',

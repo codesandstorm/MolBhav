@@ -19,7 +19,7 @@ import { Labelled } from '../components/Labelled.tsx';
 import { Button, Glass, Toast } from '../components/ui.tsx';
 import { Choice } from '../screens/Setup.tsx';
 import { flow } from './copy.ts';
-import { briefJson, improveWording } from './seams.ts';
+import { briefJson, improveWording, type WordingResult } from './seams.ts';
 
 /**
  * S7 "Draft and check" (Phase C1 drafts, plus the opt-in AI wording). The draft is a template filled with the option's numbers
@@ -95,7 +95,11 @@ export function Draft({
   const sendBrief = async () => {
     if (request === null) return;
     setAi({ s: 'sending' });
-    const r = await improveWording(request);
+    // any failure (offline, a timeout, the Worker down) keeps the template: never an error screen
+    const r: WordingResult = await improveWording(request).catch(() => ({
+      ok: false,
+      reason: 'network',
+    }));
     if (!r.ok) {
       // T4's client re-checked the wording on the device and refused it: show which numbers
       if (r.draft !== undefined) {

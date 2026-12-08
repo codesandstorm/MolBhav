@@ -109,7 +109,7 @@ export const flow = {
     useTemplate: 'Use the template instead',
     rejected:
       'The AI wording was not used because its numbers did not pass the check. Your template draft is unchanged.',
-    network: 'Couldn’t reach the wording service. Your template draft is unchanged.',
+    network: 'Offline wording: the AI service didn’t answer, so your template draft is kept.',
     unavailable: 'AI wording is only for drafts built from one of your replies.',
   },
   copyBlocked: 'Fix the numbers above before you copy: the check failed.',

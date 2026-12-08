@@ -29,12 +29,14 @@ function MiniLadder() {
 export function Welcome({
   deals,
   onExample,
+  onSample,
   onStart,
   onOpen,
   onReader,
 }: {
   deals: StoredDeal[];
   onExample: () => void;
+  onSample: () => void;
   onStart: () => void;
   onOpen: (d: StoredDeal) => void;
   onReader: () => void;
@@ -52,11 +54,15 @@ export function Welcome({
             <Button variant="primary" onClick={onStart}>
               {copy.welcome.start}
             </Button>
+            <Button onClick={onSample}>{copy.welcome.sample}</Button>
             <Button onClick={onExample}>{copy.welcome.example}</Button>
             <Button variant="quiet" onClick={onReader}>
               {copy.reader.welcomeButton}
             </Button>
           </div>
+          <p className="note" data-rule="">
+            {copy.welcome.sampleNote}
+          </p>
         </div>
         <MiniLadder />
       </div>

@@ -40,6 +40,7 @@ import { Stepper, type Step } from './flow/Stepper.tsx';
 import { WhyProvider } from './flow/ExplainDrawer.tsx';
 import { Input } from './extract/Input.tsx';
 import type { ExtractResult } from './extract/extract.ts';
+import { readSample, wantsSample } from './extract/sample.ts';
 import { Review } from './extract/Review.tsx';
 import type { Identity } from './extract/sender.ts';
 import { S4Understand } from './flow/S4Understand.tsx';
@@ -117,6 +118,8 @@ export function App() {
   const [whyOpen, setWhyOpen] = useState(false);
   const [prefs, setPrefsState] = useState<ReplyPrefs>(emptyPrefs);
   const [draft, setDraft] = useState<DraftSession | null>(null);
+  /** the built-in sample conversation is on screen (labelled as sample data throughout) */
+  const [sample, setSample] = useState(false);
   const setPrefs = (p: Partial<ReplyPrefs>) => setPrefsState((x) => ({ ...x, ...p }));
   const setOverrides = (o: Partial<ReadOverrides>) => setOverridesState((x) => ({ ...x, ...o }));
 
@@ -173,6 +176,7 @@ export function App() {
   // ---------------------------------------------------------------- S1–S3
 
   const openInput = (from: Screen) => {
+    setSample(false);
     setInputFrom(from);
     setScreen('input');
   };
@@ -187,6 +191,22 @@ export function App() {
     if (screen === 'input' || screen === 'review')
       document.querySelector<HTMLElement>('main .screen h2')?.focus();
   }, [screen]);
+  // the sample: an invented chat read by the paste path (no upload, OCR or network) and the
+  // example deal's ladder, straight to S3 so the whole flow S1–S7 can be shown offline
+  const showSample = (r: ExtractResult) => {
+    setThread(r.thread);
+    setSample(true);
+    setInputFrom('welcome');
+    void calculate(exampleForm, null, 'review');
+  };
+  const startSample = () => void readSample().then(showSample);
+  useEffect(() => {
+    if (!wantsSample()) return;
+    history.replaceState(null, '', location.pathname);
+    void readSample().then(showSample);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on the deep link
+  }, []);
+
   const onRead = (r: ExtractResult) => {
     if (!onInputScreen.current) return;
     setThread(r.thread);
@@ -363,6 +383,7 @@ export function App() {
     deal?.reply && result && deal.reply.ladderKey === ladderKey(result) ? deal.reply : null;
 
   const startSetup = (after: Screen = 'ladder') => {
+    setSample(false);
     setForm(emptyForm);
     setDeal(null);
     setErrors({});
@@ -384,11 +405,17 @@ export function App() {
       />
       <main className="main" data-screen={screen}>
         {step !== undefined && <Stepper current={whyOpen ? 6 : step} />}
+        {sample && step !== undefined && step > 1 && (
+          <p className="note sample-note" data-sample="" data-rule="">
+            {copy.sample.banner}
+          </p>
+        )}
         {screen === 'welcome' && (
           <Welcome
             deals={deals}
             onStart={() => startSetup()}
             onExample={() => void calculate(exampleForm, null)}
+            onSample={startSample}
             onOpen={(d) => void calculate(d.form, d.id)}
             onReader={() => openInput('welcome')}
           />
