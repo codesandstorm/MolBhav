@@ -798,6 +798,14 @@ details[open] > summary .disclosure-icon {
 .privacy-note p {
   margin: 0;
 }
+.site-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mb-color-accent);
+  font-weight: var(--mb-weight-strong);
+  text-underline-offset: 0.25em;
+}
 .privacy-line {
   display: flex;
   gap: var(--mb-space-3);

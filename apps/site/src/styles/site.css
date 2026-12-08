@@ -321,6 +321,12 @@ h1 em {
   font-size: var(--mb-text-lg);
   color: var(--mb-color-text-muted);
 }
+.cta-note {
+  margin: var(--mb-space-3) 0 0;
+  max-width: 34rem;
+  font-size: var(--mb-text-sm);
+  color: var(--mb-color-text-muted);
+}
 .ctas {
   display: flex;
   flex-wrap: wrap;
@@ -861,6 +867,9 @@ h1 em {
 .final .lede {
   max-width: 32rem;
   margin-inline: auto;
+}
+.final-sample {
+  margin: var(--mb-space-4) 0 0;
 }
 .final-line {
   position: relative;

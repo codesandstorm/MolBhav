@@ -38,8 +38,16 @@ test.describe('showcase: text first and true copy', () => {
     await expect(page.locator('.hinglish')).toHaveAttribute('lang', 'hi-Latn');
     // one primary button in the hero
     await expect(page.locator('.hero .button-primary')).toHaveCount(1);
-    await expect(page.locator('.hero .button-primary')).toHaveText(/Start a deal/);
-    await expect(page.locator('.hero .button-primary')).toHaveAttribute('href', /app/);
+    await expect(page.locator('.hero .button-primary')).toHaveText(/Open the app/);
+    await expect(page.locator('.hero .button-primary')).toHaveAttribute(
+      'href',
+      'https://molbhav-app.pages.dev/',
+    );
+    // the one link for a demo: the app's built-in sample conversation
+    await expect(page.getByRole('link', { name: 'Try the sample', exact: true })).toHaveAttribute(
+      'href',
+      'https://molbhav-app.pages.dev/#sample',
+    );
     await expect(page.getByRole('link', { name: 'See how it works' })).toHaveAttribute(
       'href',
       '#how',
@@ -127,13 +135,13 @@ test.describe('showcase: text first and true copy', () => {
     );
   });
 
-  test('nav lists only what exists: How it works, Privacy, Try it', async ({ page }) => {
+  test('nav lists only what exists: How it works, Privacy, Open the app', async ({ page }) => {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Main' });
     expect((await nav.getByRole('link').allTextContents()).map((t) => t.trim())).toEqual([
       'How it works',
       'Privacy',
-      'Try it',
+      'Open the app',
     ]);
     await expect(page.locator('#how')).toHaveCount(1);
     await expect(page.locator('#privacy')).toHaveCount(1);
@@ -461,7 +469,7 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
   }) => {
     await page.goto('/');
     const order: string[] = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 14; i++) {
       await page.keyboard.press('Tab');
       const info = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement;
@@ -484,16 +492,18 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
       'MolBhav',
       'How it works',
       'Privacy',
-      'Try it',
-      'Start a deal',
+      'Open the app',
+      'Open the app',
+      'Try the sample',
       'See how it works',
       'Read exactly what is sent',
-      'Start a deal', // the final call to action
+      'Open the app', // the final call to action
+      'Or try the sample conversation',
       'How it works',
       'Privacy',
-      'Try it',
+      'Open the app',
     ]);
-    for (let i = 0; i < 11; i++) await page.keyboard.press('Shift+Tab');
+    for (let i = 0; i < 13; i++) await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Enter'); // the skip link
     expect(await page.evaluate(() => document.activeElement?.id)).toBe('main');
   });
@@ -632,5 +642,25 @@ test.describe('showcase: reveals', () => {
       await expect(still.locator(sel)).toHaveCSS('transform', 'none');
     }
     await ctx.close();
+  });
+});
+
+test.describe('sharing and install', () => {
+  test('title, favicon, touch icon and an Open Graph preview that the site serves', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page).toHaveTitle('MolBhav: know your floor, name your price');
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(og).toBe('https://molbhav-es8.pages.dev/og.png');
+    for (const [path, type] of [
+      ['/og.png', 'image/png'],
+      ['/icon.svg', 'image/svg+xml'],
+      ['/apple-touch-icon.png', 'image/png'],
+    ] as const) {
+      const res = await page.request.get(path);
+      expect(res.ok(), path).toBe(true);
+      expect(res.headers()['content-type'], path).toContain(type);
+    }
   });
 });

@@ -37,11 +37,18 @@ export const sureWords = (u: Understanding) =>
         ? t.sure.mid(pct(u.confidence))
         : t.sure.low(pct(u.confidence));
 
+/** the moves after "They": plural verbs ("They name a price…"), not the radio labels */
+const theyDo: Record<keyof typeof moves, string> = {
+  PRICE_POSITION: 'name a price or ask for one',
+  PUSHBACK: 'push back on the price',
+  CONCESSION: 'move towards you',
+  INFO_REQUEST: 'ask for information',
+  ACCEPT: 'agree',
+  OTHER: 'say something else',
+};
+
 export const plainSummary = (u: Understanding): string => {
-  const what =
-    u.move === null
-      ? 'We couldn’t tell what they are doing'
-      : `They ${moves[u.move].toLowerCase()}`;
+  const what = u.move === null ? 'We couldn’t tell what they are doing' : `They ${theyDo[u.move]}`;
   const why = u.objection === null ? '' : `, because of ${objections[u.objection].toLowerCase()}`;
   const amount = u.amount === null ? '' : `. Their number: ${formatINR(u.amount)}`;
   return `${what}${why}${amount}.`;

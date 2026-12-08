@@ -17,6 +17,7 @@ export const copy = {
       'The sample is an invented client chat built into the app: no upload and no internet needed.',
     start: 'Start my deal',
     ageLine: 'MolBhav is for freelancers aged 18 or over.',
+    about: 'What MolBhav is, and how it keeps your chat private',
     privacy: 'Your deals stay on this device. Nothing you type is sent to us.',
   },
   sample: {
