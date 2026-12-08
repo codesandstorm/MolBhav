@@ -37,7 +37,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',
-      includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'icon-192.png'],
       // Offline core flow (setup, ladder, paste, analyse, playbook, draft): the page, every
       // bundled script and style (the analyser Worker included), the icon and the manifest are
       // precached. OCR files under /ocr/ (engine, wasm, language data) are large and only needed
@@ -57,11 +57,21 @@ export default defineConfig({
         name: 'MolBhav',
         short_name: 'MolBhav',
         description: 'Price-talk prep for Indian freelancers. Your deals stay on this device.',
-        theme_color: '#0F0D0E',
-        background_color: '#0F0D0E',
+        theme_color: '#060B0A',
+        background_color: '#060B0A',
         display: 'standalone',
         start_url: '/',
-        icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        icons: [
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          {
+            src: 'icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
       },
     }),
   ],
