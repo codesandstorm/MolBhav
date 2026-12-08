@@ -1,8 +1,10 @@
 /**
- * The showcase's product shot: the real app's ladder screen, with the app's own made-up
- * example deal, at phone size. Writes public/product/app-ladder.webp and its manifest
- * (src/lib/product-shot.json: size, source screen and a hash of that screen's source files).
- * Not part of the site build. Re-run it whenever the app's ladder screen changes:
+ * The showcase's product shots: three real app screens at phone size, all on the app's own
+ * made-up example deal. ladder: the price ladder. review: S3, T1's synthetic chat screenshot
+ * as the app's own OCR read it. playbook: S5, the playbook for that conversation. Writes
+ * public/product/app-<id>.webp and the manifest src/lib/product-shot.json (size, screen, the
+ * fixture used and a hash of each screen's source files).
+ * Not part of the site build. Re-run it whenever one of those app screens changes:
  *   npm run shots:product
  * That builds the app, serves it on a free local port (4174), takes the shot and stops the
  * server. Set APP=http://… to shoot an app that is already being served instead.
@@ -12,10 +14,17 @@ import { chromium } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SHOT_SCREEN, shotSourceHash } from './shot-source.ts';
+import {
+  fixtureImage,
+  REVIEW_FIXTURE,
+  SHOT_IDS,
+  shotSourceHash,
+  type ShotId,
+} from './shot-source.ts';
 
 const site = join(import.meta.dirname, '..');
 const LIMIT_KB = 80;
+const SMALL = 480; // px wide
 const PORT = 4174;
 
 let server: ChildProcess | null = null;
@@ -54,48 +63,86 @@ try {
     reducedMotion: 'reduce',
   });
   const page = await ctx.newPage();
+  const enc = await ctx.newPage();
+  const settle = async () => {
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(200);
+  };
+  // encode in the page: PNG → canvas → WebP
+  const webp = async (png: Buffer, width = 0) => {
+    const { data, w, h } = await enc.evaluate(
+      async ([b64, width]) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${b64}`;
+        await img.decode();
+        const c = document.createElement('canvas');
+        c.width = width || img.naturalWidth;
+        c.height = Math.round((img.naturalHeight * c.width) / img.naturalWidth);
+        const g = c.getContext('2d')!;
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(img, 0, 0, c.width, c.height);
+        return { data: c.toDataURL('image/webp', 0.78), w: c.width, h: c.height };
+      },
+      [png.toString('base64'), width] as const,
+    );
+    if (!data.startsWith('data:image/webp')) throw new Error('this browser cannot encode WebP');
+    return { bytes: Buffer.from(data.split(',')[1]!, 'base64'), w, h };
+  };
+  const pngs = {} as Record<ShotId, Buffer>;
+
   await page.goto(APP);
   await page.getByRole('button', { name: 'Try an example deal' }).click();
   await page.getByRole('heading', { name: 'Your price ladder' }).waitFor();
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  await page.mouse.move(0, 0);
-  const png = await page.screenshot({ type: 'png' });
+  await settle();
+  pngs.ladder = await page.screenshot({ type: 'png' });
 
-  // encode in the page: PNG → canvas → WebP
-  const enc = await ctx.newPage();
-  const { data, w, h } = await enc.evaluate(async (b64) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${b64}`;
-    await img.decode();
-    const c = document.createElement('canvas');
-    c.width = img.naturalWidth;
-    c.height = img.naturalHeight;
-    c.getContext('2d')!.drawImage(img, 0, 0);
-    return { data: c.toDataURL('image/webp', 0.78), w: c.width, h: c.height };
-  }, png.toString('base64'));
-  await browser.close();
+  await page.getByRole('button', { name: 'MolBhav' }).click();
+  await page.getByRole('button', { name: 'Add a client conversation' }).click();
+  await page.locator('input[type=file]').first().setInputFiles(fixtureImage());
+  await page.getByRole('button', { name: 'Read messages' }).click();
+  await page.getByRole('heading', { name: 'Check what was read' }).waitFor({ timeout: 90_000 });
+  await settle();
+  pngs.review = await page.screenshot({ type: 'png' });
 
-  if (!data.startsWith('data:image/webp')) throw new Error('this browser cannot encode WebP');
-  const bytes = Buffer.from(data.split(',')[1]!, 'base64');
-  if (bytes.length / 1024 > LIMIT_KB)
-    throw new Error(`product shot is ${(bytes.length / 1024).toFixed(0)} KB (limit ${LIMIT_KB})`);
+  const confirm = page.getByRole('button', { name: 'Confirm', exact: true });
+  while ((await confirm.count()) > 0) await confirm.first().click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByText('In short').waitFor();
+  await page.getByRole('button', { name: 'See my playbook' }).click();
+  await page.getByRole('heading', { name: 'Your playbook' }).waitFor();
+  await page.evaluate(() => scrollTo(0, 0));
+  await settle();
+  pngs.playbook = await page.screenshot({ type: 'png' });
+
   mkdirSync(join(site, 'public', 'product'), { recursive: true });
-  writeFileSync(join(site, 'public', 'product', 'app-ladder.webp'), bytes);
+  const shots = [];
+  for (const id of SHOT_IDS) {
+    const { bytes, w, h } = await webp(pngs[id]);
+    if (bytes.length / 1024 > LIMIT_KB)
+      throw new Error(`${id} shot is ${(bytes.length / 1024).toFixed(0)} KB (limit ${LIMIT_KB})`);
+    writeFileSync(join(site, 'public', 'product', `app-${id}.webp`), bytes);
+    // a smaller copy for phones drawn small (the hero's back phones, narrow screens)
+    const small = await webp(pngs[id], SMALL);
+    writeFileSync(join(site, 'public', 'product', `app-${id}-${SMALL}.webp`), small.bytes);
+    shots.push({
+      id,
+      src: `/product/app-${id}.webp`,
+      small: `/product/app-${id}-${SMALL}.webp`,
+      width: w / 2,
+      height: h / 2,
+      fixture: id === 'ladder' ? null : REVIEW_FIXTURE,
+      sourceSha256: shotSourceHash(id),
+    });
+    console.log(
+      `app-${id}.webp ${(bytes.length / 1024).toFixed(1)} KB, ${w}×${h}; ${SMALL} px ${(small.bytes.length / 1024).toFixed(1)} KB`,
+    );
+  }
+  await browser.close();
   writeFileSync(
     join(site, 'src', 'lib', 'product-shot.json'),
-    JSON.stringify(
-      {
-        src: '/product/app-ladder.webp',
-        width: w / 2,
-        height: h / 2,
-        screen: SHOT_SCREEN,
-        sourceSha256: shotSourceHash(),
-      },
-      null,
-      2,
-    ) + '\n',
+    `${JSON.stringify({ shots }, null, 2)}\n`,
   );
-  console.log(`app-ladder.webp ${(bytes.length / 1024).toFixed(1)} KB, ${w}×${h}`);
 } finally {
   stop();
 }

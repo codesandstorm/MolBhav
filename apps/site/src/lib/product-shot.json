@@ -1,7 +1,31 @@
 {
-  "src": "/product/app-ladder.webp",
-  "width": 390,
-  "height": 760,
-  "screen": "ladder",
-  "sourceSha256": "b45f79e96fb8dcb42b96a116e93e946892baa7c9cc554ffb819f8311c305361a"
+  "shots": [
+    {
+      "id": "ladder",
+      "src": "/product/app-ladder.webp",
+      "small": "/product/app-ladder-480.webp",
+      "width": 390,
+      "height": 760,
+      "fixture": null,
+      "sourceSha256": "b45f79e96fb8dcb42b96a116e93e946892baa7c9cc554ffb819f8311c305361a"
+    },
+    {
+      "id": "review",
+      "src": "/product/app-review.webp",
+      "small": "/product/app-review-480.webp",
+      "width": 390,
+      "height": 760,
+      "fixture": "chat-02-k-hinglish",
+      "sourceSha256": "ed3cd13222f366db0647ccedf98e9715d8f9cb942f416b9e65e716b548086897"
+    },
+    {
+      "id": "playbook",
+      "src": "/product/app-playbook.webp",
+      "small": "/product/app-playbook-480.webp",
+      "width": 390,
+      "height": 760,
+      "fixture": "chat-02-k-hinglish",
+      "sourceSha256": "d09327a11bf2afe7364cd959b8d38c34bc5042710a0920a4b287fb8fdbc5a149"
+    }
+  ]
 }

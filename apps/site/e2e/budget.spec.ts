@@ -10,7 +10,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { budgets, mobileProfile } from '../budgets.ts';
-import { disableWebGL, kb, recordTransfers, sum, type Transfer } from './helpers.ts';
+import { kb, recordTransfers, sum } from './helpers.ts';
 
 type Unit = 'bytes' | 'ms' | '';
 const dir = join(import.meta.dirname, '..', '.budget');
@@ -73,37 +73,39 @@ const settle = async (page: Page) => {
   await page.waitForTimeout(2500);
 };
 
-test('bytes on the wire: nothing 3D before the first interaction', async ({ browser }) => {
-  // A WebGL-capable visitor who has not interacted yet.
+test('bytes on the wire: the page before interaction, and nothing more after it', async ({
+  browser,
+}) => {
   const idle = await browser.newContext({ viewport: mobileProfile.viewport });
   const i = recordTransfers(idle);
   const page1 = await idle.newPage();
   await page1.goto('/');
   await settle(page1);
   const before = await i.transfers();
-  expect(before.filter((t) => /LadderScene/.test(t.url))).toEqual([]);
-  // Then the first scroll: what it adds is the 3D scene.
+  // the first scroll, then all the way through both motion sections
   await page1.mouse.wheel(0, 30);
-  await expect(page1.locator('[data-stage]')).toHaveAttribute('data-hero', 'live', {
-    timeout: 20_000,
-  });
   await settle(page1);
-  const after = await i.transfers();
+  const afterFirst = await i.transfers();
   await idle.close();
 
   const urls = new Set(before.map((t) => t.url));
-  const threeD: Transfer[] = after.filter((t) => !urls.has(t.url));
+  const added = afterFirst.filter((t) => !urls.has(t.url));
   const htmlCss = before.filter((t) => t.type === 'document' || t.type === 'stylesheet');
+  const scripts = before.filter((t) => t.type === 'script');
+  expect(
+    before.filter((t) => /LadderScene|HeroScene|three/.test(t.url)),
+    'no 3D code',
+  ).toEqual([]);
 
   record('HTML + CSS (gzip)', sum(htmlCss), budgets.htmlAndCss, 'bytes');
-  record('Everything before interaction', sum(before), budgets.initialBeforeThreeD, 'bytes');
+  record('Everything before interaction', sum(before), budgets.initialPage, 'bytes');
+  record('Page JS, all of it (gzip)', sum(scripts), budgets.pageJs, 'bytes');
   record(
-    'Hero 3D JS after first scroll (gzip)',
-    sum(threeD.filter((t) => t.type === 'script')),
-    budgets.heroThreeDJs,
+    'JS loaded after the first interaction (gzip)',
+    sum(added.filter((t) => t.type === 'script')),
+    budgets.jsAfterInteraction,
     'bytes',
   );
-  record('Hero scene total (code + assets)', sum(threeD), budgets.sceneTotal, 'bytes');
 });
 
 interface Perf {
@@ -113,13 +115,12 @@ interface Perf {
   long: [number, number][];
 }
 
-const throttled = async (browser: Browser, noWebGL = false) => {
+const throttled = async (browser: Browser) => {
   const ctx = await browser.newContext({
     viewport: mobileProfile.viewport,
     isMobile: true,
     hasTouch: true,
   });
-  if (noWebGL) await disableWebGL(ctx);
   await ctx.addInitScript(() => {
     const w = window as unknown as { __perf: Perf };
     w.__perf = { lcp: 0, cls: 0, long: [], fcp: 0 };
@@ -159,115 +160,59 @@ const tbtOf = (long: [number, number][], from: number, to = Infinity) =>
 const longTotal = (long: [number, number][], from: number, to: number) =>
   long.filter(([s]) => s >= from && s < to).reduce((t, [, d]) => t + d, 0);
 
-test('lab vitals, throttled mobile: before and after the first scroll', async ({ browser }) => {
+test('lab vitals, throttled mobile: load, then scrolling through the hero and the floor', async ({
+  browser,
+}) => {
   const { ctx, page } = await throttled(browser);
   await page.goto('/', { waitUntil: 'load' });
   await page.waitForLoadState('networkidle', { timeout: 60_000 });
-  await page.waitForTimeout(4000); // the pre-interaction window: nothing 3D can start here
+  await page.waitForTimeout(4000);
   const pre = await perfOf(page);
   record('LCP (lab, throttled)', pre.lcp, budgets.lcpMs, 'ms');
   record('CLS before interaction', pre.cls, budgets.cls, '');
   record('TBT before interaction (lab, throttled)', tbtOf(pre.long, pre.fcp), budgets.tbtMs, 'ms');
 
-  // The first scroll starts the 3D download; measure the next 3 s under the same throttling.
-  const t0 = await page.evaluate(() => performance.now());
-  await page.mouse.wheel(0, 300);
-  await page.waitForTimeout(3200);
-  const mid = await perfOf(page);
-  note(
-    'Long-task total in 3 s after first scroll [HYPOTHESIS budget]',
-    longTotal(mid.long, t0, t0 + 3000),
-    'ms',
-  );
-  note('(detail) TBT in 3 s after first scroll', tbtOf(mid.long, t0, t0 + 3000), 'ms');
-  await expect(page.locator('[data-stage]')).toHaveAttribute('data-hero', 'live', {
-    timeout: 30_000,
+  // scroll from the top to the end of THE FLOOR HOLDS in wheel steps, as a visitor would
+  const end = await page.evaluate(() => {
+    const s = document.querySelector<HTMLElement>('[data-floor]')!;
+    return s.offsetTop + s.offsetHeight;
   });
-  const live = await page.evaluate(() => performance.now());
-  await page.waitForTimeout(1000);
+  await page.evaluate(() => {
+    const w = window as unknown as { __frames: number[] };
+    w.__frames = [];
+    const raf = (t: number) => {
+      w.__frames.push(t);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+  });
+  const t0 = await page.evaluate(() => performance.now());
+  const steps = 60;
+  for (let i = 0; i < steps; i++) {
+    await page.mouse.wheel(0, end / steps);
+    await page.waitForTimeout(100);
+  }
+  await page.waitForTimeout(1500); // the last card settles
+  const t1 = await page.evaluate(() => performance.now());
   const post = await perfOf(page);
-  note('(detail) first scroll → scene live', live - t0, 'ms');
-  note(
-    '(detail) long-task total, first scroll → live + 1 s',
-    longTotal(post.long, t0, live + 1000),
+  record(
+    'TBT while scrolling the hero and the floor (lab, throttled)',
+    tbtOf(post.long, t0, t1),
+    budgets.tbtScrollMs,
     'ms',
   );
-  record('CLS including the scene taking over', post.cls, budgets.cls, '');
+  note('(detail) long-task total while scrolling', longTotal(post.long, t0, t1), 'ms');
+  record('CLS after scrolling through', post.cls, budgets.cls, '');
+  const frames = await page.evaluate(
+    ([a, b]) =>
+      (window as unknown as { __frames: number[] }).__frames.filter((t) => t >= a && t < b),
+    [t0, t1] as const,
+  );
+  note(
+    '(detail) frames per second while scrolling [headless Chromium, not a real phone]',
+    (frames.length * 1000) / (t1 - t0),
+    '',
+  );
+  await expect(page.locator('[data-offer].is-down')).toHaveCount(3);
   await ctx.close();
 });
-
-/**
- * Poster vs the first live frame, same viewport, same scroll position (report-only for now).
- * Both are screenshots of the stage; they are compared in the page at quarter size, over the
- * pixels where either picture is lit (the dark background would flatter the number).
- * Similarity = 1 − mean absolute RGB difference / 255 over those pixels.
- */
-const similarity = (page: Page, a: Buffer, b: Buffer) =>
-  page.evaluate(
-    async ([pa, pb]) => {
-      const load = async (b64: string) => {
-        const img = new Image();
-        img.src = `data:image/png;base64,${b64}`;
-        await img.decode();
-        return img;
-      };
-      const [ia, ib] = await Promise.all([load(pa), load(pb)]);
-      const w = Math.max(1, Math.round(ia.naturalWidth / 4));
-      const h = Math.max(1, Math.round(ia.naturalHeight / 4));
-      const pixels = (img: HTMLImageElement) => {
-        const c = document.createElement('canvas');
-        c.width = w;
-        c.height = h;
-        const g = c.getContext('2d')!;
-        g.drawImage(img, 0, 0, w, h);
-        return g.getImageData(0, 0, w, h).data;
-      };
-      const da = pixels(ia);
-      const db = pixels(ib);
-      const lum = (d: Uint8ClampedArray, i: number) =>
-        0.2126 * d[i]! + 0.7152 * d[i + 1]! + 0.0722 * d[i + 2]!;
-      let sum = 0;
-      let n = 0;
-      for (let i = 0; i < da.length; i += 4) {
-        if (Math.max(lum(da, i), lum(db, i)) < 40) continue; // background: not compared
-        sum +=
-          Math.abs(da[i]! - db[i]!) +
-          Math.abs(da[i + 1]! - db[i + 1]!) +
-          Math.abs(da[i + 2]! - db[i + 2]!);
-        n += 3;
-      }
-      return n ? 1 - sum / n / 255 : 1;
-    },
-    [a.toString('base64'), b.toString('base64')] as const,
-  );
-
-for (const viewport of [
-  { width: 1280, height: 800 },
-  // tall enough that the stage is on screen at scroll 0: scrolling would itself start the scene
-  { width: 360, height: 1400 },
-]) {
-  test(`poster vs first live frame at ${viewport.width} px (report-only)`, async ({ browser }) => {
-    const ctx = await browser.newContext({ viewport });
-    const page = await ctx.newPage();
-    await page.goto('/');
-    await page.waitForLoadState('networkidle');
-    // the hero island hydrates after load; a key press before that is not seen by it
-    await page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached' });
-    const stage = page.locator('[data-stage]');
-    const box = await stage.boundingBox();
-    if (!box) throw new Error('no stage');
-    const clip = { ...box, height: Math.min(box.height, viewport.height - box.y) };
-    const poster = await page.screenshot({ clip, animations: 'disabled' });
-    await page.keyboard.press('Shift'); // a first interaction that does not scroll
-    await expect(stage).toHaveAttribute('data-hero', 'live', { timeout: 20_000 });
-    await page.waitForTimeout(900); // the poster's fade-out
-    expect(await page.evaluate(() => scrollY), 'same scroll position').toBe(0);
-    const live = await page.screenshot({ clip, animations: 'disabled' });
-    note(
-      `Poster vs first live frame, ${viewport.width} px: similarity [HYPOTHESIS threshold]`,
-      await similarity(page, poster, live),
-      '',
-    );
-    await ctx.close();
-  });
-}

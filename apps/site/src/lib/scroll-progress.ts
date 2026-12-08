@@ -2,7 +2,7 @@
  * Scroll progress without a library (replaces GSAP ScrollTrigger). Scrolling stays native:
  * we only read positions, at most once per animation frame, and never write layout.
  */
-const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
+export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 
 /**
  * 0 when the element's top is at the top of the viewport, 1 when its bottom has risen to

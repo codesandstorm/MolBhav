@@ -1,0 +1,30 @@
+---
+/**
+ * A generic phone (docs/design/VISUAL_DIRECTION.md §3.1): a plain rounded body of our own
+ * proportions, a thin rim and a small pill cut-out. No maker's outline, buttons or camera.
+ * The screen is a real app screenshot (scripts/product-shot.ts), sized so nothing shifts.
+ * Position and depth come from classes, never a style attribute (the site CSP).
+ */
+interface Props {
+  shot: { src: string; small: string; width: number; height: number };
+  place: 'front' | 'left' | 'right';
+  alt: string;
+  eager?: boolean;
+}
+const { shot, place, alt, eager = false } = Astro.props;
+---
+
+<figure class={`phone phone-${place}`}>
+  <div class="phone-body">
+    <img
+      src={shot.small}
+      srcset={`${shot.small} 480w, ${shot.src} 780w`}
+      sizes={place === 'front' ? '(min-width: 64rem) 17rem, 12rem' : '(min-width: 64rem) 13rem, 9rem'}
+      width={shot.width}
+      height={shot.height}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      alt={alt}
+    />
+  </div>
+</figure>

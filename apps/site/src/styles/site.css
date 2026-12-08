@@ -274,17 +274,17 @@ em {
 }
 
 /* ── Journey: hero, stage, example card, story ──────────────────────── */
-.journey {
+/* ---- Hero: the tagline, the CTA and three generic phones (VISUAL_DIRECTION §3, §4.2) ---- */
+.hero {
   display: grid;
+  gap: var(--mb-space-7);
   max-width: 76rem;
   margin: 0 auto;
-  padding: 0 var(--mb-space-4);
-}
-.hero {
-  padding-block: var(--mb-space-6) var(--mb-space-6);
+  padding: var(--mb-space-6) var(--mb-space-4) var(--mb-space-7);
+  overflow-x: clip;
 }
 h1 {
-  margin: 0 0 var(--mb-space-5);
+  margin: 0 0 var(--mb-space-3);
   font-family: var(--mb-font-display);
   font-size: var(--mb-text-display);
   line-height: var(--mb-leading-tight);
@@ -294,6 +294,20 @@ h1 {
 }
 h1 em {
   display: block;
+}
+/* one line from 360 px up, in Fraunces and in any fallback, so the font swap cannot change
+   the line count and shift the page (CLS) */
+@media (min-width: 22.5rem) {
+  .h1-line {
+    white-space: nowrap;
+  }
+}
+.hinglish {
+  margin: 0 0 var(--mb-space-5);
+  font-family: var(--mb-font-display);
+  font-style: italic;
+  font-size: var(--mb-text-xl);
+  color: var(--mb-color-text-muted);
 }
 .promise {
   max-width: 34rem;
@@ -306,122 +320,310 @@ h1 em {
   flex-wrap: wrap;
   gap: var(--mb-space-3);
 }
-
-.stage {
-  position: sticky;
-  top: 0;
-  z-index: var(--mb-z-raised);
-  height: 52svh;
-  min-height: 18rem;
-  margin-inline: calc(-1 * var(--mb-space-4));
-  /* the atmosphere is shared by poster and live scene: warm light behind the ladder, a
-     copper pool on the ground, and (::after) a vignette that fades into the page */
-  background:
-    radial-gradient(
-      ellipse 46% 34% at 50% 30%,
-      color-mix(in srgb, var(--mb-color-scene-glow) 17%, transparent),
-      transparent 72%
-    ),
-    radial-gradient(
-      ellipse 70% 26% at 50% 94%,
-      color-mix(in srgb, var(--mb-color-scene-copper) 16%, transparent),
-      transparent 75%
-    ),
-    var(--mb-color-bg);
-  border-bottom: 1px solid var(--mb-color-border);
+/* stacked on narrow screens in every font, so the web font arriving cannot re-wrap them (CLS) */
+@media (max-width: 29.99rem) {
+  .ctas {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
-.stage::after {
+
+/* three phones, composed: the ladder in front, the reply and the options behind it */
+.phones {
+  --p: 0;
+  position: relative;
+  height: 27rem;
+  perspective: 1400px;
+  /* warm light behind the front phone */
+  background: radial-gradient(
+    ellipse 52% 42% at 50% 44%,
+    color-mix(in srgb, var(--mb-color-scene-glow) 14%, transparent),
+    transparent 72%
+  );
+}
+.phone {
+  --w: 9rem;
+  --ry: 0deg;
+  --rz: 0deg;
+  --drift: 0px;
+  position: absolute;
+  top: 2.75rem;
+  width: var(--w);
+  margin: 0;
+  transform: translate3d(0, calc(var(--p) * var(--drift)), 0)
+    rotateY(calc(var(--ry) * (1 - var(--p) * 0.5))) rotateZ(var(--rz));
+  transform-style: preserve-3d;
+}
+.phone-front {
+  --w: 11.75rem;
+  --ry: -6deg;
+  --drift: -4.5rem;
+  top: 0;
+  left: calc(50% - var(--w) / 2);
+  z-index: 2;
+}
+.phone-left {
+  --ry: 20deg;
+  --rz: -3deg;
+  --drift: -1.5rem;
+  left: 0;
+}
+.phone-right {
+  --ry: -20deg;
+  --rz: 3deg;
+  --drift: -2.5rem;
+  right: 0;
+}
+.phone-body {
+  position: relative;
+  /* a wider top bezel holds the cut-out, so it never covers the app's own header */
+  padding: 1.1rem 0.4rem 0.4rem;
+  border: 1px solid var(--mb-color-border-strong);
+  border-radius: 2rem;
+  background: var(--mb-color-bg);
+  box-shadow: var(--mb-shadow-2);
+}
+.phone-front .phone-body {
+  box-shadow: var(--mb-shadow-2), var(--mb-glow);
+}
+/* the pill cut-out, over the app's own header */
+.phone-body::before {
   content: '';
   position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse 80% 72% at 50% 46%, transparent 58%, var(--mb-color-bg));
+  top: 0.4rem;
+  left: 50%;
+  width: 20%;
+  height: 0.4rem;
+  translate: -50% 0;
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-color-surface-raised);
 }
-.poster,
-.scene {
+/* the back phones sit in shade */
+.phone-left .phone-body::after,
+.phone-right .phone-body::after {
+  content: '';
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 1.1rem 0.4rem 0.4rem;
+  border-radius: 1.6rem;
+  background: var(--mb-color-bg);
+  opacity: 0.35;
 }
-.poster {
-  transition: opacity var(--mb-duration-slow) var(--mb-ease-settle);
-}
-/* a class, not a style attribute, so the site's CSP needs no 'unsafe-inline' for styles */
-.poster .blend-light {
-  mix-blend-mode: plus-lighter;
-}
-.stage[data-hero='live'] .poster {
-  opacity: 0;
-}
-.scene canvas {
+.phone img {
   display: block;
-  touch-action: pan-y;
+  width: 100%;
+  height: auto;
+  border-radius: 1.6rem;
+}
+.phones-note {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  margin: 0;
+  font-size: var(--mb-text-xs);
+  color: var(--mb-color-text-muted);
+  text-align: center;
+}
+@keyframes mb-float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+[data-motion='on'] .phone-body {
+  animation: mb-float 7s var(--mb-ease-standard) infinite;
+}
+[data-motion='on'] .phone-left .phone-body {
+  animation-duration: 8.5s;
+  animation-delay: -3s;
+}
+[data-motion='on'] .phone-right .phone-body {
+  animation-duration: 9.5s;
+  animation-delay: -6s;
+}
+.phones.is-off .phone-body {
+  animation-play-state: paused;
 }
 
-.example-card {
-  margin-top: var(--mb-space-5);
-  padding: var(--mb-space-5);
+/* ---- THE FLOOR HOLDS (VISUAL_DIRECTION §4.3): the markup is the final state ---- */
+.floor {
+  position: relative;
+  padding: 0 var(--mb-space-4);
+  border-block: 1px solid var(--mb-color-border);
+  background: var(--mb-color-bg-band);
 }
-.card-head {
+.floor[data-motion] {
+  /* scroll room for the beats; the stage is sticky inside it. Kept when the motion falls
+     back to the static layout ('settled'), so the fallback never shifts the page. */
+  height: 230svh;
+}
+.floor-sticky {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  gap: var(--mb-space-6);
+  max-width: 64rem;
+  margin: 0 auto;
+  padding-block: var(--mb-space-7);
+}
+.floor h2 {
+  margin: 0 0 var(--mb-space-4);
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-text-3xl);
+  line-height: var(--mb-leading-tight);
+}
+.floor h2 em {
+  display: block;
+}
+.floor-caption {
+  margin: 0 0 var(--mb-space-4);
+  max-width: 30rem;
+  font-size: var(--mb-text-lg);
+  color: var(--mb-color-text-muted);
+}
+.floor-copy .note {
+  margin: 0;
+}
+.floor-stage {
+  position: relative;
+  height: 24rem;
+  contain: layout paint;
+}
+.floor-rung {
+  position: absolute;
+  left: 0;
+  right: 0;
   display: flex;
-  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: var(--mb-space-2);
-  margin-bottom: var(--mb-space-4);
+  gap: var(--mb-space-3);
+  padding: var(--mb-space-3) 0;
+  border-top: 1px solid var(--mb-color-border);
+  color: var(--mb-color-text-muted);
+}
+.floor-rung[data-rung='opening'] {
+  top: 0;
+}
+.floor-rung[data-rung='target'] {
+  top: 5rem;
+}
+/* lit: a glowing edge, drawn in when lit (transform only) */
+.floor-rung::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--mb-gradient-accent);
+  box-shadow: var(--mb-glow);
+}
+.floor-rung-value strong {
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-text-xl);
+  font-weight: var(--mb-weight-strong);
+}
+.floor-rung[data-rung='target'] strong {
+  color: var(--mb-color-rung-target);
+}
+.floor-rung[data-rung='opening'] strong {
+  color: var(--mb-color-rung-opening);
+}
+.floor-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18rem;
+}
+.floor-line::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 4px;
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-gradient-accent);
+  box-shadow:
+    var(--mb-glow),
+    0 0 8px var(--mb-glow-color);
+  transform-origin: left center;
+  transform: scaleX(var(--draw, 1));
+}
+.floor-line-label {
+  margin: 0;
+  padding-top: var(--mb-space-3);
+  color: var(--mb-color-accent);
+  font-weight: var(--mb-weight-strong);
+}
+.floor-line-label strong {
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-text-xl);
+}
+.floor-offers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* offers rest on the line (their bottom edge 2 px above it), a few px apart, faded */
+.floor-offer {
+  position: absolute;
+  bottom: calc(100% - 18rem + 2px);
+  width: 31%;
+  display: grid;
+  justify-items: start;
+  gap: var(--mb-space-1);
+  padding: var(--mb-space-2) var(--mb-space-3);
+  border: 1px solid var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-md);
+  background: var(--mb-color-surface-raised);
+  box-shadow: var(--mb-shadow-1);
+  opacity: 0.75; /* faded, and its text still passes AA on the band */
+}
+.floor-offer-0 {
+  left: 0;
+  rotate: -1deg;
+}
+.floor-offer-1 {
+  left: 34.5%;
+  bottom: calc(100% - 18rem + 8px);
+  rotate: 0.75deg;
+}
+.floor-offer-2 {
+  left: 69%;
+  bottom: calc(100% - 18rem + 14px);
+  rotate: -0.5deg;
+}
+.floor-offer-label {
+  font-size: var(--mb-text-xs);
+  color: var(--mb-color-text-muted);
+}
+.floor-offer-value {
   font-family: var(--mb-font-display);
   font-size: var(--mb-text-lg);
   font-weight: var(--mb-weight-strong);
 }
-.card-rungs {
-  display: grid;
-  gap: var(--mb-space-2);
-  margin: 0 0 var(--mb-space-4);
-  padding: 0;
-  list-style: none;
+/* motion layer: JS owns the transform; rungs start unlit. Nothing that holds text fades
+   (a fade passes through frames under 4.5:1): a landed card steps to its resting opacity, and
+   a rung lights by drawing its glowing edge (transform only). */
+.floor[data-motion='on'] .floor-offer {
+  rotate: none;
+  opacity: 1;
+  will-change: transform;
 }
-.card-rung {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--mb-space-2);
-  padding: var(--mb-space-2) var(--mb-space-3);
-  border-radius: var(--mb-radius-md);
-  border-inline-start: 3px solid var(--rung);
-  background: var(--mb-color-surface-sunken);
+.floor[data-motion='on'] .floor-offer.is-down {
+  opacity: 0.75;
 }
-.card-name {
-  font-weight: var(--mb-weight-strong);
-  color: var(--rung-text);
+.floor[data-motion='on'] .floor-rung::before {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--mb-duration-slow) var(--mb-ease-settle);
 }
-.card-value strong {
-  font-size: var(--mb-text-lg);
-}
-.card-opening {
-  --rung: var(--mb-color-scene-glow);
-  --rung-text: var(--mb-color-rung-opening);
-  box-shadow: inset 2px 0 12px var(--mb-glow-color);
-}
-.card-target {
-  --rung: var(--mb-color-scene-copper);
-  --rung-text: var(--mb-color-rung-target);
-}
-.card-floor {
-  --rung: var(--mb-color-scene-stone);
-  --rung-text: var(--mb-color-rung-floor);
-}
-.card-room {
-  margin: 0;
-  font-size: var(--mb-text-sm);
+.floor[data-motion='on'] .floor-rung.is-lit::before {
+  transform: scaleX(1);
 }
 
-.stage-alt {
-  margin: var(--mb-space-5) 0 0;
-  font-size: var(--mb-text-sm);
-  color: var(--mb-color-text-muted);
-  max-width: 34rem;
+.journey {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 var(--mb-space-4);
 }
 
 .story {
@@ -477,13 +679,6 @@ h1 em {
 .step p {
   margin: 0;
   max-width: 32rem;
-}
-.look {
-  font-size: var(--mb-text-xs);
-  font-weight: var(--mb-weight-strong);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--mb-color-text-muted);
 }
 .value strong {
   font-size: var(--mb-text-2xl);
@@ -717,9 +912,6 @@ h1 em {
   }
 }
 @media (min-width: 40rem) {
-  .stage {
-    height: 62svh;
-  }
   .pillars {
     grid-template-columns: 1fr 1fr;
   }
@@ -754,53 +946,47 @@ h1 em {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+@media (min-width: 48rem) {
+  .phones {
+    height: 34rem;
+  }
+  .phone {
+    --w: 11.5rem;
+    top: 3.5rem;
+  }
+  .phone-front {
+    --w: 14.5rem;
+    top: 0;
+  }
+  .floor-sticky {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    column-gap: var(--mb-space-8);
+  }
+}
 @media (min-width: 64rem) {
   .top {
     padding-inline: var(--mb-space-6);
   }
   .journey {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    column-gap: var(--mb-space-7);
     padding-inline: var(--mb-space-6);
   }
   .hero {
-    grid-column: 1;
-    grid-row: 1;
-    min-height: calc(100svh - 11rem);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-block: var(--mb-space-6) var(--mb-space-9);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    min-height: calc(100svh - 5rem);
+    padding-inline: var(--mb-space-6);
   }
-  .stage {
-    grid-column: 2;
-    grid-row: 1 / span 4;
-    align-self: start;
-    top: 2svh;
-    height: 96svh;
-    margin: 0 calc(-1 * var(--mb-space-6)) 0 0;
-    border-bottom: 0;
+  .phones {
+    height: 40rem;
   }
-  /* beside the ladder, never over it */
-  .example-card {
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: start;
-    width: min(26rem, 100%);
-    margin: 0 0 var(--mb-space-6);
+  .phone {
+    --w: 13rem;
+    top: 4.5rem;
   }
-  .stage-alt {
-    grid-column: 1;
-    grid-row: 3;
-    margin-top: 0;
-  }
-  .story {
-    grid-column: 1;
-    grid-row: 4;
-    padding-bottom: 24svh;
-  }
-  .step {
-    min-height: 78svh;
+  .phone-front {
+    --w: 17rem;
+    top: 0.5rem;
   }
   .pillars {
     grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -199,3 +199,27 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
 - **Annotation:** two passes over 300 messages from GUIDELINES.md v0.2; 29 disputed (19 move, 10 objection). Kappa pass 1 vs pass 2: move 0.923, objection 0.956. Silver vs the owner's 32: move 0.363, objection 0.482.
 - **Result (silver test, n = 60):** move macro-F1 model 0.769 [0.640, 0.868], rules 0.600 [0.479, 0.706], Δ +0.168 [−0.002, +0.320]. On the 32 human-labelled messages (point estimates, not conclusive): move model 0.360, rules 0.358.
 - **Decision:** the rules stay, because ship-rule part (a) fails. Full report: `ml/gold/eval/EVAL_REPORT.md`. Per-message files are only in the git-ignored `ml/gold/data/silver/`.
+
+## T8 phase B: hero phones and THE FLOOR HOLDS, 3D ladder retired (`phase-t8-hero`), 2026-12-08
+
+- **Changed:**
+  - The hero has the new tagline, the Hinglish line, the CTA "Start a deal" and three generic CSS phones. The phones show real S1–S7 screens: the ladder, the review of T1's synthetic chat screenshot and the playbook, all labelled "Sample data".
+  - THE FLOOR HOLDS is a section of the page, with physics written for this site and a static layout for reduced motion and no JS.
+  - The R3F ladder and its tests are removed.
+- **Budgets, before → after:** `npm run test:budget`, 5 runs each, medians:
+  - hero 3D JS: 239.8 KB → retired;
+  - page JS: 1.8 KB → 2.1 KB gzip, budget 4 KB;
+  - JS after the first interaction: 239.8 KB → 0, budget 0;
+  - HTML + CSS: 18.2 KB → 9.7 KB;
+  - everything before interaction: 235.2 KB → 268.7 KB, budget 300 KB (the three phone images);
+  - LCP: 740 → 956 ms;
+  - CLS: 0.001 → 0.003;
+  - TBT before interaction: 69 → 7 ms;
+  - TBT while scrolling through: 0 ms (new budget, 200 ms);
+  - headless frames while scrolling: about 52 fps.
+- **Found and fixed:**
+  - Font-swap layout shifts (0.04 to 0.08) from the headline and the CTA row re-wrapping when the web fonts arrived.
+  - The floor's frame-rate fallback collapsed the section's height, a shift of 0.78 when the guard tripped under load.
+- **Open:**
+  - `apps/site/e2e/csp.spec.ts` still waits for the 3D scene; it needs a contract change.
+  - A separate PR will remove the unused 3D and React dependencies (`package-lock.json` is locked).
