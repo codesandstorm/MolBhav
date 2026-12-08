@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import type { ExplanationSet, Lang } from '@molbhav/explain';
 import { WhyDrawer } from './WhyDrawer.tsx';
-import { WHY_CSS, WHY_STYLE_HREF } from './whyStyles.ts';
+// styles: components/why.css, imported once in main.tsx (no inline style under the CSP)
 
 export function WhyButton({
   set,
@@ -23,9 +23,6 @@ export function WhyButton({
   const text = lang === 'hi' ? 'Yeh kyun?' : 'Why this?';
   return (
     <>
-      <style href={WHY_STYLE_HREF} precedence="default">
-        {WHY_CSS}
-      </style>
       <button
         type="button"
         className="why-btn"

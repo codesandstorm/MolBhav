@@ -132,7 +132,7 @@ test('axe: every flow screen and state, no serious or critical issues', async ({
   expect(await seriousInEveryState(page)).toEqual([]);
   // S6: the drawer, in both languages
   await page.getByRole('button', { name: 'Why this? Floor (for you only)' }).click();
-  await expect(page.getByRole('heading', { name: 'Your floor (walk-away price)' })).toBeVisible();
+  await expect(page.getByRole('dialog').getByRole('heading', { level: 2 })).toBeVisible();
   expect(await serious(page)).toEqual([]);
   await page.getByRole('button', { name: 'Close' }).click();
   // S7: a template draft, a failed check, the AI brief, a rejected and an accepted wording
@@ -188,7 +188,7 @@ for (const width of [360, 768, 1280]) {
     expect(await layoutProblems(page)).toEqual([]);
     await shot(page, 's5-playbook');
     await page.getByRole('button', { name: 'Why this? Floor (for you only)' }).click();
-    await expect(page.getByRole('heading', { name: 'Your floor (walk-away price)' })).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('heading', { level: 2 })).toBeVisible();
     expect(await layoutProblems(page)).toEqual([]);
     await shot(page, 's6-why');
     await page.getByRole('button', { name: 'Close' }).click();

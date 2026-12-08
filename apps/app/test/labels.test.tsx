@@ -166,15 +166,8 @@ describe('no unlabelled number can render (S7)', () => {
         await screen.findByRole('heading', { name: 'Your playbook' });
         for (const d of container.querySelectorAll('details')) d.open = true;
         expect(unlabelledDigits(container)).toEqual([]);
-        // every "Why?" drawer
-        const whys = [...container.querySelectorAll<HTMLButtonElement>('[data-why] button')];
-        expect(whys.length).toBeGreaterThan(0);
-        for (const w of whys) {
-          // the drawer's own labelling is T3's (test/why.test.tsx); here: it opens, and closes
-          fireEvent.click(w);
-          expect(screen.getByRole('dialog')).toBeTruthy();
-          fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-        }
+        // the Why drawers are opened one by one in flow.test.tsx; their labels are T3's (why.test.tsx)
+        expect(container.querySelectorAll('[data-why] button').length).toBeGreaterThan(0);
         const effort = screen.queryByLabelText('How many days would the smaller job take?');
         if (effort) {
           fireEvent.change(effort, { target: { value: '99' } }); // an error state

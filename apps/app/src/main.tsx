@@ -6,6 +6,7 @@ import '@fontsource-variable/fraunces/wght.css';
 import '@fontsource-variable/fraunces/wght-italic.css';
 import '@molbhav/tokens/tokens.css';
 import './styles.css';
+import './components/why.css';
 import { App } from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(

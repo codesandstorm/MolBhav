@@ -15,7 +15,7 @@ import {
   type ExplanationSet,
   type Lang,
 } from '@molbhav/explain';
-import { WHY_CSS, WHY_STYLE_HREF } from './whyStyles.ts';
+// styles: components/why.css, imported once in main.tsx (no inline style under the CSP)
 
 const T = {
   title: { en: 'Why this?', hi: 'Yeh kyun?' },
@@ -92,9 +92,6 @@ export function WhyDrawer({
         if (ev.target === ev.currentTarget) onClose();
       }}
     >
-      <style href={WHY_STYLE_HREF} precedence="default">
-        {WHY_CSS}
-      </style>
       <div
         ref={panel}
         className="why-drawer"
