@@ -84,3 +84,18 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
 - **Bundle:** no change (the app is untouched).
 - **CI:** lint, typecheck and test green.
 - **Next:** T7 registers the workers.dev subdomain, deploys the Worker and runs the smoke script; T2 and T3 open their PRs.
+
+## PR #15: T7 early deploy (`phase-t7-deploy`), merged 2026-12-08 as `008b28d`
+
+- **Changed:** app and site deployed to Cloudflare Pages with wrangler (app https://molbhav-app.pages.dev, site https://molbhav-es8.pages.dev; the `molbhav` Pages name was taken). `scripts/smoke-deployed.mjs` checks headers, immutable assets, the ladder in a real browser with no CSP violation and no cross-origin request, and the Worker routes once it has a URL. Worker deploy fields in `apps/worker/wrangler.toml`. `/ocr/` files stay out of the PWA precache. `docs/product/16_deploy.md`.
+- **Smoke:** app headers, app ladder and site headers pass; the OCR check and the Worker checks are skipped (T1 not landed; workers.dev subdomain not registered yet, which needs the owner in the dashboard).
+- **Tests:** no new unit tests. App e2e 19/19 and site e2e 26/26 on the T7 branch.
+- **Bundle:** unchanged (precache still 7 entries, 387.05 KiB).
+- **Open:** workflow PR #12 (per-PR preview deploys) is left for the owner; CSP additions wait on T1 and the Worker URL.
+
+## PR #16: T3 explainability (`phase-t3-explain`), merged 2026-12-08 as `7867c21`
+
+- **Changed:** `explainLadder`, `explainAnalysis` and `explainPlan` turn every engine, analyser and planner number into the trace format, with counterfactuals computed by re-running the code. `WhyButton` and `WhyDrawer` in the app, not wired into the screens yet (T6).
+- **Tests:** 79 new (app 6, analyser 33, engine 30, planner 10). `npm test` on main after the merge: 1,129 workspace tests passed, 1 skipped; boundary script 6. `npm run test:hand`: unchanged. Properties show explaining never changes a result.
+- **Bundle:** `npm run build -w apps/app` unchanged: JS 335.15 kB (gzip 107.09 kB), CSS 32.89 kB, analyser worker 27.39 kB (the drawer is not imported by a screen yet).
+- **Next:** T2 (#14) reuses T3's `analyser.move` instead of its own, then merges; T1 and T6 follow.
