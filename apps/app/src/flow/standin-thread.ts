@@ -207,7 +207,9 @@ const prepared = (
   const allowed = allowedFor(req);
   const p = priceOf(req);
   const price = p === null ? null : safePrice(p, L.floor, allowed, L.unit);
-  const limitRaw = LIMIT[response] === 'floor' ? L.floor : L.target;
+  // the lowest I accept here: the target or the floor, never above the price this reply states
+  const wanted = LIMIT[response] === 'floor' ? L.floor : L.target;
+  const limitRaw = price !== null && price < wanted ? price : wanted;
   // target ≥ floor, so the limit is always floor-safe; the fallback is the floor itself
   const limit: FloorSafe = floorSafe(limitRaw, L.floor) ?? floorSafe(L.floor, L.floor)!;
   return {

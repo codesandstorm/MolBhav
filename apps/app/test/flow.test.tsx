@@ -311,6 +311,7 @@ describe('stand-ins against the contract', () => {
       for (const n of nodes) {
         expect(n.reply.limit >= ladder.floor).toBe(true);
         if (n.reply.price !== null) expect(n.reply.price >= ladder.floor).toBe(true);
+        if (n.reply.price !== null) expect(n.reply.limit <= n.reply.price).toBe(true);
         expect(n.reply.explanationId in playbook.explanations).toBe(true);
       }
       const ids = [
