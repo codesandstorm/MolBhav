@@ -120,3 +120,44 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
   - skip: the app OCR worker (T1 not landed).
 - **One live draft on granite:** HTTP 200, `{"draft": …, "provider":"workers-ai"}`. The Worker logged outcome `draft` in 1,666 ms, and the round trip took 2.36 s. The draft quotes ₹52,500 and leaves a `[your edit: …]` slot.
 - **Neurons:** the Worker does not report usage, and the dashboard was not read. Computed from the Worker's own 785-character prompt and the prices in `src/budget.ts`: the budget guard reserves at most 4.67 Neurons a call, and the estimate at 4 characters per token is about 0.85 Neurons. Gemma 4 would reserve 14.48 for the same prompt.
+
+## PR #14: T2 thread and playbook (`phase-t2-playbook`), merged 2026-12-08 as `52cd816`
+
+- **Changed:**
+  - `threadState`, `understand` and `buildPlaybook`: situation, position, 2–4 replies, a 4×4 tree over the client's responses, the exchange and the walk-away;
+  - `clientView`, and `replyRequest` for drafting any tree reply.
+  - Every price is built with `safePrice` and every limit with `floorSafe`. Any reply that fails a guard becomes a number-free ASK.
+  - It reuses T3's `analyser.move`, engine and planner explanations, so the merged set has one explanation per id.
+- **Tests:** thread 7 → 47. That includes 7 fast-check properties at 1,000 runs each: no price below the floor, every price allowed, client text passes `checkDraft`, the floor never appears in the summary, determinism, `validateSet` and `untraced` empty, and Roman-script Hinglish.
+- **Bundle:** app unchanged.
+
+## PR #21: T1 input and extraction (`phase-t1-extract`), merged 2026-12-08 as `cd3b488`
+
+- **Changed:**
+  - S1 input: screenshots, `.eml`/`.txt`, paste.
+  - S2 on-device extraction: tesseract.js in a worker, self-hosted under `/ocr/`, and postal-mime.
+  - S3 review: bubbles, amounts with confidence, a Client/Me toggle and the confirm gate.
+  - Synthetic fixtures only.
+- **Tests:** app 46 → 119 (73 new). They include tesseract reading 3 fixture screenshots in Node, with every misread amount flagged `ocrLow`. App e2e 19 and site e2e 26 passed on the T1 branch.
+- **Bundle:** main JS unchanged (335.15 kB, gzip 107.09 kB, same hash). The screens are not wired into the app entry yet (T6), so the live smoke still skips the OCR check.
+
+## PR #18: app CSP (`phase-t7-csp-wasm`), merged 2026-12-08 as `1c98f14`
+
+- **Changed:**
+  - `script-src 'self' 'wasm-unsafe-eval'`, for tesseract's WebAssembly; plain `unsafe-eval` stays forbidden.
+  - `connect-src 'self' https://molbhav-worker.molbhav.workers.dev`, exactly, with no wildcard.
+  - `apps/app/e2e/csp.spec.ts` asserts both directives exactly. It changes in the same PR as the header (owner rule; T7 co-owns the test after contract PR #20).
+- **Also merged:** contract PR #22 (`ac52ba8`) adds track T8, the site visual upgrade. It runs prep only until T6 merges.
+
+## App redeploy and smoke, 2026-12-08, main `ac52ba8`
+
+- **Deploy:** `npx wrangler pages deploy --branch main` from `apps/app`, by hand: the Deploy workflow still needs its repo secrets.
+- **Smoke:** `node scripts/smoke-deployed.mjs --app https://molbhav-app.pages.dev --site https://molbhav-es8.pages.dev --worker https://molbhav-worker.molbhav.workers.dev` reports all checks passed:
+  - app headers, now with the new CSP;
+  - app ladder;
+  - site headers;
+  - worker `/health`, `/v1/draft` rejects bad input, and CORS.
+
+  The OCR check is skipped: no screen loads the OCR worker yet.
+- **Tests:** `npm test` on main reports 1,277 workspace tests passed and 1 skipped (1,164 before, plus T1's 73 and T2's 40); the boundary script reports 6.
+- **Next:** T6 wires S1–S7 and opens its PR; T8 starts section B after T6 merges.
