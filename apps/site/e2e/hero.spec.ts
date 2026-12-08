@@ -1,25 +1,30 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { formatINR } from '@molbhav/engine';
-import { heroLadder } from '../src/lib/example.ts';
+import { exampleOffers, heroLadder } from '../src/lib/example.ts';
 import { disableWebGL, recordTransfers, unlabelledNumbers } from './helpers.ts';
 
 const ladder = heroLadder();
 const value = (id: string) => ladder.rungs.find((r) => r.id === id)?.value ?? '';
-const OFFERS = [35000n, 30000n, 25000n].map(formatINR);
+const OFFERS = exampleOffers();
+const SHOTS = ['input', 'review', 'understand', 'playbook'];
 /** Any request for the retired 3D ladder or its libraries. */
 const THREE_D = /LadderScene|HeroScene|three|react-three|client\.[\w-]+\.js/;
 const floor = (page: Page) => page.locator('[data-floor]');
+const rupees = (t: string) => Number(t.replace(/[^\d]/g, ''));
 
-/** Scrolls THE FLOOR HOLDS to progress p (0..1) of its sticky span. */
-const floorTo = (page: Page, p: number) =>
-  page.evaluate((p) => {
-    const s = document.querySelector<HTMLElement>('[data-floor]')!;
-    scrollTo(0, s.offsetTop + (s.offsetHeight - innerHeight) * p);
-  }, p);
+/** Scrolls a section to progress p (0..1) of its scroll span. */
+const scrollTo = (page: Page, sel: string, p: number) =>
+  page.evaluate(
+    ([sel, p]) => {
+      const s = document.querySelector<HTMLElement>(sel as string)!;
+      window.scrollTo(0, s.offsetTop + (s.offsetHeight - innerHeight) * (p as number));
+    },
+    [sel, p] as const,
+  );
+const floorTo = (page: Page, p: number) => scrollTo(page, '[data-floor]', p);
 
 test.describe('showcase: text first and true copy', () => {
-  test('headline, Hinglish echo, both calls to action and every number work with JavaScript off', async ({
+  test('headline, Hinglish line, the call to action and every number work with JavaScript off', async ({
     browser,
   }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
@@ -31,16 +36,27 @@ test.describe('showcase: text first and true copy', () => {
     await expect(page.locator('h1 em')).toHaveText('Name your price.');
     await expect(page.locator('.hinglish')).toHaveText('Apna rate, apni baat.');
     await expect(page.locator('.hinglish')).toHaveAttribute('lang', 'hi-Latn');
-    await expect(page.getByRole('link', { name: 'Start a deal' })).toHaveAttribute('href', /app/);
+    // one primary button in the hero
+    await expect(page.locator('.hero .button-primary')).toHaveCount(1);
+    await expect(page.locator('.hero .button-primary')).toHaveText(/Start a deal/);
+    await expect(page.locator('.hero .button-primary')).toHaveAttribute('href', /app/);
     await expect(page.getByRole('link', { name: 'See how it works' })).toHaveAttribute(
       'href',
       '#how',
     );
     for (const r of ladder.rungs) await expect(page.getByText(r.value).first()).toBeVisible();
-    // the floor section's final state is the static layout: offers resting on the line
+    // the floor section's final state is the static layout
     for (const o of OFFERS)
-      await expect(page.locator('.floor-offer', { hasText: o })).toBeVisible();
+      await expect(page.locator('.floor-offer', { hasText: o.value })).toBeVisible();
     await expect(floor(page)).not.toHaveAttribute('data-motion', 'on');
+    // the story is all there, at full brightness
+    await expect(page.locator('.story-text')).toContainText(
+      'Most freelancers name a number and hope.',
+    );
+    await expect(page.locator('[data-story]')).not.toHaveAttribute('data-motion', 'on');
+    // how it works: each step shows its own screen
+    await expect(page.locator('.how-shot img')).toHaveCount(4);
+    for (const img of await page.locator('.how-shot img').all()) await expect(img).toBeVisible();
     expect(await unlabelledNumbers(page)).toEqual([]);
     await ctx.close();
   });
@@ -56,20 +72,30 @@ test.describe('showcase: text first and true copy', () => {
     expect(rungs).toEqual([value('opening'), value('target'), value('floor')]);
     await expect(page.locator('.floor-line-label')).toContainText(`Your floor ${value('floor')}`);
     const offers = await page.locator('.floor-offer[data-label="FACT"] strong').allTextContents();
-    expect(offers).toEqual(OFFERS);
-    // every offer in the picture is below the floor it stops at
-    const rupees = (t: string) => Number(t.replace(/[^\d]/g, ''));
-    for (const o of offers) expect(rupees(o)).toBeLessThan(rupees(value('floor')));
+    expect(offers).toEqual(OFFERS.map((o) => o.value));
+    // below the floor they stop at it; above it they are worth a counter, and never above target
+    for (const card of await page.locator('.floor-offer').all()) {
+      const v = rupees((await card.locator('strong').textContent()) ?? '');
+      if (v < rupees(value('floor'))) {
+        await expect(card).toHaveClass(/is-below/);
+        await expect(card).toContainText('Stops at your floor');
+      } else {
+        await expect(card).toHaveClass(/is-above/);
+        await expect(card).toContainText('worth a counter');
+        expect(v).toBeLessThan(rupees(value('target')));
+      }
+    }
+    await expect(page.locator('.floor-offer.is-below')).not.toHaveCount(0);
+    await expect(page.locator('.floor-offer.is-above')).not.toHaveCount(0);
     await expect(floor(page)).toContainText('Example (made up)');
     await expect(floor(page)).toContainText(
       'Nothing goes below your floor, and every number is explained.',
     );
-    const story = await page.locator('.steps [data-label] strong').allTextContents();
-    expect(story).toEqual([value('floor'), value('target'), value('opening')]);
-    await expect(page.locator('.story .room')).toContainText(ladder.roomPct);
   });
 
-  test('no claim the register forbids, and everything unbuilt says Planned', async ({ page }) => {
+  test('no claim the register forbids, and the privacy claims match docs/privacy.md', async ({
+    page,
+  }) => {
     await page.goto('/');
     const text = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
     for (const banned of [
@@ -85,21 +111,20 @@ test.describe('showcase: text first and true copy', () => {
       /good (morning|afternoon|evening)/i,
       /\b(research|use cases|team)\b/i,
       /creditworthy/i,
-      /testimonial|trusted by|\d[\d,]*\+? (users|freelancers)/i,
+      /testimonial|trusted by|rated|\d[\d,]*\+? (users|freelancers|members)/i,
     ])
       expect(text, String(banned)).not.toMatch(banned);
-    const pillar = page.locator('.pillar', { hasText: 'Practise before the call' });
-    await expect(pillar.locator('.chip-planned')).toHaveText('Planned');
-    for (const [step, planned] of [
-      ['Prepare', false],
-      ['Practise', true],
-      ['Debrief', true],
-    ] as const)
-      await expect(
-        page.locator('.how-step', { hasText: step }).locator('.chip-planned'),
-      ).toHaveCount(planned ? 1 : 0);
-    for (const p of ['Exact numbers', 'Every claim labelled', 'Private on your device'])
-      await expect(page.locator('.pillar', { hasText: p }).locator('.chip-planned')).toHaveCount(0);
+    const claims = await page.locator('.trust-list dt').allTextContents();
+    expect(claims.slice(0, 3)).toEqual([
+      'The client’s chat is read on your device',
+      'Only a structured brief is ever sent, and only if you opt in',
+      'No accounts',
+    ]);
+    await expect(page.locator('.trust')).toContainText('never your floor');
+    await expect(page.getByRole('link', { name: 'Read exactly what is sent' })).toHaveAttribute(
+      'href',
+      'https://github.com/codesandstorm/MolBhav/blob/main/docs/privacy.md',
+    );
   });
 
   test('nav lists only what exists: How it works, Privacy, Try it', async ({ page }) => {
@@ -114,20 +139,38 @@ test.describe('showcase: text first and true copy', () => {
     await expect(page.locator('#privacy')).toHaveCount(1);
   });
 
-  test('the full story is semantic HTML: headings in order, one h1', async ({ page }) => {
+  test('the full story is semantic HTML: one h1, the sections in the owner’s order', async ({
+    page,
+  }) => {
     await page.goto('/');
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText(
-      'Lowballs stop at your floor.',
+    const h2 = (await page.getByRole('heading', { level: 2 }).allTextContents()).map((t) =>
+      t.replace(/\s+/g, ' ').trim(),
     );
-    for (const name of ['Floor', 'Target', 'Opening'])
-      await expect(
-        page.getByRole('heading', { level: 3, name: new RegExp(`^${name}`) }),
-      ).toBeVisible();
+    expect(h2).toEqual([
+      'Why a floor',
+      'Let the offers fall. Your floor holds.',
+      'How it works',
+      'Four things, done on your phone',
+      'Private by default',
+      'Walk in knowing your floor.',
+    ]);
+    expect(await page.locator('.how-step h3').allTextContents()).toEqual([
+      'Add the chat',
+      'Check the amounts',
+      'Understand their offer',
+      'Get your playbook',
+    ]);
+    expect(await page.locator('.tile h3').allTextContents()).toEqual([
+      'Read the chat',
+      'Find your floor',
+      'Plan the reply',
+      'See their side',
+    ]);
   });
 });
 
-test.describe('showcase: the hero phones', () => {
+test.describe('showcase: the hero', () => {
   test('three real app screens, sized, labelled as sample data, alt text without numbers', async ({
     page,
   }) => {
@@ -144,9 +187,10 @@ test.describe('showcase: the hero phones', () => {
         alt: e.getAttribute('alt') ?? '',
       })),
     );
+    // the client's chat, the offer pulled out of it, and the plan
     expect(info.map((i) => i.src)).toEqual([
       '/product/app-review-480.webp',
-      '/product/app-ladder-480.webp',
+      '/product/app-understand-480.webp',
       '/product/app-playbook-480.webp',
     ]);
     expect(info.map((i) => i.loading)).toEqual(['lazy', 'eager', 'lazy']);
@@ -157,16 +201,20 @@ test.describe('showcase: the hero phones', () => {
       expect(i.alt.length).toBeGreaterThan(20);
       expect(i.alt).not.toMatch(/[\d₹]/);
     }
-    await expect(page.locator('[data-phones] .phones-note')).toContainText('Sample data');
-    await expect(page.locator('[data-phones] .phones-note')).toContainText(
-      'synthetic test screenshot',
-    );
-    for (const f of ['ladder', 'review', 'playbook'])
+    await expect(page.locator('.phones-note')).toContainText('Sample data');
+    await expect(page.locator('.phones-note')).toContainText('synthetic test screenshot');
+    for (const f of SHOTS)
       for (const size of ['', '-480']) {
         const res = await page.request.get(`/product/app-${f}${size}.webp`);
         expect(res.headers()['content-type']).toContain('image/webp');
         expect((await res.body()).length, `${f}${size} under 80 KB`).toBeLessThan(80 * 1024);
       }
+    // the gold floor line runs behind the phones
+    const z = await page.evaluate(() => ({
+      line: getComputedStyle(document.querySelector('.hero-floor')!).zIndex,
+      phones: getComputedStyle(document.querySelector('[data-phones]')!).zIndex,
+    }));
+    expect(Number(z.line)).toBeLessThan(Number(z.phones));
   });
 
   test('parallax follows the scroll; the float pauses off screen; nothing is 3D', async ({
@@ -182,21 +230,89 @@ test.describe('showcase: the hero phones', () => {
     await expect
       .poll(() => phones.evaluate((e) => Number(e.style.getPropertyValue('--p'))))
       .toBeGreaterThan(0);
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await expect(phones).toHaveClass(/is-off/);
     await expect(page.locator('.phone-front .phone-body')).toHaveCSS(
       'animation-play-state',
       'paused',
     );
     await page.waitForTimeout(500);
-    expect(await page.locator('canvas').count()).toBe(0);
     expect(rec.requests.map((r) => r.url()).filter((u) => THREE_D.test(u))).toEqual([]);
     await ctx.close();
+  });
+
+  test('background: no video files, so the dust fallback; it starts after load, never under reduced motion', async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(page.locator('video')).toHaveCount(0);
+    const dust = page.locator('canvas[data-dust]');
+    await expect(dust).toHaveAttribute('aria-hidden', 'true');
+    // sized to its box once running (an untouched canvas stays 300 × 150)
+    await expect
+      .poll(() =>
+        dust.evaluate((c: HTMLCanvasElement) => c.width === c.clientWidth || c.width > 300),
+      )
+      .toBe(true);
+    // never the largest paint
+    const lcp = await page.evaluate(
+      () =>
+        new Promise<string>((done) =>
+          new PerformanceObserver((l) => {
+            const e = l.getEntries().at(-1) as PerformanceEntry & { element?: Element };
+            done(e.element?.tagName ?? '');
+          }).observe({ type: 'largest-contentful-paint', buffered: true }),
+        ),
+    );
+    expect(lcp).not.toBe('CANVAS');
+    expect(lcp).not.toBe('VIDEO');
+    await ctx.close();
+
+    const calm = await browser.newContext({ reducedMotion: 'reduce' });
+    const still = await calm.newPage();
+    await still.goto('/');
+    await still.waitForLoadState('load');
+    await still.waitForTimeout(500);
+    expect(
+      await still.locator('canvas[data-dust]').evaluate((c: HTMLCanvasElement) => c.width),
+    ).toBe(300);
+    await calm.close();
+  });
+});
+
+test.describe('showcase: the story', () => {
+  test('words brighten with the scroll by a colour step, all of them by the end', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const story = page.locator('[data-story]');
+    await expect(story).toHaveAttribute('data-motion', 'on');
+    const words = await page.locator('.story .w').count();
+    expect(words).toBeGreaterThan(40);
+    await scrollTo(page, '[data-story]', 0);
+    const early = await page.locator('.story .w.is-lit').count();
+    expect(early).toBeLessThan(words);
+    for (let p = 0; p <= 1.5; p += 0.1) {
+      await scrollTo(page, '[data-story]', p);
+      await page.waitForTimeout(60);
+    }
+    await page.evaluate(() =>
+      window.scrollTo(0, document.querySelector<HTMLElement>('[data-floor]')!.offsetTop),
+    );
+    await page.evaluate(() => window.scrollBy(0, -innerHeight * 0.3));
+    await expect(page.locator('.story .w.is-lit')).toHaveCount(words);
+    // a colour change, not a fade: every word is fully opaque
+    const opacities = await page
+      .locator('.story .w')
+      .evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+    expect(new Set(opacities)).toEqual(new Set(['1']));
   });
 });
 
 test.describe('showcase: the floor holds', () => {
-  test('offers fall, stop at the floor in every frame, stack, fade; rungs light; scrolling back undoes it', async ({
+  test('offers fall, stop at the floor in every frame, settle and dim; rungs light; scrolling back undoes it', async ({
     page,
   }) => {
     await page.goto('/');
@@ -227,6 +343,9 @@ test.describe('showcase: the floor holds', () => {
     await expect(page.locator('[data-offer].is-down')).toHaveCount(3, { timeout: 5000 });
     await expect(page.locator('[data-rung="target"]')).toHaveClass(/is-lit/);
     await expect(page.locator('[data-rung="opening"]')).toHaveClass(/is-lit/);
+    // below the floor: dimmed by colour, never by opacity
+    for (const c of await page.locator('.floor-offer').all())
+      await expect(c).toHaveCSS('opacity', '1');
     const { worst, frames } = await page.evaluate(() => {
       const w = window as unknown as { __worst: number; __frames: number };
       return { worst: w.__worst, frames: w.__frames };
@@ -238,10 +357,13 @@ test.describe('showcase: the floor holds', () => {
     await expect(page.locator('[data-rung].is-lit')).toHaveCount(0);
   });
 
-  test('reduced motion: the static composed layout, no motion anywhere, scroll stays native', async ({
+  test('reduced motion: the static composed layout, no motion anywhere, nothing hidden', async ({
     browser,
   }) => {
-    const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+    const ctx = await browser.newContext({
+      reducedMotion: 'reduce',
+      viewport: { width: 1280, height: 800 },
+    });
     const page = await ctx.newPage();
     await page.goto('/');
     await page.keyboard.press('Tab');
@@ -257,7 +379,14 @@ test.describe('showcase: the floor holds', () => {
       await page.locator('[data-phones]').evaluate((e) => e.style.getPropertyValue('--p')),
     ).toBe('');
     for (const o of OFFERS)
-      await expect(page.locator('.floor-offer', { hasText: o })).toBeVisible();
+      await expect(page.locator('.floor-offer', { hasText: o.value })).toBeVisible();
+    // story: every word bright; how it works: every step's own screen, no sticky phone
+    await expect(page.locator('[data-story]')).not.toHaveAttribute('data-motion', 'on');
+    await expect(page.locator('.how-phone')).toBeHidden();
+    for (const img of await page.locator('.how-shot img').all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect(img).toBeVisible();
+    }
     await ctx.close();
   });
 
@@ -280,6 +409,52 @@ test.describe('showcase: the floor holds', () => {
   });
 });
 
+test.describe('showcase: how it works and the tiles', () => {
+  test('one sticky phone: the step in the middle of the screen slides its screen in', async ({
+    browser,
+  }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto('/');
+    await expect(page.locator('.how-phone')).toBeVisible();
+    await expect(page.locator('.how-shot').first()).toBeHidden();
+    await expect(page.locator('[data-how-strip] img')).toHaveCount(4);
+    const strip = page.locator('[data-how-strip]');
+    for (const [i, step] of (await page.locator('[data-step]').all()).entries()) {
+      await step.evaluate((e) => {
+        const h3 = e.querySelector('h3')!.getBoundingClientRect();
+        window.scrollBy(0, h3.top - innerHeight / 2);
+      });
+      await expect(step).toHaveClass(/is-active/);
+      await expect
+        .poll(() => strip.evaluate((e) => (e as HTMLElement).style.transform))
+        .toBe(`translate3d(0px, ${-25 * i}%, 0px)`);
+    }
+    await ctx.close();
+  });
+
+  test('four tiles, each with its own glow and an original line illustration', async ({ page }) => {
+    await page.goto('/');
+    const tiles = page.locator('.tile');
+    await expect(tiles).toHaveCount(4);
+    const looks = await tiles.evaluateAll((els) =>
+      els.map((e) => ({
+        bg: getComputedStyle(e).backgroundImage,
+        box: e.querySelector('svg')?.getAttribute('viewBox'),
+        stroke: e.querySelector('svg')?.getAttribute('stroke-width'),
+        hidden: e.querySelector('svg')?.getAttribute('aria-hidden'),
+      })),
+    );
+    expect(new Set(looks.map((l) => l.bg)).size).toBe(4);
+    for (const l of looks)
+      expect({ box: l.box, stroke: l.stroke, hidden: l.hidden }).toEqual({
+        box: '0 0 120 80',
+        stroke: '1.6',
+        hidden: 'true',
+      });
+  });
+});
+
 test.describe('showcase: keyboard, touch and accessibility', () => {
   test('keyboard walk-through: skip link, nav, calls to action, all with visible focus', async ({
     page,
@@ -296,7 +471,7 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
           text: (el.innerText || el.getAttribute('aria-label') || '').trim(),
           ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2,
           onScreen: r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight,
-          inStage: Boolean(el.closest('[data-phones], [data-floor]')),
+          inStage: Boolean(el.closest('.hero-visual, [data-floor], .how-phone')),
         };
       });
       expect(info.ring, `focus ring on ${info.text}`).toBe(true);
@@ -312,14 +487,13 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
       'Try it',
       'Start a deal',
       'See how it works',
-      'Try the price ladder', // the real app section
-      'Try the price ladder', // how it works
+      'Read exactly what is sent',
+      'Start a deal', // the final call to action
       'How it works',
       'Privacy',
       'Try it',
     ]);
-    await page.keyboard.press('Shift+Tab');
-    for (let i = 0; i < 10; i++) await page.keyboard.press('Shift+Tab');
+    for (let i = 0; i < 11; i++) await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Enter'); // the skip link
     expect(await page.evaluate(() => document.activeElement?.id)).toBe('main');
   });
@@ -338,11 +512,7 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
       360,
     );
     const touch = await page.evaluate(() =>
-      [
-        ...document.querySelectorAll(
-          '[data-phones], [data-phones] *, [data-floor], [data-floor] *',
-        ),
-      ].map((e) => getComputedStyle(e).touchAction),
+      [...document.querySelectorAll('main, main *')].map((e) => getComputedStyle(e).touchAction),
     );
     expect(touch.filter((t) => t === 'none')).toEqual([]);
     const small = await page.evaluate(() =>
@@ -365,15 +535,9 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
       const page = await ctx.newPage();
       await page.goto('/');
       const check = async () => {
-        // Sections fade in when scrolled to; axe scrolls while it measures, which can catch a
-        // section mid-fade. Check every section as a visitor sees it once it is on screen.
+        // sections rise in when scrolled to; check each as a visitor sees it once on screen
         await page.evaluate(() =>
           document.querySelectorAll('[data-reveal]').forEach((e) => e.classList.add('is-in')),
-        );
-        await page.waitForFunction(() =>
-          [...document.querySelectorAll('[data-reveal]')].every(
-            (e) => getComputedStyle(e).opacity === '1',
-          ),
         );
         const r = await new AxeBuilder({ page }).analyze();
         return r.violations
@@ -386,7 +550,7 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
         await page.waitForTimeout(80);
       }
       await expect(page.locator('[data-offer].is-down')).toHaveCount(3, { timeout: 5000 });
-      await page.waitForTimeout(800); // the settled cards' fade
+      await page.waitForTimeout(800);
       expect(await check()).toEqual([]);
       await ctx.close();
     });
@@ -400,7 +564,7 @@ test.describe('privacy', () => {
     const rec = recordTransfers(ctx);
     const page = await ctx.newPage();
     await page.goto('/');
-    await page.mouse.wheel(0, 6000);
+    await page.mouse.wheel(0, 9000);
     await page.waitForTimeout(1500);
     const origin = new URL(page.url()).origin;
     const foreign = rec.requests
@@ -413,52 +577,25 @@ test.describe('privacy', () => {
   });
 });
 
-test.describe('showcase: product shot, icons, reveals', () => {
-  test('the real app shot: same-origin, lazy, sized, captioned as sample data', async ({
-    page,
-  }) => {
-    await page.goto('/');
-    const img = page.locator('.device img');
-    await expect(img).toHaveAttribute('loading', 'lazy');
-    await expect(img).toHaveAttribute('src', /^\/product\/.+\.webp$/);
-    await expect(img).toHaveAttribute('srcset', /480w, .+ 780w$/);
-    expect(Number(await img.getAttribute('width'))).toBeGreaterThan(0);
-    expect(Number(await img.getAttribute('height'))).toBeGreaterThan(0);
-    await expect(page.locator('.device-wrap figcaption')).toHaveText('The real app. Sample data');
-  });
-
-  test('one icon set: four inline SVGs on a 24 px grid with one stroke weight', async ({
-    page,
-  }) => {
-    await page.goto('/');
-    const icons = await page.locator('.pillar svg.icon').evaluateAll((els) =>
-      els.map((e) => ({
-        box: e.getAttribute('viewBox'),
-        stroke: e.getAttribute('stroke-width'),
-        hidden: e.getAttribute('aria-hidden'),
-      })),
-    );
-    expect(icons).toHaveLength(4);
-    for (const i of icons) expect(i).toEqual({ box: '0 0 24 24', stroke: '1.6', hidden: 'true' });
-  });
-
-  test('reveals: a rise only until scrolled to, never a fade, and none under reduced motion', async ({
+test.describe('showcase: reveals', () => {
+  test('a rise only until scrolled to, never a fade, and none under reduced motion', async ({
     browser,
   }) => {
     const moving = await browser.newPage();
     await moving.goto('/');
+    const tiles = moving.locator('.features');
     // offset before it is scrolled to, but never faded: text keeps full contrast in every frame
-    await expect(moving.locator('.why')).not.toHaveCSS('transform', 'none');
-    await expect(moving.locator('.why')).toHaveCSS('opacity', '1');
-    await moving.locator('.why').scrollIntoViewIfNeeded();
-    await expect(moving.locator('.why')).toHaveCSS('transform', 'none');
-    await expect(moving.locator('.why')).toHaveCSS('opacity', '1');
+    await expect(tiles).not.toHaveCSS('transform', 'none');
+    await expect(tiles).toHaveCSS('opacity', '1');
+    await tiles.scrollIntoViewIfNeeded();
+    await expect(tiles).toHaveCSS('transform', 'none');
+    await expect(tiles).toHaveCSS('opacity', '1');
     await moving.close();
 
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
     const still = await ctx.newPage();
     await still.goto('/');
-    for (const sel of ['.product', '.why', '.how', '.trust', '.foot']) {
+    for (const sel of ['.features', '.trust', '.foot']) {
       await expect(still.locator(sel)).toHaveCSS('opacity', '1');
       await expect(still.locator(sel)).toHaveCSS('transform', 'none');
     }
