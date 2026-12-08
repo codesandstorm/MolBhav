@@ -63,18 +63,6 @@ export default defineConfig({
         start_url: '/',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
-      workbox: {
-        // OCR assets (dist/ocr, about 16 MB) are not precached: most visits never read a
-        // screenshot. They are cached on first use instead, so OCR then works offline.
-        globIgnores: ['ocr/**'],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/ocr/'),
-            handler: 'CacheFirst',
-            options: { cacheName: 'ocr-assets', expiration: { maxEntries: 12 } },
-          },
-        ],
-      },
     }),
   ],
   // the analyser Worker (src/analyser.worker.ts) is bundled as an ES module
