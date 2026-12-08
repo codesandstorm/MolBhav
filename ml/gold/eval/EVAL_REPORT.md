@@ -1,6 +1,6 @@
 # Evaluation report (silver labels)
 
-**Status: test split frozen before the LLM annotator labelled anything; no results yet.**
+**Status: the test split was frozen before the LLM annotator labelled anything; the single frozen-test run is complete. Decision: the rules stay.**
 
 ## Limitations (read first)
 - Labels were produced by an LLM annotator (two passes), with 32 messages labelled by a human; scores measure agreement with the LLM annotator, not accuracy on real-world messages.
