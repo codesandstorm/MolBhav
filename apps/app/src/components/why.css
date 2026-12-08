@@ -30,7 +30,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgb(15 13 14 / 0.72);
+  /* rgb(15 13 14 / 0.72) in whyStyles.ts: the same scrim, from the bg token */
+  background: color-mix(in srgb, var(--mb-color-bg) 72%, transparent);
 }
 .why-drawer {
   box-sizing: border-box;
