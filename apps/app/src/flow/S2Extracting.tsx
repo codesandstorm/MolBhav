@@ -28,11 +28,7 @@ export function S2Extracting({
   onRetry: () => void;
 }) {
   const h = useRef<HTMLHeadingElement>(null);
-  const err = useRef<HTMLParagraphElement>(null);
   useEffect(() => h.current?.focus(), []);
-  useEffect(() => {
-    if (view.error) err.current?.focus();
-  }, [view.error]);
   const at = ORDER.indexOf(view.stage);
   return (
     <section
@@ -87,7 +83,7 @@ export function S2Extracting({
           </>
         ) : (
           <>
-            <p className="error extract-error" role="alert" tabIndex={-1} ref={err}>
+            <p className="error extract-error" role="alert">
               <span className="error-icon" aria-hidden="true">
                 !
               </span>

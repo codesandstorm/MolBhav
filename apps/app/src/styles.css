@@ -1473,9 +1473,6 @@ details[open] > summary .disclosure-icon {
 .extract-indeterminate {
   transform: scaleX(0.33);
 }
-.extract-error:focus {
-  outline: none;
-}
 
 /* ── S3 review ─────────────────────────────────────────────────────── */
 .review-list {
@@ -1641,25 +1638,11 @@ details[open] > summary .disclosure-icon {
 }
 
 /* ── S6 "Why this?" ────────────────────────────────────────────────── */
-.why-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.btn.why-btn {
   min-width: 44px;
   min-height: 44px;
   padding: 0 var(--mb-space-3);
-  border: 1px solid var(--mb-color-border-strong);
-  border-radius: var(--mb-radius-pill);
-  background: transparent;
-  color: var(--mb-color-accent);
-  font: inherit;
   font-size: var(--mb-text-sm);
-  font-weight: var(--mb-weight-strong);
-  cursor: pointer;
-  transition: background-color var(--mb-duration-fast) var(--mb-ease-standard);
-}
-.why-btn:hover {
-  background: var(--mb-color-surface-raised);
 }
 .why-drawer {
   width: min(100%, 36rem);

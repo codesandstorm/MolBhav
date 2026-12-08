@@ -22,7 +22,7 @@ export function WhyButton({ id, what }: { id: string; what: string }) {
   return (
     <button
       type="button"
-      className="why-btn"
+      className="btn btn-secondary why-btn"
       aria-haspopup="dialog"
       aria-label={t.openLabel(what)}
       data-why={id}
