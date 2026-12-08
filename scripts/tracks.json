@@ -119,7 +119,9 @@
         "apps/site/scripts/**",
         "apps/site/test/**",
         "apps/site/package.json",
-        "docs/design/**"
+        "docs/design/**",
+        "apps/site/budgets.ts",
+        "apps/site/e2e/budget.spec.ts"
       ]
     }
   }
