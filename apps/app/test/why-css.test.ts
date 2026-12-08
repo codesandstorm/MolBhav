@@ -16,6 +16,7 @@ it('components/why.css is the drawer CSS from whyStyles.ts (served as a file for
   // prettier formats the file; compare it with the string up to whitespace
   const squash = (s: string) =>
     s
+      .replace(/\/\*[^*]*\*\//g, '')
       .replace(/\s+/g, ' ')
       .replace(/\s*([{};:,>()])\s*/g, '$1')
       .replace(/;}/g, '}')
