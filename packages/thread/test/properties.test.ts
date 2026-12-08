@@ -110,7 +110,9 @@ describe('thread properties (1,000 runs each)', () => {
 
   prop('determinism: the same input gives a deep-equal output', (i) => {
     const a = buildPlaybook(i);
-    const b = buildPlaybook(structuredClone(i));
+    // a fresh copy of everything but the ladder (structuredClone would drop the engine's
+    // Rational class, which explainLadder calls methods on; the ladder is never mutated)
+    const b = buildPlaybook({ ...structuredClone({ ...i, ladder: null }), ladder: i.ladder });
     expect(b).toEqual(a);
     expect(clientView(i.understanding, b)).toEqual(clientView(i.understanding, a));
     expect(threadState(i.thread)).toEqual(i.state);
