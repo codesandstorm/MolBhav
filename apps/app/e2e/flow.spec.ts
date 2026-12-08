@@ -148,7 +148,10 @@ test('axe: every flow screen and state, no serious or critical issues', async ({
   expect(await serious(page)).toEqual([]);
   let reply = 'Okay, ₹41,234 then.';
   await page.route('**/v1/draft', (r) =>
-    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: reply }) }),
+    r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ draft: reply, provider: 'test' }),
+    }),
   );
   await page.getByRole('button', { name: 'Send this brief' }).click();
   await expect(page.getByText(/was not used/)).toBeVisible();
@@ -250,7 +253,10 @@ test('privacy: no request carries the conversation; the opt-in sends exactly the
 
   // the opt-in: shown first, sent only on confirm, body equal to what was shown
   await page.route('**/v1/draft', (r) =>
-    r.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: 'Sure.' }) }),
+    r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ draft: 'Sure.', provider: 'test' }),
+    }),
   );
   await page.getByRole('button', { name: 'Improve wording with AI' }).click();
   const shown = (await page.locator('[data-brief]').textContent())!;

@@ -5,7 +5,7 @@
  * - T1 input and extraction (apps/app/src/extract/**): threadFromText, extractFile
  * - T2 thread and playbook (@molbhav/thread): threadState, understand, buildPlaybook
  * - T3 explainability (engine/analyser/planner explain.ts, components/Why*): explanation builders
- * - T4 Worker client (apps/worker/src/client.ts): improveWording, briefJson
+ * - T4 Worker client (@molbhav/worker/client, wired): improveWording, briefJson
  */
 export {
   threadFromText,
@@ -24,4 +24,4 @@ export {
   type ReadOverrides,
 } from './standin-thread.ts';
 export { understandingExplanations, ID as EXPLAIN_ID } from './standin-explain.ts';
-export { improveWording, briefJson, DRAFT_PATH, type WordingResult } from './standin-worker.ts';
+export { improveWording, briefJson, DRAFT_PATH, type WordingResult } from './draft-client.ts';

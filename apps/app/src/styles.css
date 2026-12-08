@@ -1653,6 +1653,8 @@ details[open] > summary .disclosure-icon {
   margin: 0;
   padding: var(--mb-space-3);
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   max-width: 100%;
   border-radius: var(--mb-radius-md);
   background: var(--mb-color-surface-sunken);

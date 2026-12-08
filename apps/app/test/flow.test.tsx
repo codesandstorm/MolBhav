@@ -17,7 +17,7 @@ import {
   understandingExplanations,
 } from '../src/flow/seams.ts';
 import { emailBody } from '../src/flow/standin-extract.ts';
-import { briefJson } from '../src/flow/standin-worker.ts';
+import { briefJson } from '../src/flow/draft-client.ts';
 
 // jsdom has no Worker: the test runs the same rules directly (the browser runs them in the Worker)
 vi.mock('../src/analyser.ts', async () => {
@@ -229,7 +229,9 @@ describe('S7 draft and check', () => {
     for (const n of NEEDLES) expect(shown).not.toContain(n);
 
     // a reply with an invented number is rejected; the template stays
-    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ text: 'Fine, ₹41,234 then.' })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ draft: 'Fine, ₹41,234 then.', provider: 'test' })),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Send this brief' }));
     await screen.findByText(/was not used/);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -241,7 +243,9 @@ describe('S7 draft and check', () => {
 
     // a clean reply passes the same check and replaces the draft
     fireEvent.click(screen.getByRole('button', { name: 'Improve wording with AI' }));
-    fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ text: `${template} Thanks!` })));
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ draft: `${template} Thanks!`, provider: 'test' })),
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Send this brief' }));
     await screen.findByText('The new wording passed the number check.');
     expect((screen.getByLabelText('Your draft') as HTMLTextAreaElement).value).toBe(

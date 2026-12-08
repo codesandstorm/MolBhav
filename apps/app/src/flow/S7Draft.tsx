@@ -97,7 +97,11 @@ export function Draft({
     setAi({ s: 'sending' });
     const r = await improveWording(request);
     if (!r.ok) {
-      setAi({ s: 'network' });
+      // T4's client re-checked the wording on the device and refused it: show which numbers
+      if (r.draft !== undefined) {
+        const c = checkDraft(r.draft, allowed);
+        setAi({ s: 'rejected', offending: c.ok ? [] : c.offending });
+      } else setAi({ s: 'network' });
       return;
     }
     // the same post-check as every draft: fail closed, keep the template
