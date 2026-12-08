@@ -1,0 +1,66 @@
+name: Deploy
+
+# Preview deploy for every pull request from this repository, production deploy from main.
+# Cloudflare Pages projects: molbhav-app (apps/app) and molbhav (apps/site); see
+# docs/product/16_deploy.md. Needs two repository secrets, set by the owner:
+#   CLOUDFLARE_API_TOKEN  - API token scoped to this account, Cloudflare Pages: Edit
+#   CLOUDFLARE_ACCOUNT_ID - the account id
+# Pull requests from forks get no secrets, so the job is skipped for them.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pages:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+      # main deploys to production; a pull request deploys a preview named after its branch
+      BRANCH: ${{ github.event_name == 'push' && 'main' || github.head_ref }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w apps/app
+      - run: npm run build -w apps/site
+      - name: Deploy the app
+        id: app
+        working-directory: apps/app
+        run: |
+          npx --yes wrangler@4.171.1 pages deploy --branch "$BRANCH" --commit-hash "$GITHUB_SHA" | tee deploy.log
+          echo "url=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | tail -1)" >> "$GITHUB_OUTPUT"
+      - name: Deploy the site
+        id: site
+        working-directory: apps/site
+        run: |
+          npx --yes wrangler@4.171.1 pages deploy --branch "$BRANCH" --commit-hash "$GITHUB_SHA" | tee deploy.log
+          echo "url=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' deploy.log | tail -1)" >> "$GITHUB_OUTPUT"
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/app
+      - name: Smoke test the deployed app and site
+        run: |
+          node scripts/smoke-deployed.mjs --app "${{ steps.app.outputs.url }}" --site "${{ steps.site.outputs.url }}" | tee smoke.log
+          {
+            echo "### Deployed"
+            echo "- app: ${{ steps.app.outputs.url }}"
+            echo "- site: ${{ steps.site.outputs.url }}"
+            echo '```'
+            cat smoke.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
