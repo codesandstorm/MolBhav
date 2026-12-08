@@ -1,8 +1,9 @@
 /*
- * The showcase in the v1.0 language (docs/product/15_design_language.md). Text first: every
- * word and number is HTML; the 3D scene only replaces the poster. Scrolling stays native:
- * the stage is position: sticky, and nothing intercepts wheel, touch or keyboard scrolling.
- * Every value comes from packages/tokens.
+ * The showcase in the v1.1 language (docs/product/15_design_language.md §4.1) and
+ * docs/design/DESIGN.md. Text first: every word and number is HTML. Scrolling stays native:
+ * sticky stages only, nothing intercepts wheel, touch or keyboard scrolling. Every value comes
+ * from packages/tokens. Colour roles: emerald (accent) = interactive, gold (money) = money and
+ * the floor line only, red (danger) = warnings only.
  */
 *,
 *::before,
@@ -43,7 +44,6 @@ h3 {
 em {
   font-style: italic;
   font-weight: var(--mb-weight-regular);
-  color: var(--mb-color-accent);
 }
 .visually-hidden {
   position: absolute;
@@ -103,15 +103,16 @@ em {
 }
 .mark span:nth-child(1) {
   width: 70%;
-  background: var(--mb-gradient-accent);
+  background: var(--mb-color-text);
 }
 .mark span:nth-child(2) {
   width: 85%;
-  background: var(--mb-color-scene-copper);
+  background: var(--mb-color-text-muted);
 }
+/* the bottom bar is the floor line */
 .mark span:nth-child(3) {
   width: 100%;
-  background: var(--mb-color-scene-stone);
+  background: var(--mb-color-money);
 }
 .top nav ul,
 .foot nav ul {
@@ -240,26 +241,6 @@ em {
   color: var(--mb-color-text-muted);
   white-space: nowrap;
 }
-.eyebrow {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mb-space-2);
-  margin: 0 0 var(--mb-space-5);
-  padding: var(--mb-space-1) var(--mb-space-3);
-  border-radius: var(--mb-radius-pill);
-  background: var(--mb-color-chip-bg);
-  color: var(--mb-color-chip-text);
-  font-size: var(--mb-text-sm);
-}
-.eyebrow::before {
-  content: '';
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--mb-color-accent);
-  box-shadow: var(--mb-glow);
-}
 .lede,
 .note {
   color: var(--mb-color-text-muted);
@@ -267,20 +248,45 @@ em {
 .note {
   font-size: var(--mb-text-sm);
 }
-.value strong,
-.card-value strong {
+strong {
   font-variant-numeric: tabular-nums;
-  margin-right: var(--mb-space-1);
+}
+.kicker {
+  margin: 0 0 var(--mb-space-3);
+  font-family: var(--mb-font-text);
+  font-size: var(--mb-text-xs);
+  font-weight: var(--mb-weight-strong);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mb-color-text-muted);
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: var(--mb-weight-strong);
+  color: var(--mb-color-accent);
+  text-underline-offset: 0.25em;
+}
+.how h2,
+.features h2,
+.trust h2,
+.final h2 {
+  margin-bottom: var(--mb-space-4);
+  font-family: var(--mb-font-display);
+  font-size: clamp(var(--mb-text-3xl), 2rem + 2.6vw, var(--mb-text-display));
+  line-height: var(--mb-leading-tight);
+  font-weight: var(--mb-weight-strong);
+  letter-spacing: -0.01em;
 }
 
-/* ── Journey: hero, stage, example card, story ──────────────────────── */
-/* ---- Hero: the tagline, the CTA and three generic phones (VISUAL_DIRECTION §3, §4.2) ---- */
+/* ── 1. Hero: the tagline, one call to action, three phones over the floor line ──────── */
 .hero {
   display: grid;
   gap: var(--mb-space-7);
   max-width: 76rem;
   margin: 0 auto;
-  padding: var(--mb-space-6) var(--mb-space-4) var(--mb-space-7);
+  padding: var(--mb-space-6) var(--mb-space-4) var(--mb-space-8);
   overflow-x: clip;
 }
 h1 {
@@ -318,7 +324,8 @@ h1 em {
 .ctas {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--mb-space-3);
+  align-items: center;
+  gap: var(--mb-space-3) var(--mb-space-5);
 }
 /* stacked on narrow screens in every font, so the web font arriving cannot re-wrap them (CLS) */
 @media (max-width: 29.99rem) {
@@ -328,18 +335,58 @@ h1 em {
   }
 }
 
-/* three phones, composed: the ladder in front, the reply and the options behind it */
+.hero-visual {
+  position: relative;
+  display: grid;
+  gap: var(--mb-space-4);
+  isolation: isolate;
+}
+/* the background layer: the owner's video when it exists, else a quiet gradient and dust */
+.hero-bg {
+  position: absolute;
+  inset: -1rem -1rem 2.5rem;
+  z-index: -1;
+  width: calc(100% + 2rem);
+  height: calc(100% - 1.5rem);
+  border-radius: var(--mb-radius-lg);
+  background: radial-gradient(
+    ellipse 60% 55% at 50% 42%,
+    var(--mb-color-surface-raised),
+    transparent 72%
+  );
+}
+.hero-dust {
+  color: var(--mb-color-text);
+  pointer-events: none;
+}
+.hero-video {
+  object-fit: cover;
+  /* dimmed under the phones; no text sits on it */
+  opacity: 0.35;
+}
+.hero-video[hidden] {
+  display: none;
+}
+/* the floor line runs behind the phones */
+.hero-floor {
+  position: absolute;
+  left: -1rem;
+  right: -1rem;
+  top: 62%;
+  z-index: 0;
+  height: 2px;
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-color-money);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mb-color-money) 45%, transparent);
+}
+
+/* three phones at different depths and tilts: the offer in front, the chat and the plan behind */
 .phones {
   --p: 0;
   position: relative;
+  z-index: 1;
   height: 27rem;
   perspective: 1400px;
-  /* warm light behind the front phone */
-  background: radial-gradient(
-    ellipse 52% 42% at 50% 44%,
-    color-mix(in srgb, var(--mb-color-scene-glow) 14%, transparent),
-    transparent 72%
-  );
 }
 .phone {
   --w: 9rem;
@@ -383,9 +430,6 @@ h1 em {
   background: var(--mb-color-bg);
   box-shadow: var(--mb-shadow-2);
 }
-.phone-front .phone-body {
-  box-shadow: var(--mb-shadow-2), var(--mb-glow);
-}
 /* the pill cut-out, over the app's own header */
 .phone-body::before {
   content: '';
@@ -408,17 +452,14 @@ h1 em {
   background: var(--mb-color-bg);
   opacity: 0.35;
 }
-.phone img {
+.phone img,
+.how-shot img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 1.6rem;
 }
 .phones-note {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
   margin: 0;
   font-size: var(--mb-text-xs);
   color: var(--mb-color-text-muted);
@@ -440,11 +481,36 @@ h1 em {
   animation-duration: 9.5s;
   animation-delay: -6s;
 }
+[data-motion='on'] .how-screen {
+  animation: none;
+}
 .phones.is-off .phone-body {
   animation-play-state: paused;
 }
 
-/* ---- THE FLOOR HOLDS (VISUAL_DIRECTION §4.3): the markup is the final state ---- */
+/* ── 2. Story: a large serif paragraph whose words brighten with the scroll ─────────────── */
+.story {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--mb-space-9) var(--mb-space-4);
+}
+.story-text {
+  margin: 0;
+  font-family: var(--mb-font-display);
+  font-size: clamp(var(--mb-text-2xl), 1.25rem + 2.4vw, var(--mb-text-3xl));
+  line-height: var(--mb-leading-snug);
+  font-weight: var(--mb-weight-regular);
+  text-wrap: pretty;
+}
+/* a colour step, never a fade: the unlit words are the muted text colour (8.1:1) */
+.story[data-motion='on'] .w {
+  color: var(--mb-color-text-muted);
+}
+.story[data-motion='on'] .w.is-lit {
+  color: var(--mb-color-text);
+}
+
+/* ── 3. THE FLOOR HOLDS: the markup is the final state; motion is a layer on top ───────── */
 .floor {
   position: relative;
   padding: 0 var(--mb-space-4);
@@ -486,8 +552,9 @@ h1 em {
   margin: 0;
 }
 .floor-stage {
+  --line: 22rem;
   position: relative;
-  height: 24rem;
+  height: calc(var(--line) + 6rem);
   contain: layout paint;
 }
 .floor-rung {
@@ -506,33 +573,27 @@ h1 em {
   top: 0;
 }
 .floor-rung[data-rung='target'] {
-  top: 5rem;
+  top: 4rem;
 }
-/* lit: a glowing edge, drawn in when lit (transform only) */
+/* lit: an edge drawn in (transform only), in the colour of money */
 .floor-rung::before {
   content: '';
   position: absolute;
   inset: -1px 0 auto;
   height: 2px;
-  background: var(--mb-gradient-accent);
-  box-shadow: var(--mb-glow);
+  background: var(--mb-color-money);
 }
 .floor-rung-value strong {
   font-family: var(--mb-font-display);
   font-size: var(--mb-text-xl);
   font-weight: var(--mb-weight-strong);
-}
-.floor-rung[data-rung='target'] strong {
   color: var(--mb-color-rung-target);
-}
-.floor-rung[data-rung='opening'] strong {
-  color: var(--mb-color-rung-opening);
 }
 .floor-line {
   position: absolute;
   left: 0;
   right: 0;
-  top: 18rem;
+  top: var(--line);
 }
 .floor-line::before {
   content: '';
@@ -540,17 +601,15 @@ h1 em {
   inset: -2px 0 auto;
   height: 4px;
   border-radius: var(--mb-radius-pill);
-  background: var(--mb-gradient-accent);
-  box-shadow:
-    var(--mb-glow),
-    0 0 8px var(--mb-glow-color);
+  background: var(--mb-color-money);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--mb-color-money) 50%, transparent);
   transform-origin: left center;
   transform: scaleX(var(--draw, 1));
 }
 .floor-line-label {
   margin: 0;
   padding-top: var(--mb-space-3);
-  color: var(--mb-color-accent);
+  color: var(--mb-color-money);
   font-weight: var(--mb-weight-strong);
 }
 .floor-line-label strong {
@@ -562,10 +621,10 @@ h1 em {
   margin: 0;
   padding: 0;
 }
-/* offers rest on the line (their bottom edge 2 px above it), a few px apart, faded */
+/* offers below the floor rest on the line, a few px apart; the one above it rests higher */
 .floor-offer {
   position: absolute;
-  bottom: calc(100% - 18rem + 2px);
+  bottom: calc(100% - var(--line) + 2px);
   width: 31%;
   display: grid;
   justify-items: start;
@@ -575,7 +634,6 @@ h1 em {
   border-radius: var(--mb-radius-md);
   background: var(--mb-color-surface-raised);
   box-shadow: var(--mb-shadow-1);
-  opacity: 0.75; /* faded, and its text still passes AA on the band */
 }
 .floor-offer-0 {
   left: 0;
@@ -583,33 +641,51 @@ h1 em {
 }
 .floor-offer-1 {
   left: 34.5%;
-  bottom: calc(100% - 18rem + 8px);
+  bottom: calc(100% - var(--line) + 8px);
   rotate: 0.75deg;
 }
 .floor-offer-2 {
   left: 69%;
-  bottom: calc(100% - 18rem + 14px);
+  bottom: calc(100% - var(--line) + 2.5rem);
   rotate: -0.5deg;
 }
-.floor-offer-label {
+.floor-offer-label,
+.floor-offer-note {
   font-size: var(--mb-text-xs);
+  line-height: var(--mb-leading-snug);
   color: var(--mb-color-text-muted);
 }
 .floor-offer-value {
   font-family: var(--mb-font-display);
   font-size: var(--mb-text-lg);
   font-weight: var(--mb-weight-strong);
+  color: var(--mb-color-money);
 }
-/* motion layer: JS owns the transform; rungs start unlit. Nothing that holds text fades
-   (a fade passes through frames under 4.5:1): a landed card steps to its resting opacity, and
-   a rung lights by drawing its glowing edge (transform only). */
+.floor-offer.is-above .floor-offer-note {
+  color: var(--mb-color-text);
+}
+/* settled below the floor: dimmed by a colour step (never an opacity fade on text) */
+.floor-offer.is-below {
+  border-color: var(--mb-color-border);
+  background: var(--mb-color-surface);
+  box-shadow: none;
+}
+.floor-offer.is-below .floor-offer-value {
+  color: var(--mb-color-text-muted);
+}
+/* motion layer: JS owns the transform. A card falling below the floor looks live until it
+   lands (is-down), then dims; rungs start unlit and light by drawing their edge. */
 .floor[data-motion='on'] .floor-offer {
   rotate: none;
-  opacity: 1;
   will-change: transform;
 }
-.floor[data-motion='on'] .floor-offer.is-down {
-  opacity: 0.75;
+.floor[data-motion='on'] .floor-offer.is-below:not(.is-down) {
+  border-color: var(--mb-color-border-strong);
+  background: var(--mb-color-surface-raised);
+  box-shadow: var(--mb-shadow-1);
+}
+.floor[data-motion='on'] .floor-offer.is-below:not(.is-down) .floor-offer-value {
+  color: var(--mb-color-money);
 }
 .floor[data-motion='on'] .floor-rung::before {
   transform: scaleX(0);
@@ -620,215 +696,71 @@ h1 em {
   transform: scaleX(1);
 }
 
-.journey {
-  max-width: 76rem;
-  margin: 0 auto;
-  padding: 0 var(--mb-space-4);
-}
-
-.story {
-  padding-block: var(--mb-space-8) var(--mb-space-7);
-}
-.kicker {
-  margin: 0 0 var(--mb-space-3);
-  font-size: var(--mb-text-xs);
-  font-weight: var(--mb-weight-strong);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--mb-color-accent);
-}
-.story h2,
-.band h2,
-.section h2 {
-  font-family: var(--mb-font-display);
-  font-size: clamp(var(--mb-text-3xl), 2rem + 2.6vw, var(--mb-text-display));
-  line-height: var(--mb-leading-tight);
-  font-weight: var(--mb-weight-strong);
-  letter-spacing: -0.01em;
-  margin-bottom: var(--mb-space-4);
-}
-.story .lede {
-  max-width: 34rem;
-}
-.steps {
-  margin: var(--mb-space-6) 0;
-  padding: 0;
-  list-style: none;
-}
-.step {
-  min-height: 56svh;
-  display: grid;
-  align-content: center;
-  gap: var(--mb-space-2);
-  padding-left: var(--mb-space-5);
-  border-left: 2px solid var(--step-line);
-}
-.step h3 {
-  font-family: var(--mb-font-display);
-  font-size: var(--mb-text-2xl);
-  line-height: var(--mb-leading-snug);
-  color: var(--step-text);
-}
-.tagline {
-  display: block;
-  font-family: var(--mb-font-text);
-  font-size: var(--mb-text-md);
-  font-weight: var(--mb-weight-regular);
-  color: var(--mb-color-text-muted);
-}
-.step p {
-  margin: 0;
-  max-width: 32rem;
-}
-.value strong {
-  font-size: var(--mb-text-2xl);
-}
-.step-floor {
-  --step-line: var(--mb-color-scene-stone);
-  --step-text: var(--mb-color-rung-floor);
-}
-.step-target {
-  --step-line: var(--mb-color-scene-copper);
-  --step-text: var(--mb-color-rung-target);
-}
-.step-opening {
-  --step-line: var(--mb-color-scene-glow);
-  --step-text: var(--mb-color-rung-opening);
-}
-.room {
-  max-width: 36rem;
-  padding: var(--mb-space-3) var(--mb-space-4);
-  border-inline-start: 2px solid var(--mb-color-accent);
-  border-radius: 0 var(--mb-radius-md) var(--mb-radius-md) 0;
-  background: var(--mb-color-surface);
-}
-
-/* ── Bands and sections ─────────────────────────────────────────────── */
-.band,
-.section {
+/* ── 4. How it works: one sticky phone, four numbered steps ─────────────────────────────── */
+.how,
+.features,
+.trust {
   padding: var(--mb-space-9) max(var(--mb-space-4), calc((100% - 72rem) / 2));
 }
-.band h2 em,
-.section h2 em {
-  font-weight: var(--mb-weight-regular);
-}
-
-/* reveal on scroll (lib/reveal.ts): a rise only, never a fade, so text is at full contrast in
-   every frame (a half-faded frame failed axe color-contrast; 15 §7). Only offset when that
-   script runs with motion allowed. */
-[data-motion='on'] [data-reveal]:not(.is-in) {
-  transform: translateY(1.5rem);
-}
-[data-reveal] {
-  transition: transform var(--mb-duration-slow) var(--mb-ease-settle);
-}
-
-/* ── The real app, in a glass frame ─────────────────────────────────── */
-.product {
+.how-grid {
   display: grid;
-  gap: var(--mb-space-7);
-  align-items: center;
+  gap: var(--mb-space-6);
 }
-.product-copy .lede {
-  max-width: 30rem;
-  margin-bottom: var(--mb-space-6);
+.how-phone {
+  display: none;
 }
-.device-wrap {
-  margin: 0;
-  display: grid;
-  justify-items: center;
-  gap: var(--mb-space-4);
-  background: radial-gradient(
-    ellipse 55% 45% at 50% 45%,
-    color-mix(in srgb, var(--mb-color-scene-glow) 12%, transparent),
-    transparent 75%
-  );
+.how-window {
+  overflow: hidden;
+  border-radius: 1.6rem;
+  aspect-ratio: 390 / 760;
 }
-.device {
-  --rise: 1;
-  width: min(19rem, 82vw);
-  padding: var(--mb-space-2);
-  border-radius: calc(var(--mb-radius-lg) + var(--mb-space-2));
-  box-shadow: var(--mb-shadow-2), var(--mb-glow);
-  transform: translateY(calc((1 - var(--rise)) * 3rem)) rotate(calc((1 - var(--rise)) * -3deg))
-    scale(calc(0.94 + var(--rise) * 0.06));
-  opacity: calc(0.35 + var(--rise) * 0.65);
-}
-.device img {
+.how-strip img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--mb-radius-lg);
-  background: var(--mb-color-bg);
 }
-.device-wrap figcaption {
-  font-size: var(--mb-text-sm);
-  color: var(--mb-color-text-muted);
+.how-strip {
+  transition: transform var(--mb-duration-slow) var(--mb-ease-settle);
 }
-.band {
-  background: var(--mb-color-bg-band);
-  border-block: 1px solid var(--mb-color-border);
-}
-.band-head > p {
-  color: var(--mb-color-text-muted);
-  max-width: 28rem;
-}
-.pillars {
-  display: grid;
-  gap: var(--mb-space-6);
-  margin: var(--mb-space-6) 0 0;
-  padding: var(--mb-space-6) 0 0;
-  list-style: none;
-  border-top: 1px solid var(--mb-color-border);
-}
-.pillar h3 {
-  margin: var(--mb-space-3) 0 var(--mb-space-2);
-  font-size: var(--mb-text-lg);
-}
-.pillar p {
-  margin: 0;
-  color: var(--mb-color-text-muted);
-}
-
-/* pillar icons: one inline SVG set (components/Icon.astro) on a small lit tile */
-.icon-tile {
-  display: inline-grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: var(--mb-radius-md);
-  border: 1px solid var(--mb-glass-border);
-  background:
-    radial-gradient(circle at 50% 0%, var(--mb-glow-color), transparent 70%),
-    var(--mb-color-surface);
-  box-shadow: inset 0 1px 0 var(--mb-glass-rim);
-  color: var(--mb-color-accent);
-}
-.icon {
-  display: block;
-  width: 1.5rem;
-  height: 1.5rem;
-}
-
 .how-steps {
+  position: relative;
   display: grid;
-  gap: var(--mb-space-4);
+  gap: var(--mb-space-7);
   margin: var(--mb-space-6) 0;
   padding: 0;
   list-style: none;
+  counter-reset: step;
+}
+/* the thread that joins the steps */
+.how-steps::before {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  bottom: 1.25rem;
+  left: calc(1.125rem - 1px);
+  width: 2px;
+  background: var(--mb-color-border);
 }
 .how-step {
-  padding: var(--mb-space-5);
-  border-radius: var(--mb-radius-lg);
-  border: 1px solid var(--mb-glass-border);
-  background: var(--mb-color-surface);
-  box-shadow: inset 0 1px 0 var(--mb-glass-rim);
+  position: relative;
+  padding-left: 3.25rem;
+  counter-increment: step;
 }
-.how-step.is-planned {
-  border-style: dashed;
-  border-color: var(--mb-color-border-strong);
-  background: transparent;
-  box-shadow: none;
+.how-step::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-color-bg);
+  font-family: var(--mb-font-display);
+  font-weight: var(--mb-weight-strong);
+  color: var(--mb-color-text);
 }
 .how-step h3 {
   margin-bottom: var(--mb-space-2);
@@ -837,24 +769,128 @@ h1 em {
 }
 .how-step p {
   margin: 0;
+  max-width: 30rem;
   color: var(--mb-color-text-muted);
 }
+.how-shot {
+  width: min(13rem, 70%);
+  margin: var(--mb-space-5) 0 0;
+}
 
-.trust-grid {
+/* ── 5. Four feature tiles, each with its own soft glow and illustration ────────────────── */
+.tiles {
   display: grid;
   gap: var(--mb-space-4);
-  margin-top: var(--mb-space-6);
+  margin: var(--mb-space-6) 0 0;
+  padding: 0;
+  list-style: none;
 }
-.trust-card {
+.tile {
+  --glow: transparent;
   padding: var(--mb-space-5);
+  border: 1px solid var(--mb-color-border);
+  border-radius: var(--mb-radius-lg);
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--glow), transparent 65%), var(--mb-color-surface);
 }
-.trust-card h3 {
+.tile-read {
+  --glow: var(--mb-glow-tile-read);
+}
+.tile-floor {
+  --glow: var(--mb-glow-tile-floor);
+}
+.tile-plan {
+  --glow: var(--mb-glow-tile-plan);
+}
+.tile-side {
+  --glow: var(--mb-glow-tile-side);
+}
+.illo {
+  display: block;
+  width: 7.5rem;
+  height: 5rem;
+  margin-bottom: var(--mb-space-4);
+  color: var(--mb-color-text);
+}
+.illo .money {
+  stroke: var(--mb-color-money);
+}
+.tile h3 {
   margin-bottom: var(--mb-space-2);
   font-size: var(--mb-text-lg);
 }
-.trust-card p {
+.tile p {
   margin: 0;
   color: var(--mb-color-text-muted);
+}
+
+/* ── 6. Trust: a two-column list of claims and how each is kept ─────────────────────────── */
+.trust {
+  display: grid;
+  gap: var(--mb-space-6);
+  background: var(--mb-color-bg-band);
+  border-block: 1px solid var(--mb-color-border);
+}
+.trust-head .lede {
+  max-width: 28rem;
+}
+.trust-list {
+  display: grid;
+  margin: 0;
+}
+.trust-row {
+  display: grid;
+  gap: var(--mb-space-2);
+  padding: var(--mb-space-5) 0;
+  border-top: 1px solid var(--mb-color-border);
+}
+.trust-row dt {
+  font-size: var(--mb-text-lg);
+  font-weight: var(--mb-weight-strong);
+}
+.trust-row dd {
+  margin: 0;
+  color: var(--mb-color-text-muted);
+}
+
+/* ── 7. Final call to action: the floor line returns, and the button rests on it ────────── */
+.final {
+  padding: var(--mb-space-9) var(--mb-space-4) var(--mb-space-8);
+  text-align: center;
+}
+.final .lede {
+  max-width: 32rem;
+  margin-inline: auto;
+}
+.final-line {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  max-width: 64rem;
+  margin: var(--mb-space-7) auto 0;
+}
+.final-line::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-color-money);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--mb-color-money) 45%, transparent);
+}
+.final-line .button {
+  position: relative;
+}
+
+/* reveal on scroll (lib/reveal.ts): a rise only, never a fade, so text is at full contrast in
+   every frame (15 §7). Only offset when that script runs with motion allowed. */
+[data-motion='on'] [data-reveal]:not(.is-in) {
+  transform: translateY(1.5rem);
+}
+[data-reveal] {
+  transition: transform var(--mb-duration-slow) var(--mb-ease-settle);
 }
 
 /* ── Footer ─────────────────────────────────────────────────────────── */
@@ -863,14 +899,8 @@ h1 em {
   padding: var(--mb-space-8) var(--mb-space-4) var(--mb-space-8);
   font-size: var(--mb-text-sm);
   color: var(--mb-color-text-muted);
-  background: linear-gradient(var(--mb-color-bg-band), var(--mb-color-bg));
-}
-.foot::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--mb-glass-rim), transparent);
+  background: var(--mb-color-bg-band);
+  border-top: 1px solid var(--mb-color-border);
 }
 .foot-inner {
   display: grid;
@@ -912,38 +942,11 @@ h1 em {
   }
 }
 @media (min-width: 40rem) {
-  .pillars {
+  .tiles {
     grid-template-columns: 1fr 1fr;
   }
   .top nav ul {
     gap: var(--mb-space-3);
-  }
-}
-@media (min-width: 48rem) {
-  .how-steps,
-  .trust-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .band-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: var(--mb-space-6);
-  }
-  .band-head > p {
-    margin: 0;
-    text-align: end;
-  }
-  .foot-inner {
-    grid-template-columns: 1fr auto;
-    align-items: start;
-  }
-  .foot-small {
-    grid-column: 1 / -1;
-    grid-template-columns: 1fr auto;
-  }
-  .product {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 @media (min-width: 48rem) {
@@ -963,16 +966,25 @@ h1 em {
     align-items: center;
     column-gap: var(--mb-space-8);
   }
+  .trust-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: var(--mb-space-6);
+  }
+  .foot-inner {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+  .foot-small {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr auto;
+  }
 }
 @media (min-width: 64rem) {
   .top {
     padding-inline: var(--mb-space-6);
   }
-  .journey {
-    padding-inline: var(--mb-space-6);
-  }
   .hero {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     align-items: center;
     min-height: calc(100svh - 5rem);
     padding-inline: var(--mb-space-6);
@@ -988,17 +1000,39 @@ h1 em {
     --w: 17rem;
     top: 0.5rem;
   }
-  .pillars {
+  .tiles {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
   }
-  .pillar {
-    padding: 0 var(--mb-space-5);
-    border-left: 1px solid var(--mb-color-border);
+  .trust {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
+    align-items: start;
   }
-  .pillar:first-child {
-    padding-left: 0;
-    border-left: 0;
+  /* with motion: the sticky phone beside the steps; without it, each step shows its screen */
+  [data-motion='on'] .how-grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    column-gap: var(--mb-space-8);
+  }
+  [data-motion='on'] .how-phone {
+    display: block;
+    position: sticky;
+    top: 10svh;
+    align-self: start;
+    justify-self: center;
+    width: 17rem;
+  }
+  [data-motion='on'] .how-shot {
+    display: none;
+  }
+  /* each step's text sits level with the sticky phone's middle as it passes */
+  [data-motion='on'] .how-step {
+    min-height: 60svh;
+    padding-top: 22svh;
+  }
+  [data-motion='on'] .how-step::before {
+    top: 22svh;
+  }
+  [data-motion='on'] .how-step.is-active::before {
+    border-color: var(--mb-color-text);
   }
 }
 
@@ -1008,5 +1042,8 @@ h1 em {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+  .hero-video {
+    display: none;
   }
 }

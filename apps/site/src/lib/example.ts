@@ -49,3 +49,21 @@ export const heroLadder = (): HeroLadder => {
     noRoom: r.opening === r.target,
   };
 };
+
+/**
+ * The client's offers in THE FLOOR HOLDS: made-up inputs for the same example deal, shown as
+ * offers (FACT, "Example (made up)"). Whether each is below the floor is worked out here
+ * against the engine's floor, never written by hand.
+ */
+export const OFFERS = [35000n, 30000n, 42000n] as const;
+
+export interface ExampleOffer {
+  value: string;
+  below: boolean;
+}
+
+export const exampleOffers = (): ExampleOffer[] => {
+  const r = computeLadder(EXAMPLE);
+  if (!r.ok) throw new Error(`example deal is invalid: ${r.error}`);
+  return OFFERS.map((v) => ({ value: formatINR(v), below: v < r.floor }));
+};

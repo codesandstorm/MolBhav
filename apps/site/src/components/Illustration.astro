@@ -1,0 +1,82 @@
+---
+/**
+ * The four feature-tile illustrations, drawn for MolBhav: flat line drawings on a 120 × 80
+ * grid, one stroke weight (1.6), round ends, in the surrounding text colour. Gold (`.money`)
+ * marks only money and the floor line. Decorative: each tile's heading says the same in words.
+ */
+interface Props {
+  name: 'read' | 'floor' | 'plan' | 'side';
+}
+const { name } = Astro.props;
+---
+
+<svg
+  class="illo"
+  viewBox="0 0 120 80"
+  width="120"
+  height="80"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    name === 'read' && (
+      <>
+        {/* a chat on a phone: their bubble, your bubble, and one amount found and ticked */}
+        <rect x="36" y="4" width="48" height="72" rx="8" />
+        <path d="M54 9h12" />
+        <path d="M42 18h26a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H48l-6 5z" />
+        <path d="M47 25h16" />
+        <path d="M78 42H52a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h20l6 5z" />
+        <path d="M53 50h6" />
+        <rect class="money" x="61" y="46.5" width="11" height="7" rx="3.5" />
+        <path d="M92 50l4 4 8-9" />
+      </>
+    )
+  }
+  {
+    name === 'floor' && (
+      <>
+        {/* a short ladder standing on the floor line; an arrow coming down stops at the line */}
+        <path d="M34 8v52M62 8v52" />
+        <path d="M34 18h28M34 32h28M34 46h28" />
+        <path class="money" d="M12 60h96" stroke-width="2.4" />
+        <path d="M88 10v40" stroke-dasharray="2 4" />
+        <path d="M83 45l5 6 5-6" />
+        <path d="M80 66h16" />
+      </>
+    )
+  }
+  {
+    name === 'plan' && (
+      <>
+        {/* one message, three ways to reply, each with a next step */}
+        <rect x="8" y="32" width="22" height="16" rx="5" />
+        <path d="M30 40h12" />
+        <path d="M42 40c10 0 10-24 22-24M42 40h22M42 40c10 0 10 24 22 24" />
+        <circle cx="68" cy="16" r="4" />
+        <circle cx="68" cy="40" r="4" />
+        <circle cx="68" cy="64" r="4" />
+        <path d="M72 16h16M92 12h18M92 20h12" />
+        <path d="M72 40h16M92 36h18M92 44h12" />
+        <path d="M72 64h16M92 60h18M92 68h12" />
+      </>
+    )
+  }
+  {
+    name === 'side' && (
+      <>
+        {/* their message, seen through a lens: what they are doing and why */}
+        <path d="M14 14h44a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H30l-10 8v-8h-6a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z" />
+        <path d="M20 24h30M20 32h20" />
+        <circle cx="78" cy="44" r="16" />
+        <path d="M89 56l15 15" stroke-width="3" />
+        <path d="M70 41h16M70 48h10" />
+      </>
+    )
+  }
+</svg>
