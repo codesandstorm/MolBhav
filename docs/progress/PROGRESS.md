@@ -120,3 +120,19 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
   - skip: the app OCR worker (T1 not landed).
 - **One live draft on granite:** HTTP 200, `{"draft": …, "provider":"workers-ai"}`. The Worker logged outcome `draft` in 1,666 ms, and the round trip took 2.36 s. The draft quotes ₹52,500 and leaves a `[your edit: …]` slot.
 - **Neurons:** the Worker does not report usage, and the dashboard was not read. Computed from the Worker's own 785-character prompt and the prices in `src/budget.ts`: the budget guard reserves at most 4.67 Neurons a call, and the estimate at 4 characters per token is about 0.85 Neurons. Gemma 4 would reserve 14.48 for the same prompt.
+
+## T8 phase A: visual direction and FLOOR HOLDS spike (prep only, no PR), 2026-12-08
+
+- **Doc:** `docs/design/VISUAL_DIRECTION.md` on `phase-t8-site`. It covers the principles, the motion rules, the fallbacks, the budgets, accessibility, the allowed claims and "What is NOT copied". Open for the owner: whether to keep the R3F ladder (move it below the hero) or retire it (needs a contract PR for `budget.spec.ts`).
+- **Spike:** `phase-t8-spike`, pushed and never merged. It puts THE FLOOR HOLDS on `/spike/floor/`:
+  - the physics is our own gravity, bounce and spring code (`src/lib/floor-physics.ts`), with no library;
+  - unit tests show a card never crosses the floor at 30, 60 or 144 fps and settles in under 1.2 s.
+- **Cost:** `node apps/site/scripts/measure-floor-spike.ts`, 5 runs, medians [min–max], on the budget.spec mobile profile (360 × 740, 4× CPU, 150 ms RTT, 1.6 Mbps):
+  - section JS: 2,074 B gzip on the wire, the module plus the shared `fps-guard` and `scroll-progress`;
+  - CSS: +560 B gzip in the shared stylesheet (main 5,211 B → 5,771 B);
+  - TBT before interaction: 5 ms [1–14] (reduced-motion reference: 0 [0–10]);
+  - TBT while scrolling through the section: 0 ms [0–0], with no long tasks;
+  - rendered frames: 60 fps, p95 frame 17 ms (headless Chromium, no GPU raster cost, so optimistic);
+  - LCP: 720 ms [700–756];
+  - CLS: 0.019, the same with reduced motion, so it does not come from the motion.
+- **Found:** with more than one page, Astro inlines small page-only CSS as `<style>`, which the site CSP blocks. New section CSS must go into `site.css`, and pages must import the same CSS set.
