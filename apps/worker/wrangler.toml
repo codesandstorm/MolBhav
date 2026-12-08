@@ -12,7 +12,8 @@ binding = "AI"
 SITE_ORIGIN = "http://localhost:4173"
 # which Provider adapter answers /v1/draft (apps/worker/src/provider.ts)
 PROVIDER = "workers-ai"
-# the Workers AI text model id
-MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"
-# estimated Neurons the Worker may spend per UTC day before it answers with the template fallback
+# the Workers AI text model id; it must have a Neuron price in src/budget.ts or it is never called
+MODEL = "@cf/google/gemma-4-26b-a4b-it"
+# estimated Neurons each isolate may spend per UTC day before it answers with the template
+# fallback (src/budget.ts); below the 10,000 free Neurons a day
 DAILY_NEURON_BUDGET = "9000"
