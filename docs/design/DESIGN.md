@@ -1,8 +1,14 @@
 # MolBhav showcase: design (T8)
 
-**Status:** a proposal for the owner, after the design study in [REFERENCE_NOTES.md](REFERENCE_NOTES.md).
+**Status:** approved and built, with the owner's decisions of 2026-12-09 below. The design study is in [REFERENCE_NOTES.md](REFERENCE_NOTES.md).
 
-- No site code follows from this file until the owner approves the hero and THE FLOOR HOLDS. Phase C stays on hold until then.
+> **Owner decisions (2026-12-09).** Where these disagree with anything later in this file, they win.
+>
+> - **Palette:** the owner's values, landed as tokens v1.1 (PR #39; ratios in [15_design_language.md](../product/15_design_language.md) §4.1). Background `#060B0A`, surface `#0D1514`, raised `#141F1D`, border `#22302D`, text `#F3F1EA`, muted `#9FA8A3`. **Emerald `#2EE6A6` is the interactive colour** (buttons, links, focus). **Gold `#F2C46D` is money and the floor line only.** Red `#FF5C5C` is warning and walk-away only. The owner's border is decorative only (1.44:1); UI borders use the derived `#4E6F68` (3.58:1). §3 below is kept as the history of the proposal.
+> - **Story reveal:** a large serif paragraph whose words brighten as you scroll. It is a **colour step** from muted (8.1:1) to text, never an opacity fade, so every word passes AA in every frame and the no-fade rule holds. Without JavaScript, under reduced motion or on focus, every word is bright.
+> - **Feature tiles:** four tiles, each with its **own soft glow** (`--mb-glow-tile-*`, tokens v1.1) behind an original line illustration. The glows are low-alpha backgrounds, not neon, and never carry meaning; the tile's heading does.
+> - **Hero background:** with no owner video, a slow dust canvas. It uses the **text colour** at low alpha, not gold, because gold means money.
+> - **How it works:** four steps (add the chat, check the amounts, understand their offer, get your playbook), matching the app as it is today.
 - It builds on [VISUAL_DIRECTION.md](VISUAL_DIRECTION.md). Where the two disagree, this file says so explicitly (§3 for the palette); everything else in VISUAL_DIRECTION stands.
 
 Everything here is MolBhav's own: the copy, the metaphor, the palette, the illustrations, the app screens and the code. The "How MolBhav differs" checklist in REFERENCE_NOTES.md is binding. A section that fails it is redesigned, not shipped.
@@ -41,7 +47,9 @@ The faces are unchanged (locked tokens): **Fraunces** for display, **IBM Plex Sa
 - **Weight contrast** comes from a medium-heavy serif against a regular sans, a deliberately softer jump than a heavy, high-contrast display cut (REFERENCE_NOTES §3).
 - **Font swap:** line counts stay identical across the fallback and the web font (the `h1-line` nowrap and stacked actions below 30 rem stay as built; CLS budget 0.1).
 
-## 3. Palette: emerald and gold (proposal)
+## 3. Palette: emerald and gold (proposal, superseded)
+
+> **Superseded** by the owner's palette (see the decisions at the top). Kept as a record of the proposal.
 
 > **This needs the owner's decision.** The tokens in `packages/tokens/src` are **locked** and are not T8's to edit. Today they are the warm copper set that the live site uses.
 >
@@ -204,6 +212,6 @@ Unlike the studied page, there is no video on load, no rendered scenes and no th
 
 ## 10. Open decisions for the owner
 
-1. **Palette:** approve the emerald/gold set in §3 (or send hex codes). Then a tokens contract PR lands it.
+1. **Palette:** decided by the owner (tokens v1.1, PR #39).
 2. **Video:** supply the background video and its poster when ready. It goes into the slot in §5.1.
-3. **Hero and THE FLOOR HOLDS:** approve the built sections (preview from PR #31). Phase C starts only after that.
+3. **Hero and THE FLOOR HOLDS:** decided by the owner's T8 brief (2026-12-09) and built in the landing redesign.
