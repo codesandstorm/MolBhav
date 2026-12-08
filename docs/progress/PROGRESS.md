@@ -191,3 +191,11 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
 - **Deploy and smoke (main `678d177`, then #28's script):** the app and the Worker were redeployed by hand with wrangler. `node scripts/smoke-deployed.mjs --app https://molbhav-app.pages.dev --site https://molbhav-es8.pages.dev --worker https://molbhav-worker.molbhav.workers.dev` passed all 7 checks: app headers, app ladder, app OCR worker runs ("45000" read, no CSP violation, same origin only), site headers, worker `/health`, worker rejects bad input, worker CORS.
 - **Live draft:** one `/v1/draft` call on `@cf/ibm-granite/granite-4.0-h-micro`. HTTP 200, a draft that passed the check, 2.73 s round trip. The log tail did not capture the Worker's timing for this call.
 - **Tests on main `25eda73`:** `npm test` 1,340 passed and 1 skipped (app 117, site 44, worker 41, analyser 302, engine 94, explain 7, gold 62 + 1 skipped, planner 536, thread 47, tokens 90); boundary script 6; `npm run test:hand` 14. #29 adds 1 thread test.
+
+## T5 silver labels: split frozen, two LLM passes, the rules stay (`contract-t5-silver-split`, `phase-t5-silver`), 2026-12-08
+
+- **Wording:** labels were produced by an LLM annotator (two passes), with 32 messages labelled by a human; scores measure agreement with the LLM annotator, not accuracy on real-world messages. The same model family wrote the labels and is evaluated against them.
+- **Split:** `npm run gold:split -- --seeded` (seed 42, 60/20/20, unstratified), frozen before any LLM labelling. test sha256 `d8a9720e0a184bb868044f737b9d279a0e5bce6d91aefbfc09bd693f8e3df37d`; 180/60/60. All 32 human-labelled messages fall in test (the labelling queue shares the seed).
+- **Annotation:** two passes over 300 messages from GUIDELINES.md v0.2; 29 disputed (19 move, 10 objection). Kappa pass 1 vs pass 2: move 0.923, objection 0.956. Silver vs the owner's 32: move 0.363, objection 0.482.
+- **Result (silver test, n = 60):** move macro-F1 model 0.769 [0.640, 0.868], rules 0.600 [0.479, 0.706], Δ +0.168 [−0.002, +0.320]. On the 32 human-labelled messages (point estimates, not conclusive): move model 0.360, rules 0.358.
+- **Decision:** the rules stay, because ship-rule part (a) fails. Full report: `ml/gold/eval/EVAL_REPORT.md`. Per-message files are only in the git-ignored `ml/gold/data/silver/`.

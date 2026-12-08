@@ -11,6 +11,15 @@
       tuning), scores once on test, prints the report and writes the weights to
       ml/model/out/ (git-ignored: committing them is the owner's call).
 
+  python ml/model/pipeline.py silver --i-have-owner-approval [--gold-data DIR]
+      The silver-label plan (owner decision 2026-12-08): combines the two LLM annotation
+      passes, trains on the train split's silver labels (never on a human-labelled message),
+      picks C and min_df on dev only, scores once on the frozen test split against the rule
+      baseline and on the human-labelled messages, and applies the owner's two-part ship rule.
+      Labels were produced by an LLM annotator (two passes), with 32 messages labelled by a
+      human; scores measure agreement with the LLM annotator, not accuracy on real-world
+      messages. Aggregates go to the console and ml/model/out/silver_report.json.
+
 Results are directional: state them as "on N self-authored test messages, directional", with
 their intervals and per-class support (docs/product/04_research_integrity.md §2.2).
 """
@@ -18,6 +27,7 @@ their intervals and per-class support (docs/product/04_research_integrity.md §2
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -26,6 +36,7 @@ import data
 import gate
 import metrics
 import model as mdl
+import silver as slv
 
 HERE = Path(__file__).resolve().parent
 EXPORT = HERE / "export"
@@ -176,13 +187,68 @@ def real(approved: bool) -> int:
     return 0
 
 
+def silver(approved: bool, gold_data: Path) -> int:
+    p = slv.Paths(gold_data)
+    try:
+        sha = gate.check_gate(approved, data.FROZEN, p.splits / "test.jsonl")
+    except gate.GateError as e:
+        print(str(e), file=sys.stderr)
+        return 2
+    agg = slv.build(p)
+    silver_labels = {r["message_id"]: r for r in data.read_jsonl(p.silver / "silver_labels.jsonl")}
+    human = {r["message_id"]: r for r in data.read_jsonl(p.human)}
+    train_labels = {i: r for i, r in silver_labels.items() if i not in human}
+    train = slv.split_rows(p, "train", train_labels)
+    dev = slv.split_rows(p, "dev", silver_labels)
+    best, tried = slv.select(train, dev)
+    model = mdl.fit(
+        [r.text for r in train],
+        {"move": [r.move for r in train], "objection": [r.objection for r in train]},
+        min_df=best["min_df"],
+        c=best["c"],
+    )
+    test = slv.split_rows(p, "test", silver_labels)
+    human_rows = [r for s in ("train", "dev", "test") for r in slv.split_rows(p, s, human)]
+    report: dict = {
+        "wording": slv.WORDING,
+        "test_sha256": sha,
+        "annotation": agg,
+        "selection": {"best": best, "tried": tried, "train_n": len(train), "dev_n": len(dev)},
+    }
+    for name, rows in (("silver_test", test), ("human", human_rows)):
+        rules = data.rules_predict(rows)
+        texts = [r.text for r in rows]
+        report[name] = {"rules_abstained": sum(1 for x in rules if x["abstained"])}
+        for head in ("move", "objection"):
+            gold = [getattr(r, head) for r in rows]
+            mp, rp = model.predict(head, texts), [x[head] for x in rules]
+            report[name][head] = (
+                slv.score(gold, mp, rp, ORDER[head])
+                if name == "silver_test"
+                else slv.point_scores(gold, mp, rp)
+            )
+    ships, decision = slv.ship_rule(report["silver_test"]["move"], report["human"]["move"])
+    report["decision"] = {"ships": ships, "text": decision}
+    if ships:
+        weights = mdl.export(model, "Trained on silver labels (LLM annotator, two passes). " + slv.WORDING, "silver")
+        report["export"] = {"bytes": mdl.write_json(OUT / "silver_weights.json", weights)}
+    mdl.write_json(OUT / "silver_report.json", report)
+    print(json.dumps(report, indent=1))
+    return 0
+
+
 def main(argv: list[str]) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("smoke", help="SYNTHETIC smoke test")
     r = sub.add_parser("real", help="the frozen gold split (gated)")
     r.add_argument(gate.APPROVAL_FLAG, dest="approved", action="store_true")
+    sv = sub.add_parser("silver", help="the silver-label plan (gated)")
+    sv.add_argument(gate.APPROVAL_FLAG, dest="approved", action="store_true")
+    sv.add_argument("--gold-data", type=Path, default=data.GOLD_DATA)
     args = p.parse_args(argv)
+    if args.cmd == "silver":
+        return silver(args.approved, args.gold_data)
     return smoke() if args.cmd == "smoke" else real(args.approved)
 
 
