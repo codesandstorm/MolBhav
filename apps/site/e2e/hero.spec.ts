@@ -527,6 +527,38 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
     await ctx.close();
   });
 
+  test('768 and 1280 px, with and without motion: no horizontal scroll, every step screen in view', async ({
+    browser,
+  }) => {
+    for (const [width, height] of [
+      [768, 1024],
+      [1280, 800],
+    ] as const)
+      for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+        const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion });
+        const page = await ctx.newPage();
+        await page.goto('/');
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.waitForTimeout(300);
+        const tag = `${width} px, ${reducedMotion}`;
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+          tag,
+        ).toBeLessThanOrEqual(width);
+        // either the sticky phone or every step's own screen, never neither
+        const sticky = await page.locator('.how-phone').isVisible();
+        const shots = await page.locator('.how-shot').evaluateAll((els) =>
+          els.map((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && r.right <= innerWidth;
+          }),
+        );
+        expect(sticky || shots.every(Boolean), tag).toBe(true);
+        expect(sticky && reducedMotion === 'reduce', tag).toBe(false);
+        await ctx.close();
+      }
+  });
+
   for (const width of [360, 1280])
     test(`axe: no serious or critical violations at ${width} px, at the top and with the floor settled`, async ({
       browser,
