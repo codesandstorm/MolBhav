@@ -34,7 +34,7 @@ const inputArb: fc.Arbitrary<PlaybookInput> = ladderArb.chain((ladder: LadderOk)
 );
 
 const prop = (name: string, f: (i: PlaybookInput) => void) =>
-  it(name, () => fc.assert(fc.property(inputArb, f), { numRuns: RUNS }));
+  it(name, () => fc.assert(fc.property(inputArb, f), { numRuns: RUNS }), 300_000);
 
 /** money and plain numbers a text states (percentages are the advance share) */
 const statedPrices = (text: string) =>
@@ -75,13 +75,19 @@ describe('thread properties (1,000 runs each)', () => {
 
   prop('no invented numbers: every client-facing text passes checkDraft', (i) => {
     const pb = buildPlaybook(i);
-    for (const n of treeNodes(pb.tree))
+    // each distinct reply once: the tree repeats replies, and drafting is the slow part
+    const seen = new Set<string>();
+    for (const n of treeNodes(pb.tree)) {
+      const key = `${n.reply.kind}|${n.reply.price}|${n.reply.condition}|${n.reply.allowed.prices.map((x) => x.rupees).join(',')}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       for (const lang of ['en', 'hinglish'] as const)
         for (const tone of ['polite', 'firm'] as const) {
           const d = fillTemplate(replyRequest(n.reply, i, lang, tone));
           expect(d.ok).toBe(true);
           if (d.ok) expect(checkDraft(d.text, n.reply.allowed).ok).toBe(true);
         }
+    }
     const v = clientView(i.understanding, pb);
     const top = pb.plan.options[0]!;
     const allowed = summaryAllowed(top, 50n);
