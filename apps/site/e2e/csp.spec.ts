@@ -6,8 +6,9 @@ import { headersFor, parseHeaders } from '../../../scripts/pages-serve.ts';
 /**
  * Deploy check (docs/product/16_deploy.md): the built site, served with exactly the headers in
  * public/_headers (the file itself, read by scripts/pages-serve.ts, not a copy), loads under
- * its Content-Security-Policy, the 3D scene still starts after the first interaction, and a
- * request to another origin is blocked by that policy.
+ * its Content-Security-Policy, THE FLOOR HOLDS still runs its motion (it writes through the
+ * CSSOM, never inline styles) while scrolled through, and a request to another origin is blocked
+ * by that policy.
  */
 const BASE = 'http://127.0.0.1:4181';
 const rules = parseHeaders(
@@ -43,7 +44,7 @@ test('the served headers are the ones in public/_headers', async ({ page }) => {
   expect(a.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
 });
 
-test('the page and the 3D scene after the first interaction work under the CSP', async ({
+test('the page and THE FLOOR HOLDS motion, scrolled through, work under the CSP', async ({
   page,
 }) => {
   const violations = await watchCsp(page);
@@ -51,9 +52,16 @@ test('the page and the 3D scene after the first interaction work under the CSP',
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`${BASE}/`);
   await page.waitForLoadState('networkidle');
-  await expect(page.locator('[data-stage] .poster')).toBeVisible();
-  await page.mouse.wheel(0, 30);
-  await page.locator('[data-stage][data-hero="live"]').waitFor({ timeout: 30_000 });
+  await page.locator('[data-floor][data-motion="on"]').waitFor({ state: 'attached' });
+  const end = await page.evaluate(() => {
+    const s = document.querySelector<HTMLElement>('[data-floor]')!;
+    return s.offsetTop + s.offsetHeight;
+  });
+  for (let y = 0; y < end; y += 200) {
+    await page.mouse.wheel(0, 200);
+    await page.waitForTimeout(40);
+  }
+  await page.locator('[data-offer].is-down').first().waitFor({ timeout: 15_000 });
   await page.waitForTimeout(500);
   expect(await violations()).toEqual([]);
   expect(errors).toEqual([]);
