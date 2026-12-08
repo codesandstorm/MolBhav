@@ -1,0 +1,5 @@
+# T5 pipeline, Python 3.11. Pinned to the versions it was built and tested with.
+scikit-learn==1.9.0
+numpy==2.4.4
+scipy==1.17.1
+pytest==9.1.1

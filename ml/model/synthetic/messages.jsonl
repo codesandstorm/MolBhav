@@ -1,0 +1,61 @@
+{"SYNTHETIC": "Template-generated smoke-test rows for the T5 pipeline. Not gold, not real client messages, never used for any claim. Scores on this file are printed to the console only."}
+{"id": "syn001", "source": "synthetic", "split": "test", "text": "Final rate kya hoga aapka is website ka?", "quote_sent": false, "move": "PRICE_POSITION", "objection": "NONE", "language": "hinglish"}
+{"id": "syn002", "source": "synthetic", "split": "test", "text": "can you do the site redesign for 45k? That's what we planned.", "quote_sent": true, "move": "PRICE_POSITION", "objection": "NONE", "language": "en"}
+{"id": "syn003", "source": "synthetic", "split": "test", "text": "What's your best price for the logo?", "quote_sent": true, "move": "PRICE_POSITION", "objection": "NONE", "language": "en"}
+{"id": "syn004", "source": "synthetic", "split": "train", "text": "what's your best price for the app?", "quote_sent": true, "move": "PRICE_POSITION", "objection": "NONE", "language": "en"}
+{"id": "syn005", "source": "synthetic", "split": "train", "text": "Hi, final rate kya hoga aapka is landing page ka?", "quote_sent": true, "move": "PRICE_POSITION", "objection": "NONE", "language": "hinglish"}
+{"id": "syn006", "source": "synthetic", "split": "train", "text": "Our budget is ₹38,000 for this, can you work with that?", "quote_sent": true, "move": "PRICE_POSITION", "objection": "BUDGET", "language": "en"}
+{"id": "syn007", "source": "synthetic", "split": "train", "text": "Bhai 1.5L final, isse zyada nahi.", "quote_sent": false, "move": "PRICE_POSITION", "objection": "BUDGET", "language": "hinglish"}
+{"id": "syn008", "source": "synthetic", "split": "train", "text": "Can you do the website for ₹38,000? That's what we planned.", "quote_sent": false, "move": "PRICE_POSITION", "objection": "NONE", "language": "en"}
+{"id": "syn009", "source": "synthetic", "split": "train", "text": "45k mein ho jayega kya website?", "quote_sent": true, "move": "PRICE_POSITION", "objection": "NONE", "language": "hinglish"}
+{"id": "syn010", "source": "synthetic", "split": "train", "text": "Ok so our budget is ₹38,000 for this, can you work with that?", "quote_sent": true, "move": "PRICE_POSITION", "objection": "BUDGET", "language": "en"}
+{"id": "syn011", "source": "synthetic", "split": "test", "text": "Bahut mehenga hai yaar, kum karo please.", "quote_sent": false, "move": "PUSHBACK", "objection": "BUDGET", "language": "hinglish"}
+{"id": "syn012", "source": "synthetic", "split": "test", "text": "That's way more than we expected for a simple logo.", "quote_sent": false, "move": "PUSHBACK", "objection": "SCOPE", "language": "en"}
+{"id": "syn013", "source": "synthetic", "split": "test", "text": "Bhai itna jyada? Thoda kam karo.", "quote_sent": false, "move": "PUSHBACK", "objection": "BUDGET", "language": "hinglish"}
+{"id": "syn014", "source": "synthetic", "split": "train", "text": "Bhai itna jyada? Thoda kam karo.", "quote_sent": true, "move": "PUSHBACK", "objection": "BUDGET", "language": "hinglish"}
+{"id": "syn015", "source": "synthetic", "split": "train", "text": "Ok so too expensive, others on Fiverr charge half.", "quote_sent": false, "move": "PUSHBACK", "objection": "COMPETITOR", "language": "en"}
+{"id": "syn016", "source": "synthetic", "split": "train", "text": "Too expensive, others on Fiverr charge half.", "quote_sent": true, "move": "PUSHBACK", "objection": "COMPETITOR", "language": "en"}
+{"id": "syn017", "source": "synthetic", "split": "train", "text": "This is out of our budget, not possible right now.", "quote_sent": true, "move": "PUSHBACK", "objection": "BUDGET", "language": "en"}
+{"id": "syn018", "source": "synthetic", "split": "train", "text": "Dusre designer isse sasta kar rahe hain.", "quote_sent": true, "move": "PUSHBACK", "objection": "COMPETITOR", "language": "hinglish"}
+{"id": "syn019", "source": "synthetic", "split": "train", "text": "That's way more than we expected for a simple site redesign.", "quote_sent": true, "move": "PUSHBACK", "objection": "SCOPE", "language": "en"}
+{"id": "syn020", "source": "synthetic", "split": "train", "text": "This is out of our budget, not possible right now.", "quote_sent": true, "move": "PUSHBACK", "objection": "BUDGET", "language": "en"}
+{"id": "syn021", "source": "synthetic", "split": "test", "text": "Hey, theek hai, advance 50% de dete hain.", "quote_sent": true, "move": "CONCESSION", "objection": "PAYMENT_TERMS", "language": "hinglish"}
+{"id": "syn022", "source": "synthetic", "split": "test", "text": "Chalo ₹38,000 de denge, bas jaldi chahiye.", "quote_sent": false, "move": "CONCESSION", "objection": "TIMELINE", "language": "hinglish"}
+{"id": "syn023", "source": "synthetic", "split": "test", "text": "Fine, we can skip the blog part of the logo.", "quote_sent": false, "move": "CONCESSION", "objection": "SCOPE", "language": "en"}
+{"id": "syn024", "source": "synthetic", "split": "train", "text": "Okay, I can stretch to 1.5L if it's live by the 20th.", "quote_sent": true, "move": "CONCESSION", "objection": "TIMELINE", "language": "en"}
+{"id": "syn025", "source": "synthetic", "split": "train", "text": "Okay, I can stretch to ₹38,000 if it's live by the 20th.", "quote_sent": true, "move": "CONCESSION", "objection": "TIMELINE", "language": "en"}
+{"id": "syn026", "source": "synthetic", "split": "train", "text": "fine, we can skip the blog part of the site redesign.", "quote_sent": true, "move": "CONCESSION", "objection": "SCOPE", "language": "en"}
+{"id": "syn027", "source": "synthetic", "split": "train", "text": "Chalo 30 hajar de denge, bas jaldi chahiye.", "quote_sent": true, "move": "CONCESSION", "objection": "TIMELINE", "language": "hinglish"}
+{"id": "syn028", "source": "synthetic", "split": "train", "text": "Alright, you can take two more days.", "quote_sent": true, "move": "CONCESSION", "objection": "NONE", "language": "en"}
+{"id": "syn029", "source": "synthetic", "split": "train", "text": "Theek hai, advance 50% de dete hain.", "quote_sent": true, "move": "CONCESSION", "objection": "PAYMENT_TERMS", "language": "hinglish"}
+{"id": "syn030", "source": "synthetic", "split": "train", "text": "We can go up to 40 hazaar, that's our limit.", "quote_sent": true, "move": "CONCESSION", "objection": "BUDGET", "language": "en"}
+{"id": "syn031", "source": "synthetic", "split": "test", "text": "How many revisions are included, and do you handle hosting?", "quote_sent": true, "move": "INFO_REQUEST", "objection": "NONE", "language": "en"}
+{"id": "syn032", "source": "synthetic", "split": "test", "text": "When can you start, and how long will the site redesign take?", "quote_sent": true, "move": "INFO_REQUEST", "objection": "TIMELINE", "language": "en"}
+{"id": "syn033", "source": "synthetic", "split": "test", "text": "Kitne din lagenge poora karne mein?", "quote_sent": false, "move": "INFO_REQUEST", "objection": "TIMELINE", "language": "hinglish"}
+{"id": "syn034", "source": "synthetic", "split": "train", "text": "Hi, how many revisions are included, and do you handle hosting?", "quote_sent": false, "move": "INFO_REQUEST", "objection": "NONE", "language": "en"}
+{"id": "syn035", "source": "synthetic", "split": "train", "text": "Kitne din lagenge poora karne mein?", "quote_sent": true, "move": "INFO_REQUEST", "objection": "TIMELINE", "language": "hinglish"}
+{"id": "syn036", "source": "synthetic", "split": "train", "text": "Can you share some past work for a logo?", "quote_sent": true, "move": "INFO_REQUEST", "objection": "TRUST", "language": "en"}
+{"id": "syn037", "source": "synthetic", "split": "train", "text": "Hosting aur domain bhi include hai kya?", "quote_sent": true, "move": "INFO_REQUEST", "objection": "SCOPE", "language": "hinglish"}
+{"id": "syn038", "source": "synthetic", "split": "train", "text": "portfolio dikhao pehle, phir baat karte hain.", "quote_sent": true, "move": "INFO_REQUEST", "objection": "TRUST", "language": "hinglish"}
+{"id": "syn039", "source": "synthetic", "split": "train", "text": "Can you share some past work for a logo?", "quote_sent": false, "move": "INFO_REQUEST", "objection": "TRUST", "language": "en"}
+{"id": "syn040", "source": "synthetic", "split": "train", "text": "Portfolio dikhao pehle, phir baat karte hain.", "quote_sent": false, "move": "INFO_REQUEST", "objection": "TRUST", "language": "hinglish"}
+{"id": "syn041", "source": "synthetic", "split": "test", "text": "Deal. Payment details bhej do.", "quote_sent": false, "move": "ACCEPT", "objection": "NONE", "language": "hinglish"}
+{"id": "syn042", "source": "synthetic", "split": "test", "text": "Hi, done hai, kal se start karo.", "quote_sent": true, "move": "ACCEPT", "objection": "NONE", "language": "hinglish"}
+{"id": "syn043", "source": "synthetic", "split": "test", "text": "Agreed, let's finalise the logo.", "quote_sent": true, "move": "ACCEPT", "objection": "NONE", "language": "en"}
+{"id": "syn044", "source": "synthetic", "split": "train", "text": "deal. Payment details bhej do.", "quote_sent": false, "move": "ACCEPT", "objection": "NONE", "language": "hinglish"}
+{"id": "syn045", "source": "synthetic", "split": "train", "text": "Hey, perfect, that works for us. Please start.", "quote_sent": true, "move": "ACCEPT", "objection": "NONE", "language": "en"}
+{"id": "syn046", "source": "synthetic", "split": "train", "text": "Perfect, that works for us. Please start.", "quote_sent": true, "move": "ACCEPT", "objection": "NONE", "language": "en"}
+{"id": "syn047", "source": "synthetic", "split": "train", "text": "Pakka, shuru kar do.", "quote_sent": true, "move": "ACCEPT", "objection": "NONE", "language": "hinglish"}
+{"id": "syn048", "source": "synthetic", "split": "train", "text": "Sounds good, let's go ahead. Send me the invoice.", "quote_sent": true, "move": "ACCEPT", "objection": "NONE", "language": "en"}
+{"id": "syn049", "source": "synthetic", "split": "train", "text": "Sounds good, let's go ahead. Send me the invoice.", "quote_sent": true, "move": "ACCEPT", "objection": "NONE", "language": "en"}
+{"id": "syn050", "source": "synthetic", "split": "train", "text": "Done hai, kal se start karo.", "quote_sent": true, "move": "ACCEPT", "objection": "NONE", "language": "hinglish"}
+{"id": "syn051", "source": "synthetic", "split": "test", "text": "Shukriya, main bata dunga.", "quote_sent": false, "move": "OTHER", "objection": "NONE", "language": "hinglish"}
+{"id": "syn052", "source": "synthetic", "split": "test", "text": "Hi, kal baat karte hain, abhi meeting mein hoon.", "quote_sent": true, "move": "OTHER", "objection": "NONE", "language": "hinglish"}
+{"id": "syn053", "source": "synthetic", "split": "test", "text": "Thanks for the quote, will discuss with my partner and revert.", "quote_sent": true, "move": "OTHER", "objection": "NONE", "language": "en"}
+{"id": "syn054", "source": "synthetic", "split": "train", "text": "Let me check with the team and get back to you.", "quote_sent": true, "move": "OTHER", "objection": "NONE", "language": "en"}
+{"id": "syn055", "source": "synthetic", "split": "train", "text": "Hey, hi, kal baat karte hain, abhi meeting mein hoon.", "quote_sent": true, "move": "OTHER", "objection": "NONE", "language": "hinglish"}
+{"id": "syn056", "source": "synthetic", "split": "train", "text": "Hello! Hope you're doing well.", "quote_sent": true, "move": "OTHER", "objection": "NONE", "language": "en"}
+{"id": "syn057", "source": "synthetic", "split": "train", "text": "Busy hoon aaj, baad mein baat karte hain.", "quote_sent": true, "move": "OTHER", "objection": "NONE", "language": "hinglish"}
+{"id": "syn058", "source": "synthetic", "split": "train", "text": "Thanks for the quote, will discuss with my partner and revert.", "quote_sent": true, "move": "OTHER", "objection": "NONE", "language": "en"}
+{"id": "syn059", "source": "synthetic", "split": "train", "text": "hello! Hope you're doing well.", "quote_sent": false, "move": "OTHER", "objection": "NONE", "language": "en"}
+{"id": "syn060", "source": "synthetic", "split": "train", "text": "Hi, shukriya, main bata dunga.", "quote_sent": true, "move": "OTHER", "objection": "NONE", "language": "hinglish"}
