@@ -1,0 +1,6 @@
+# Cloudflare Pages config (docs/product/16_deploy.md). Deploy from this folder after a build:
+#   npx wrangler pages deploy
+# Headers come from public/_headers (copied into dist/). No bindings, no secrets, no Functions.
+name = "molbhav"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-12-01"
