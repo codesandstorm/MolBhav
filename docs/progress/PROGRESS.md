@@ -223,3 +223,13 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
 - **Open:**
   - `apps/site/e2e/csp.spec.ts` still waits for the 3D scene; it needs a contract change.
   - A separate PR will remove the unused 3D and React dependencies (`package-lock.json` is locked).
+
+## PRs #35, #34, #31 and #36 merged, redeploy, 2026-12-08
+
+- **Merged:** #35 split freeze (`b9c0587`), #34 T5 silver labels and evaluation (`3cd6ae8`), #31 T8 phase B (`a49f122`), #36 3D dependencies dropped (`7d7d9d4`). #36 was stacked on #31 and was retargeted to main before #31 merged. #33 was closed in favour of #35.
+- **Deploy (main `7d7d9d4`):** the app and site were deployed with `wrangler pages deploy` and the Worker with `wrangler deploy` (version `41979b42`, upload 87.40 KiB, gzip 27.94 KiB).
+- **Smoke:** `node scripts/smoke-deployed.mjs` against the three URLs. The first run lost two app checks to `net::ERR_CONNECTION_RESET`. The re-run passed 7/7, including the OCR worker reading "45000" under the live CSP.
+- **Tests on main `7d7d9d4`:**
+  - `npm test`: 1,328 passed, 1 failed, 1 skipped (app 117, site 28, worker 41, analyser 302, engine 94, explain 7, gold 65 + 1 failed + 1 skipped, planner 536, thread 48, tokens 90).
+  - The failure is `frozen.test.ts`, because this checkout has no local copy of the private frozen split. The check is skipped in CI, which is green.
+  - Boundary script: 6. `npm run test:hand`: 14.
