@@ -311,3 +311,52 @@ test('privacy: no request carries the conversation; the opt-in sends exactly the
   await check(seen);
   expect(seen.filter((r) => r.method() === 'POST')).toHaveLength(1);
 });
+
+for (const entry of ['button', 'deep link'] as const)
+  test(`demo safety (${entry}): the sample conversation runs S1 → S7 offline, wording falls back quietly`, async ({
+    page,
+    context,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const requests: string[] = [];
+    await page.goto(entry === 'button' ? '/' : '/#sample');
+    await page.waitForLoadState('networkidle');
+    // from here on there is no network at all: the page and its assets are already loaded
+    await context.setOffline(true);
+    page.on('request', (r) => requests.push(r.url()));
+    if (entry === 'button')
+      await page.getByRole('button', { name: 'Try a sample conversation' }).click();
+    await expect(page.getByRole('heading', { name: 'Check what was read' })).toBeVisible();
+    await expect(page.locator('[data-sample]')).toContainText('Sample data');
+    await expect(page.getByText('₹30,000').first()).toBeVisible();
+    expect(new URL(page.url()).hash).toBe('');
+    await confirmAll(page);
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
+    await expect(page.getByText('In short')).toBeVisible();
+    await page.getByRole('button', { name: 'See my playbook' }).click();
+    await expect(page.getByRole('heading', { name: 'Your playbook' })).toBeVisible();
+    await page.getByRole('button', { name: 'Draft this reply', disabled: false }).first().click();
+    await expect(page.getByRole('heading', { name: 'Draft your reply' })).toBeVisible();
+    const template = await page.getByLabel('Your draft').inputValue();
+    expect(template.length).toBeGreaterThan(20);
+    await page.getByRole('button', { name: 'Improve wording with AI' }).click();
+    await page.getByRole('button', { name: 'Send this brief' }).click();
+    await expect(page.getByText(/Offline wording/)).toBeVisible({ timeout: 15_000 });
+    expect(await page.getByLabel('Your draft').inputValue()).toBe(template);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    // no OCR was loaded and nothing went to another site
+    // (a font subset drawn for the first time may be asked for from this site; offline it falls back)
+    const origin = new URL(page.url()).origin;
+    expect(
+      requests.filter((u) => /ocr|tesseract|traineddata/i.test(u) || new URL(u).origin !== origin),
+    ).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+test('S1 says plainly that the chat is read on the device', async ({ page }) => {
+  await toInput(page);
+  await expect(page.locator('.privacy-line')).toHaveText(
+    'Your chat is read on this device only. It is never uploaded or stored.',
+  );
+});
