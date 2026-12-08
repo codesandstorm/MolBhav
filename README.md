@@ -1,23 +1,56 @@
 # MolBhav
 
-MolBhav helps freelancers in India prepare for a price negotiation. It works out a price ladder (floor, target, opening) from your own inputs, on your device. It does not give you a market rate. [EVIDENCE: docs/product/13_price_ladder_spec.md]
+**Live: https://molbhav-es8.pages.dev**: one link. Its **Open the app** button opens the app, and **Try the sample** runs a built-in sample conversation end to end, offline, with no upload.
 
-MolBhav is a solo student project in active development. Built so far: Phase A (the price ladder) and Phase A2 (the locked v1.0 design language, the redesigned app and the showcase) and its A2.1 polish (one scene model for the poster and the live hero, atmosphere, the real-app product shot, the quote track). B1.1 adds the gold-set tools, the amount parser and rule baseline, and a "Read your client's reply" screen; B1.1b approves the labelling guidelines (v0.2), shows the freelancer's quote as context in the gold tools, and prepares a Cloudflare Pages deploy (not deployed). The gold set itself is not written yet, so the rules are not scored. [EVIDENCE: docs/product/progress_log.md]
+MolBhav helps freelancers in India prepare for a price negotiation. You add the client's chat (screenshots, emails or pasted text), and the app:
 
-## Layout
+- reads it on your phone;
+- works out your floor, target and opening from your own costs;
+- explains what the client is doing;
+- plans 2 to 4 replies that never go below your floor, each with a draft that passes a number check.
 
-[EVIDENCE: docs/product/09_architecture.md §2]
+It does not give you a market rate. [EVIDENCE: docs/product/13_price_ladder_spec.md]
 
-| Path                | What                                                                                                                                                                                                                                                        |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/app`          | Vite + React + TypeScript PWA. Deals and saved reply drafts are stored in IndexedDB on the device [EVIDENCE: apps/app/e2e/privacy.spec.ts].                                                                                                                 |
-| `apps/site`         | Astro showcase. One React Three Fiber island (the hero ladder) that replaces a static poster only after the first interaction; text and numbers are plain HTML [EVIDENCE: apps/site/e2e/hero.spec.ts].                                                      |
-| `packages/engine`   | Price ladder engine. Exact BigInt rationals, no floating point on money [EVIDENCE: packages/engine/test/units.test.ts].                                                                                                                                     |
-| `packages/analyser` | Message analyser (S4b): amount parser (exact bigint rupees, or marked ambiguous) and rule baseline, run in a Web Worker on the device [EVIDENCE: packages/analyser/test/worker.test.ts].                                                                    |
-| `packages/planner`  | Reply planner (S5) and draft templates (S6): the decision table in docs/product/18_planner_rules.md, English and Roman Hinglish templates, and `checkDraft`, the number post-check that fails closed [EVIDENCE: packages/planner/test/adversarial.test.ts]. |
-| `packages/gold`     | Gold-set toolchain (S4a): schemas, seeded prompt cards, local writing and blind-labelling tools, split-and-freeze, metrics [EVIDENCE: docs/product/04_research_integrity.md §2].                                                                            |
-| `packages/tokens`   | Design tokens v1.0, LOCKED (colour, glass, type, spacing, motion) as TypeScript and generated CSS [EVIDENCE: docs/product/15_design_language.md].                                                                                                           |
-| `ml/`               | Dataset audit scripts (Python). `ml/gold/` holds the labelling guidelines, schemas, prompt cards and the eval-report stub. Raw datasets are never committed; gold messages stay local (gitignored) until the owner decides.                                 |
+MolBhav is a solo student project in active development.
+
+| Piece                               | URL                                                                           |
+| ----------------------------------- | ----------------------------------------------------------------------------- |
+| Site (the entry link)               | https://molbhav-es8.pages.dev                                                 |
+| App (installable PWA)               | https://molbhav-app.pages.dev (sample: https://molbhav-app.pages.dev/#sample) |
+| API Worker (opt-in AI wording only) | https://molbhav-worker.molbhav.workers.dev                                    |
+
+For a demo, see the walkthrough in [docs/demo/DEMO_SCRIPT.md](docs/demo/DEMO_SCRIPT.md) and the judge Q&A in [docs/demo/QA_FAQ.md](docs/demo/QA_FAQ.md).
+
+## Architecture
+
+```
+ phone / browser (everything below runs on the device)                     Cloudflare
+ ┌──────────────────────────────────────────────────────────────────┐
+ │ S1 add chat ─► S2 read: OCR (tesseract.js, Web Worker) · email    │
+ │               · paste  ─► Thread                                  │
+ │ S3 review: confirm every amount                                   │
+ │ S4 understand: rule analyser (Web Worker)                         │
+ │ S5 playbook: engine (floor/target/opening, exact BigInt) +        │
+ │              planner (2–4 replies, floor-safe types)              │
+ │ S6 "Why this?": explanation traces for every number               │
+ │ S7 draft: templates + checkDraft (fail-closed number check) ──────┼─► Worker /v1/draft
+ │ IndexedDB: your deals and drafts only, never the client's text    │   (opt-in brief only,
+ └──────────────────────────────────────────────────────────────────┘    Workers AI, checked
+                                                                          again, else template)
+```
+
+| Path                | What                                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `apps/app`          | Vite + React + TypeScript PWA: the S1–S7 flow. Offline after the first load (service worker).                    |
+| `apps/site`         | Astro landing page: the single entry link. Static HTML with about 3 KB of JS.                                    |
+| `apps/worker`       | Cloudflare Worker: `/v1/draft` (structured brief in, checked wording out), with a rate limit and a budget guard. |
+| `packages/engine`   | Price ladder: exact BigInt rationals, no floating point on money.                                                |
+| `packages/analyser` | Amount parser and rule analyser, run in a Web Worker.                                                            |
+| `packages/thread`   | Thread state, understanding and the playbook, with `FloorSafe`/`SafePrice` types.                                |
+| `packages/planner`  | Reply options, templates (English and Roman Hinglish) and `checkDraft`.                                          |
+| `packages/explain`  | The explanation trace format behind "Why this?".                                                                 |
+| `packages/tokens`   | Design tokens v1.1 (the owner's palette), checked for contrast in tests.                                         |
+| `ml/`               | Dataset audit, silver-label pipeline and the model evaluation (the rules stayed).                                |
 
 ## Run
 
@@ -26,37 +59,29 @@ Requires Node 24.13.1 (see `.nvmrc`) and npm 11.
 ```bash
 npm ci
 npm run dev          # the app, at http://localhost:5173
-npm run dev:site     # the showcase, at http://localhost:4321
+npm run dev:site     # the site, at http://localhost:4321
 ```
-
-The owner's review list for every C1 wording (templates, options, reasons, screen copy) is docs/product/17_c1_review_checklist.md. After changing any of that wording, regenerate it with `node apps/app/scripts/review-checklist.ts`; the app's unit test fails while it is out of date.
-
-The design is locked (docs/product/15_design_language.md §10). Changing `packages/tokens/src/index.ts` needs a new dated changelog row there with the new hash, a `designVersion` bump and `npm run build:css -w packages/tokens`; otherwise `npm test` fails.
 
 ## Test
 
 ```bash
 npm run lint && npm run format:check && npm run typecheck
-npm test             # engine, analyser, gold-tool, tokens, site and app unit tests, including property tests
-npm run test:hand    # hand-verified examples (packages/engine/test/hand_verified.json)
-npm run test:e2e     # Playwright: app (privacy, delete-all, keyboard, axe) then site (poster first, 3D after first interaction, fallbacks, axe, keyboard, privacy, budget)
-npm run report:adversarial -w @molbhav/planner   # the A5 adversarial set: cases and results by category (0 invented numbers may pass)
-npm run test:budget  # the site performance budget, 5 runs; min/median/max in apps/site/.budget/report.json; also reports how closely the poster matches the first live frame (report-only)
+npm test             # unit and property tests across every package
+npm run test:hand    # hand-verified ladder examples
+npm run test:e2e     # Playwright: app (flow, offline sample, privacy, axe) then site (sections, budgets, CSP, axe)
 ```
 
-Locally, `test:e2e` uses the installed Microsoft Edge. In CI it uses Playwright's Chromium (`npx playwright install --with-deps chromium`). [EVIDENCE: apps/app/playwright.config.ts]
-
-To run e2e the way CI does, on this machine: `npx playwright install chromium` once, check that ports 4173, 4180, 4321 and 4181 are free, then `CI=1 npm run test:e2e` (fresh builds, Playwright's Chromium, no server reuse). On 2026-11-11 this ran 5× each: app 10/10 every run, site 26/26 every run after the fixes in 15 §7 [EVIDENCE: docs/product/progress_log.md].
-
-The budget check measures the built site through a gzip static server under a throttled mobile profile (360 px, 150 ms RTT, 1.6 Mbps, 4× CPU). That is a lab proxy, not a real phone. Budgets live in `apps/site/budgets.ts` [EVIDENCE: docs/product/08_experience_and_brand.md §8.3].
-
-Review screenshots (app: welcome, setup, ladder, evidence, settings, reader, options, draft; site: hero poster, hero live, ladder story, pillars, how it works, the real app, trust band, footer, and hero before/after pairs for A2.1; 360, 768 and 1280 px) are in `docs/product/screens/`. Regenerate them with `node apps/site/scripts/screens.ts` while both previews run (add `--only app-reader` for just the reader screen, or `--only app-reply` for the options and draft screens; these need only the app preview). The showcase's product shot (`apps/site/public/product/app-ladder.webp`) is a screenshot of the real app with its made-up example deal; it is not made by the build.
-
-**Re-run `npm run shots:product` whenever the app's ladder screen changes.** It builds the app, serves it locally, retakes the shot and records which source it came from; the site's unit test fails while the shot is older than the ladder screen's source files [EVIDENCE: apps/site/test/product-shot.test.ts].
+Locally, `test:e2e` uses the installed Microsoft Edge. In CI it uses Playwright's Chromium.
 
 ## Deploy
 
-Not deployed. Cloudflare Pages settings, headers and the step-by-step dashboard guide are in [docs/product/16_deploy.md](docs/product/16_deploy.md). The headers live in `apps/app/public/_headers` and `apps/site/public/_headers`; `npm run test:e2e` checks both builds under them.
+By hand with wrangler, from main. See [docs/product/16_deploy.md](docs/product/16_deploy.md). After a deploy, run:
+
+```bash
+node scripts/smoke-deployed.mjs --app https://molbhav-app.pages.dev --site https://molbhav-es8.pages.dev --worker https://molbhav-worker.molbhav.workers.dev
+```
+
+The deployed demo commit is tagged `demo-final`.
 
 ## Writing and labelling the gold set (Windows)
 
