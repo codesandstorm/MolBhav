@@ -7,7 +7,7 @@
       "width": 390,
       "height": 760,
       "fixture": "chat-02-k-hinglish",
-      "sourceSha256": "21d145069d19b2d090a6fdcdbce444cfe1537a7b07f35f1b5af58ee96bba7931"
+      "sourceSha256": "f913543180cd46d83767161a6d4a658a0afa3436c843478d446ebf789776a45b"
     },
     {
       "id": "review",
@@ -25,7 +25,7 @@
       "width": 390,
       "height": 760,
       "fixture": "chat-02-k-hinglish",
-      "sourceSha256": "69b73b3ba75a7facf0cda0d22e369b7f3643d09f491187dfe6d9c22ee753dd36"
+      "sourceSha256": "3665211668d040449b16650161eaf81aa716fd7af0783fad1a674dd9ba9c136f"
     },
     {
       "id": "playbook",
