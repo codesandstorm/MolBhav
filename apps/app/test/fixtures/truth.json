@@ -1,0 +1,415 @@
+{
+  "myEmail": "me@example.test",
+  "fixtures": [
+    {
+      "id": "chat-01-lakh-commas",
+      "kind": "screenshot",
+      "file": "chats/chat-01-lakh-commas.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Hi, saw your portfolio. Need a website for my bakery.",
+          "amounts": []
+        },
+        {
+          "sender": "me",
+          "text": "Sure. For 8 pages with an order form it will be ₹1,20,000.",
+          "amounts": ["120000"]
+        },
+        {
+          "sender": "client",
+          "text": "That is too much for us. Can you do 80k?",
+          "amounts": ["80000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-02-k-hinglish",
+      "kind": "screenshot",
+      "file": "chats/chat-02-k-hinglish.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Bhai logo ka kitna loge?",
+          "amounts": []
+        },
+        {
+          "sender": "me",
+          "text": "Logo plus brand kit ka 45k hoga.",
+          "amounts": ["45000"]
+        },
+        {
+          "sender": "client",
+          "text": "Thoda kam karo, 30 hazaar me final karte hain",
+          "amounts": ["30000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-03-lakh-decimal",
+      "kind": "screenshot",
+      "file": "chats/chat-03-lakh-decimal.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Budget for the full app is around 1.5L",
+          "amounts": ["150000"]
+        },
+        {
+          "sender": "me",
+          "text": "The app needs 2.4L for both platforms.",
+          "amounts": ["240000"]
+        },
+        {
+          "sender": "client",
+          "text": "Let us meet at 2L then?",
+          "amounts": ["200000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-04-rs-day-rate",
+      "kind": "screenshot",
+      "file": "chats/chat-04-rs-day-rate.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "What is your day rate for editing?",
+          "amounts": []
+        },
+        {
+          "sender": "me",
+          "text": "Rs. 6,000 per day, minimum 3 days.",
+          "amounts": ["6000"]
+        },
+        {
+          "sender": "client",
+          "text": "Can you do 4500 per day?",
+          "amounts": ["4500"]
+        }
+      ]
+    },
+    {
+      "id": "chat-05-long-wrap",
+      "kind": "screenshot",
+      "file": "chats/chat-05-long-wrap.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "We liked the proposal but our finance team approved only ₹65,000 for the whole redesign including the mobile screens.",
+          "amounts": ["65000"]
+        },
+        {
+          "sender": "me",
+          "text": "I can do ₹75,000 if we drop the blog pages.",
+          "amounts": ["75000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-06-hazaar-words",
+      "kind": "screenshot",
+      "file": "chats/chat-06-hazaar-words.png",
+      "messages": [
+        {
+          "sender": "me",
+          "text": "Pura project 50 hazaar ka hai.",
+          "amounts": ["50000"]
+        },
+        {
+          "sender": "client",
+          "text": "Hum 35 hazaar tak de sakte hain, advance 10 hazaar",
+          "amounts": ["35000", "10000"]
+        },
+        {
+          "sender": "client",
+          "text": "Aur baaki delivery pe",
+          "amounts": []
+        }
+      ]
+    },
+    {
+      "id": "chat-07-range",
+      "kind": "screenshot",
+      "file": "chats/chat-07-range.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Our budget is 40-45k for the landing page.",
+          "amounts": ["40000"]
+        },
+        {
+          "sender": "me",
+          "text": "Landing page with copy is ₹55,000.",
+          "amounts": ["55000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-08-big-lakh",
+      "kind": "screenshot",
+      "file": "chats/chat-08-big-lakh.png",
+      "messages": [
+        {
+          "sender": "me",
+          "text": "The 3 month retainer is ₹2,50,000 in total.",
+          "amounts": ["250000"]
+        },
+        {
+          "sender": "client",
+          "text": "Management wants it under ₹2,00,000.",
+          "amounts": ["200000"]
+        },
+        {
+          "sender": "client",
+          "text": "Can we split it as 1L now and 1L later?",
+          "amounts": ["100000", "100000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-01-lakh-commas-1x",
+      "kind": "screenshot",
+      "file": "chats/chat-01-lakh-commas-1x.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Hi, saw your portfolio. Need a website for my bakery.",
+          "amounts": []
+        },
+        {
+          "sender": "me",
+          "text": "Sure. For 8 pages with an order form it will be ₹1,20,000.",
+          "amounts": ["120000"]
+        },
+        {
+          "sender": "client",
+          "text": "That is too much for us. Can you do 80k?",
+          "amounts": ["80000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-02-k-hinglish-1x",
+      "kind": "screenshot",
+      "file": "chats/chat-02-k-hinglish-1x.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Bhai logo ka kitna loge?",
+          "amounts": []
+        },
+        {
+          "sender": "me",
+          "text": "Logo plus brand kit ka 45k hoga.",
+          "amounts": ["45000"]
+        },
+        {
+          "sender": "client",
+          "text": "Thoda kam karo, 30 hazaar me final karte hain",
+          "amounts": ["30000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-03-lakh-decimal-1x",
+      "kind": "screenshot",
+      "file": "chats/chat-03-lakh-decimal-1x.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Budget for the full app is around 1.5L",
+          "amounts": ["150000"]
+        },
+        {
+          "sender": "me",
+          "text": "The app needs 2.4L for both platforms.",
+          "amounts": ["240000"]
+        },
+        {
+          "sender": "client",
+          "text": "Let us meet at 2L then?",
+          "amounts": ["200000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-04-rs-day-rate-1x",
+      "kind": "screenshot",
+      "file": "chats/chat-04-rs-day-rate-1x.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "What is your day rate for editing?",
+          "amounts": []
+        },
+        {
+          "sender": "me",
+          "text": "Rs. 6,000 per day, minimum 3 days.",
+          "amounts": ["6000"]
+        },
+        {
+          "sender": "client",
+          "text": "Can you do 4500 per day?",
+          "amounts": ["4500"]
+        }
+      ]
+    },
+    {
+      "id": "chat-05-long-wrap-1x",
+      "kind": "screenshot",
+      "file": "chats/chat-05-long-wrap-1x.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "We liked the proposal but our finance team approved only ₹65,000 for the whole redesign including the mobile screens.",
+          "amounts": ["65000"]
+        },
+        {
+          "sender": "me",
+          "text": "I can do ₹75,000 if we drop the blog pages.",
+          "amounts": ["75000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-06-hazaar-words-1x",
+      "kind": "screenshot",
+      "file": "chats/chat-06-hazaar-words-1x.png",
+      "messages": [
+        {
+          "sender": "me",
+          "text": "Pura project 50 hazaar ka hai.",
+          "amounts": ["50000"]
+        },
+        {
+          "sender": "client",
+          "text": "Hum 35 hazaar tak de sakte hain, advance 10 hazaar",
+          "amounts": ["35000", "10000"]
+        },
+        {
+          "sender": "client",
+          "text": "Aur baaki delivery pe",
+          "amounts": []
+        }
+      ]
+    },
+    {
+      "id": "chat-07-range-1x",
+      "kind": "screenshot",
+      "file": "chats/chat-07-range-1x.png",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Our budget is 40-45k for the landing page.",
+          "amounts": ["40000"]
+        },
+        {
+          "sender": "me",
+          "text": "Landing page with copy is ₹55,000.",
+          "amounts": ["55000"]
+        }
+      ]
+    },
+    {
+      "id": "chat-08-big-lakh-1x",
+      "kind": "screenshot",
+      "file": "chats/chat-08-big-lakh-1x.png",
+      "messages": [
+        {
+          "sender": "me",
+          "text": "The 3 month retainer is ₹2,50,000 in total.",
+          "amounts": ["250000"]
+        },
+        {
+          "sender": "client",
+          "text": "Management wants it under ₹2,00,000.",
+          "amounts": ["200000"]
+        },
+        {
+          "sender": "client",
+          "text": "Can we split it as 1L now and 1L later?",
+          "amounts": ["100000", "100000"]
+        }
+      ]
+    },
+    {
+      "id": "email-01-reply-quote",
+      "kind": "email",
+      "file": "emails/email-01-reply-quote.eml",
+      "messages": [
+        {
+          "sender": "me",
+          "text": "Hi Asha,\nThe full website comes to ₹1,40,000 with 3 rounds of changes.",
+          "amounts": ["140000"]
+        },
+        {
+          "sender": "client",
+          "text": "Hi,\n\nThanks for the quote. Our budget is ₹90,000 for everything.\nCan you work with that?",
+          "amounts": ["90000"]
+        }
+      ]
+    },
+    {
+      "id": "email-02-html-hinglish",
+      "kind": "email",
+      "file": "emails/email-02-html-hinglish.eml",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Namaste,\nReels ke liye 25k de sakte hain per month.",
+          "amounts": ["25000"]
+        }
+      ]
+    },
+    {
+      "id": "text-01-speakers",
+      "kind": "text_file",
+      "file": "texts/text-01-speakers.txt",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Hello, need 5 blog posts every month",
+          "amounts": []
+        },
+        {
+          "sender": "me",
+          "text": "Sure, ₹3,000 per post",
+          "amounts": ["3000"]
+        },
+        {
+          "sender": "client",
+          "text": "2000 per post chalega?",
+          "amounts": ["2000"]
+        },
+        {
+          "sender": "me",
+          "text": "2500 is my best for this.",
+          "amounts": ["2500"]
+        }
+      ]
+    },
+    {
+      "id": "text-02-whatsapp-export",
+      "kind": "text_file",
+      "file": "texts/text-02-whatsapp-export.txt",
+      "messages": [
+        {
+          "sender": "client",
+          "text": "Hi! App design ka quote bhejo",
+          "amounts": []
+        },
+        {
+          "sender": "me",
+          "text": "1.8L for 20 screens",
+          "amounts": ["180000"]
+        },
+        {
+          "sender": "client",
+          "text": "1.2L max hai humara\nthoda adjust karo",
+          "amounts": ["120000"]
+        }
+      ]
+    }
+  ]
+}
