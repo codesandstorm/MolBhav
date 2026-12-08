@@ -72,3 +72,15 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
   - T4 owns `docs/privacy.md`.
   - T4 merges a Worker skeleton early, so T7 can deploy early.
   - Track branches update with `git merge origin/main`.
+
+## PR #9: T4 Worker skeleton (`phase-t4-worker-skeleton`), merged 2026-12-08 as `53dc854`
+
+- **Hours:** about 0.5 (T4 session), plus one branch update from main with `gh pr update-branch`.
+- **Changed:** new `apps/worker` package: a health route, and `/v1/draft` that validates the structured brief and rejects anything else. No AI call yet. Early-deploy step from the contract (§3), so T7 can deploy the Worker.
+- **Tests:**
+  - worker: 6 new.
+  - `npm test` on main after the merge: 1,050 workspace tests (1,044 before, plus worker 6), 1 skipped; boundary script 6.
+  - Locally, the planner property `drafts from random plans (2,500 runs)` timed out at vitest's 5 s default in 3 of 3 runs (about 6.8 s for the planner suite) while seven sessions shared the machine. CI ran it green on the same commit. Timing only; the test is unchanged.
+- **Bundle:** no change (the app is untouched).
+- **CI:** lint, typecheck and test green.
+- **Next:** T7 registers the workers.dev subdomain, deploys the Worker and runs the smoke script; T2 and T3 open their PRs.
