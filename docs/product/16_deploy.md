@@ -42,6 +42,7 @@ wrangler must run from inside `apps/app` or `apps/site`: from the workspace root
 | 2026-12-07 17:43 | app, first deploy | `bac1770` (main) | https://0309e9da.molbhav-app.pages.dev | pass (below) |
 | 2026-12-07 17:43 | site, first deploy | `bac1770` (main) | https://ef9ba3f5.molbhav-es8.pages.dev | pass (below) |
 | 2026-12-08 | Worker skeleton, first deploy (`cd apps/worker && npx wrangler deploy`) | `dc17e41` (main) | version `ec4663d8` | 5 pass, 2 expected fails (below) |
+| 2026-12-09 | app, site and Worker, the demo (tag `demo-final`) | `6b59550` (main) | https://52732d7b.molbhav-app.pages.dev · https://2c050c44.molbhav-es8.pages.dev · Worker version `6ef632e2` | 7/7 pass |
 
 The new `*.pages.dev` subdomain answered 522 and a TLS handshake error for about five minutes after the first deploy, then 200: wait before the first smoke run.
 

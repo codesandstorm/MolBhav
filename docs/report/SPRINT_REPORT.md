@@ -1,6 +1,95 @@
-# MolBhav 48-hour sprint report (DRAFT)
+# MolBhav 48-hour sprint report
 
 Draft of 2026-12-08, updated after T5 (silver labels and model evaluation) and T8 phase B (hero and THE FLOOR HOLDS) merged. T8 phase C waits for the owner's approval. Every number here comes from a test run or a measurement named next to it.
+
+## 0. Final state (2026-12-09): the demo
+
+**The one link: https://molbhav-es8.pages.dev**. Its **Open the app** button opens the app, and **Try the sample** opens https://molbhav-app.pages.dev/#sample: an invented WhatsApp-style chat that runs S1 to S7 with no upload, no OCR and no network.
+
+| Piece | URL | Deployed |
+|---|---|---|
+| Site | https://molbhav-es8.pages.dev | `6b59550`, deployment https://2c050c44.molbhav-es8.pages.dev |
+| App (PWA) | https://molbhav-app.pages.dev | `6b59550`, deployment https://52732d7b.molbhav-app.pages.dev |
+| API Worker | https://molbhav-worker.molbhav.workers.dev | `6b59550`, version `6ef632e2` |
+
+All three were deployed by hand with wrangler from main `6b59550`, which is tagged `demo-final`. A clean `molbhav.pages.dev` was not possible: that subdomain belongs to another project, so the site keeps `molbhav-es8`.
+
+**Smoke** (`node scripts/smoke-deployed.mjs` with `--app`, `--site` and `--worker`, against the production URLs): 7/7 pass.
+- app headers;
+- the app ladder computes (₹52,500 / ₹45,600 / ₹38,000);
+- the OCR worker reads "45000" from a synthetic image under the live CSP;
+- site headers;
+- Worker `/health`;
+- `/v1/draft` rejects bad input (400, 400, 400);
+- CORS is locked to the app origin (a foreign origin gets 403).
+
+**Live `/v1/draft`:**
+- One call with a structured brief (HOLD, PUSHBACK/BUDGET, `your_price` 52500) from the app origin: HTTP 200 in 2.35 s, provider `workers-ai`, a draft stating ₹52,500 only.
+- In a browser on the deployed app (sample → S7 → Improve wording → Send this brief): POST to the Worker, 200 in 2.9 s, "The new wording passed the number check".
+- Before #42 the built app posted the brief to its own static origin, so live AI wording had always fallen back to the template.
+
+**What shipped in the final sprint:**
+- #39: tokens v1.1, the owner's palette, with contrast tested.
+- #40: the landing redesign and polish.
+- #42: demo safety.
+  - an offline sample conversation;
+  - the analyser Worker starts after load, so S4 works offline;
+  - AI wording times out after 10 s and falls back quietly with an "Offline wording" note;
+  - a one-line privacy note on S1;
+  - the brief goes to the Worker origin.
+- #43: the one entry link.
+  - "Open the app" and "Try the sample";
+  - app↔site links;
+  - icons in the new palette, PNG manifest and touch icons for PWA install, titles and an Open Graph image;
+  - "They name a price" grammar fix.
+- #44: the demo script, judge Q&A, README and `robots.txt`.
+
+**Tests at `6b59550`** (Windows, 2026-12-09):
+- `npm test`: 1,338 passed, 1 failed, 1 skipped, plus the boundary script's 6.
+  - By package: app 118, site 33, worker 41, analyser 302, engine 94, explain 7, gold 65 + 1 failed + 1 skipped, planner 536, thread 48, tokens 94.
+  - The failure is the frozen-split hash check: this checkout has no copy of the private split. CI skips it and is green.
+- e2e:
+  - app 17/17, including the offline sample by button and by deep link, the privacy tests and axe;
+  - site 27/27, including axe at 360 and 1280, 360/768/1280 with and without motion, the keyboard order, CSP and budgets.
+
+**Lighthouse 13.7, mobile, on the live URLs** (2 runs each):
+
+| | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|
+| Site | 100, 98 | 100 | 100 | 100 | 1.0 s, 0.9 s | 40 ms, 180 ms | 0 |
+| App | 100, 100 | 100 | 100 | 100 | 0.9 s | 0 ms, 10 ms | 0.002, 0.004 |
+
+- **PWA:** the manifest has 192, 512 and maskable PNG icons, and the service worker is active. Chromium reports no installability error apart from the test browser running incognito.
+
+**360 px** (Playwright, every app screen of the sample flow, plus the site e2e): no horizontal scroll, no tap target under 44 px, and no input text under 16 px.
+
+**Site budgets** (`budget.spec.ts`, 5 runs, max):
+
+| | Measured | Budget |
+|---|---|---|
+| Page JS | 2.9 KB gzip, nothing after interaction | 4 KB |
+| Everything before interaction | 268.6 KB | 300 KB |
+| LCP | 1,088 ms | 2.5 s |
+| CLS | 0.003 | 0.1 |
+| TBT | 76 ms | 200 ms |
+
+- **OCR** (`npm run ocr:eval -w apps/app`, 2026-12-09), **on 16 synthetic fixtures only**:
+  - digit accuracy 202/212;
+  - exact amounts 36/40;
+  - bubbles split right 44/44;
+  - senders 44/44.
+
+**Rollback:** redeploy the tagged commit:
+
+```bash
+git switch --detach demo-final
+npm ci && npm run build -w apps/app && npm run build -w apps/site
+(cd apps/app && npx wrangler pages deploy --branch main)
+(cd apps/site && npx wrangler pages deploy --branch main)
+(cd apps/worker && npx wrangler deploy)
+```
+
+Or, in the Cloudflare dashboard, **Pages → project → Deployments → Rollback** on deployments `52732d7b` (app) and `2c050c44` (site).
 
 ## 1. Goal and outcome
 
