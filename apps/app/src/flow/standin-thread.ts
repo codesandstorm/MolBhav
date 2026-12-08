@@ -9,11 +9,12 @@
  * price is FloorSafe.
  */
 import { bi, explanation, mergeSets, type Bilingual, type ExplanationSet } from '@molbhav/explain';
-import { formatINR, type LadderInput, type LadderOk } from '@molbhav/engine';
+import { formatINR, type LadderChoices, type LadderOk } from '@molbhav/engine';
 import type { Analysis, Move, Objection } from '@molbhav/analyser';
 import {
   allowedFor,
   draftRequest,
+  explainPlan,
   fillTemplate,
   planReplies,
   recommendedCondition,
@@ -40,7 +41,7 @@ import {
   type TreeNode,
   type Understanding,
 } from '@molbhav/thread';
-import { ID, ladderExplanations, planExplanations } from './standin-explain.ts';
+import { ID } from './standin-explain.ts';
 
 // ------------------------------------------------------------------ S4: state and understanding
 
@@ -104,7 +105,8 @@ export const understand = (t: Thread, a: Analysis | null, o: ReadOverrides): Und
 
 export interface PlaybookContext {
   ladder: LadderOk;
-  ladderInput: LadderInput;
+  /** which margins the user left at the suggested default (labels in the explanations) */
+  ladderChoices: LadderChoices;
   thread: Thread;
   state: ThreadState;
   understanding: Understanding;
@@ -335,13 +337,12 @@ export interface BuiltPlaybook {
 export const buildPlaybook = (c: PlaybookContext): BuiltPlaybook => {
   const L = c.ladder;
   const u = c.understanding;
-  const plan: Plan = planReplies(
-    planInputOf(
-      c,
-      { move: u.move, objection: u.objection, amount: u.amount },
-      u.label === 'USER DECISION',
-    ),
+  const planInput = planInputOf(
+    c,
+    { move: u.move, objection: u.objection, amount: u.amount },
+    u.label === 'USER DECISION',
   );
+  const plan: Plan = planReplies(planInput);
   const { tree, set: treeSet } = treeFor(c, plan.yourPrice);
   const walkPrice = floorSafe(L.floor, L.floor)!;
   const per = L.unit === 'hour' ? '/hour' : L.unit === 'month' ? '/month' : '';
@@ -495,8 +496,7 @@ export const buildPlaybook = (c: PlaybookContext): BuiltPlaybook => {
       },
       explanations: mergeSets(
         c.understandingSet,
-        ladderExplanations(L, c.ladderInput),
-        planExplanations(plan, L, u),
+        explainPlan(plan, planInput, { ladder: c.ladderChoices }),
         treeSet,
         own,
       ),

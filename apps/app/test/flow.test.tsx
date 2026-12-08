@@ -145,7 +145,7 @@ describe('S4 understand', () => {
     expect(move.querySelector('[data-label]')!.getAttribute('data-label')).toBe('ESTIMATE');
     expect(container.querySelector('[data-understand="confidence"]')!.textContent).toMatch(/\d+%/);
     expect(
-      within(move as HTMLElement).getByRole('button', { name: 'Why this: What they are doing' }),
+      within(move as HTMLElement).getByRole('button', { name: 'Why this? What they are doing' }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: 'Pushes back on the price' }));
     expect(move.querySelector('[data-label]')!.getAttribute('data-label')).toBe('USER DECISION');
@@ -175,21 +175,24 @@ describe('S5 playbook and S6 why', () => {
     expect(summary).not.toContain('38,000');
   });
 
-  it('every number and recommendation opens a Why drawer with its explanation', async () => {
+  it('every number and recommendation opens T3’s Why drawer with its explanation', async () => {
     const { container } = await toPlaybook();
-    const whys = container.querySelectorAll<HTMLButtonElement>('[data-why]');
+    const whys = [...container.querySelectorAll<HTMLElement>('[data-why] button')];
     expect(whys.length).toBeGreaterThanOrEqual(8);
-    fireEvent.click(screen.getByRole('button', { name: 'Why this: Floor (for you only)' }));
-    const dialog = await screen.findByRole('heading', { name: 'Your floor' });
-    const drawer = dialog.closest('dialog')!;
-    expect(drawer.textContent).toContain('If things were different');
-    fireEvent.click(within(drawer).getByRole('radio', { name: 'Hinglish' }));
-    expect(within(drawer).getByRole('heading', { name: 'Aapka floor' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Why this? Floor (for you only)' }));
+    const drawer = await screen.findByRole('dialog');
+    expect(within(drawer).getByRole('heading', { level: 2 }).textContent).toBe(
+      'Your floor (walk-away price)',
+    );
+    expect(drawer.textContent).toContain('What if');
     fireEvent.click(within(drawer).getByRole('button', { name: 'Close' }));
-    await waitFor(() => expect(container.querySelector('.why-body')).toBeNull());
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     // every Why points into the set
-    fireEvent.click(whys[whys.length - 1]!);
-    expect(screen.queryByText('No explanation is available for this yet.')).toBeNull();
+    for (const w of whys) {
+      fireEvent.click(w);
+      expect(screen.queryByText('No explanation is available for this.')).toBeNull();
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
+    }
   });
 });
 
@@ -290,7 +293,7 @@ describe('stand-ins against the contract', () => {
     const u = understand(thread, a, { move: null, objection: null });
     return buildPlaybook({
       ladder,
-      ladderInput: toLadderInput(exampleForm),
+      ladderChoices: {},
       thread,
       state: threadState(thread),
       understanding: u,

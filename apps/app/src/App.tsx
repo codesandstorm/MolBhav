@@ -283,15 +283,20 @@ export function App() {
   const understandingSet = useMemo(
     () =>
       understanding
-        ? understandingExplanations(understanding, read.analysis, overrides.objection !== null)
+        ? understandingExplanations(
+            understanding,
+            read.analysis,
+            overrides.objection !== null,
+            input.quoteSent === 'unknown' ? null : input.quoteSent === 'yes',
+          )
         : {},
-    [understanding, read.analysis, overrides.objection],
+    [understanding, read.analysis, overrides.objection, input.quoteSent],
   );
   const built = useMemo(() => {
     if (!result || !thread || !understanding) return null;
     return buildPlaybook({
       ladder: result,
-      ladderInput: toLadderInput(form),
+      ladderChoices: { tSuggested: !form.tEdited, aSuggested: !form.aEdited },
       thread,
       state: threadState(thread),
       understanding,
