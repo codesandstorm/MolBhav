@@ -19,6 +19,11 @@ concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    # bash with -eo pipefail: a failed deploy or smoke run fails the step even through tee
+    shell: bash
+
 jobs:
   pages:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
