@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/copy-ocr.ts && vite",
-    "build": "node scripts/copy-ocr.ts && tsc -p tsconfig.json --noEmit && vite build",
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "ocr:assets": "node scripts/copy-ocr.ts --list",
+    "ocr:assets": "node scripts/ocr-assets.ts",
     "ocr:eval": "node scripts/ocr-eval.ts"
   },
   "dependencies": {

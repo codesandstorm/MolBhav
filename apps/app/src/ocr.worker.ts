@@ -1,7 +1,7 @@
 /**
  * OCR Worker (S2). Created only when the user adds a screenshot. It runs tesseract.js, whose
  * own engine worker, wasm core and language data are all served from this origin under
- * /ocr/ (copied from npm by scripts/copy-ocr.ts): no CDN, no remote URL. English is loaded
+ * /ocr/ (served from npm by vite.config.ts and scripts/ocr-assets.ts): no CDN, no remote URL. English is loaded
  * first; Hindi data is fetched only when the user asks for it.
  *
  * Privacy: the image arrives by postMessage and only text with boxes goes back. Nothing is
@@ -9,6 +9,7 @@
  */
 import { createWorker, type Worker as TessWorker } from 'tesseract.js';
 import { toOcrPage, type TessPage } from './extract/tesseract-map.ts';
+import { prepare } from './extract/preprocess.ts';
 import type { OcrRequest, OcrResponse } from './extract/ocr.ts';
 
 const base = new URL(`${import.meta.env.BASE_URL}ocr/`, self.location.origin).href;
@@ -52,10 +53,19 @@ self.addEventListener('message', async (ev: MessageEvent<OcrRequest>) => {
   try {
     const bmp = await createImageBitmap(image);
     const { width, height } = bmp;
+    const canvas = new OffscreenCanvas(width, height);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('no_canvas');
+    ctx.drawImage(bmp, 0, 0);
     bmp.close();
+    const img = prepare(ctx.getImageData(0, 0, width, height).data, 4, width, height);
     const w = await engine(hindi ? 'eng+hin' : 'eng');
-    const { data } = await w.recognize(image, {}, { blocks: true, text: false });
-    post({ type: 'done', id, page: toOcrPage(data as unknown as TessPage, width, height) });
+    const { data } = await w.recognize(img.pgm as never, {}, { blocks: true, text: false });
+    post({
+      type: 'done',
+      id,
+      page: toOcrPage(data as unknown as TessPage, img.width, img.height),
+    });
   } catch (e) {
     // the error names the step that failed; it never contains the image or its text
     post({ type: 'error', id, message: e instanceof Error ? e.name : 'ocr_failed' });

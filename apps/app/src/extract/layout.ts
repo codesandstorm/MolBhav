@@ -97,6 +97,8 @@ export const splitTime = (text: string): { text: string; time: string | null } =
   return { text: text.slice(0, m.index), time: `${pad(h)}:${pad(mi)}` };
 };
 
+const ONLY_TIME = /^\d{1,2}[:.]\d{2}\s?(?:[ap]\.?\s?m\.?)?(?:\s*[✓✔vVW/'"]{1,3})?$/i;
+
 const SYSTEM_LINE =
   /end-to-end encrypted|messages and calls are|^today$|^yesterday$|joined using|security code/i;
 
@@ -125,8 +127,7 @@ export const toBubbles = (page: OcrPage): Bubble[] => {
   };
   for (const l of lines) {
     const txt = lineText(l).trim();
-    const centred =
-      Math.abs(l.x0 - (width - l.x1)) < width * 0.08 && l.x1 - l.x0 < width * 0.6;
+    const centred = Math.abs(l.x0 - (width - l.x1)) < width * 0.08 && l.x1 - l.x0 < width * 0.6;
     const d = centred ? readDate(txt) : null;
     if (d || (centred && SYSTEM_LINE.test(txt))) {
       flush();
@@ -134,8 +135,14 @@ export const toBubbles = (page: OcrPage): Bubble[] => {
       continue;
     }
     const prev = cur[cur.length - 1];
+    // a line that is only a time ("10:11 am") closes the bubble above it
+    if (prev && l.y0 - prev.y1 < lh && ONLY_TIME.test(txt)) {
+      cur.push(l);
+      flush();
+      continue;
+    }
     // lines inside a bubble sit closer than the padding and margin between two bubbles
-    const close = prev && l.y0 - prev.y1 < lh * 0.6;
+    const close = prev && l.y0 - prev.y1 < lh;
     const aligned =
       prev &&
       (Math.abs(l.x0 - cur[0]!.x0) < tol ||

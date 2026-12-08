@@ -7,20 +7,30 @@ import type { OcrLine, OcrPage } from './layout.ts';
 /** the parts of tesseract.js's Page that we read */
 export interface TessPage {
   confidence: number;
-  blocks: {
-    paragraphs: {
-      lines: {
-        bbox: { x0: number; y0: number; x1: number; y1: number };
-        words: {
-          text: string;
-          confidence: number;
-          bbox: { x0: number; y0: number; x1: number; y1: number };
-          symbols?: { text: string; confidence: number }[];
+  blocks:
+    | {
+        paragraphs: {
+          lines: {
+            bbox: { x0: number; y0: number; x1: number; y1: number };
+            words: {
+              text: string;
+              confidence: number;
+              bbox: { x0: number; y0: number; x1: number; y1: number };
+              symbols?: { text: string; confidence: number }[];
+            }[];
+          }[];
         }[];
-      }[];
-    }[];
-  }[] | null;
+      }[]
+    | null;
 }
+
+/**
+ * The rupee sign is often read as "%", "&", "¥" or "X" right before digits ("%1,20,000").
+ * A percent sign never precedes a number, so it is read as ₹; "X" only before a grouped
+ * number ("X75,000"), never "x5". Same length, so character confidences stay aligned.
+ */
+export const fixRupee = (word: string): string =>
+  word.replace(/^[%&¥](?=\d)/u, '₹').replace(/^[Xx](?=\d{1,3}(?:,\d{2,3})+(?!\d))/u, '₹');
 
 export const toOcrPage = (page: TessPage, width: number, height: number): OcrPage => {
   const lines: OcrLine[] = [];
@@ -33,7 +43,7 @@ export const toOcrPage = (page: TessPage, width: number, height: number): OcrPag
             const sym = w.symbols ?? [];
             const symText = sym.map((s) => s.text).join('');
             return {
-              text: w.text,
+              text: fixRupee(w.text),
               conf: w.confidence,
               ...(symText === w.text && sym.length > 0
                 ? { charConf: sym.flatMap((s) => [...s.text].map(() => s.confidence)) }

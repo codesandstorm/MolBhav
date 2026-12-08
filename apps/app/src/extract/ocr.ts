@@ -24,6 +24,9 @@ interface Pending {
   onProgress: OcrProgress | undefined;
 }
 
+/** first use downloads the engine and language data, so allow for a slow connection */
+export const OCR_TIMEOUT_MS = 120_000;
+
 let worker: Worker | null = null;
 let nextId = 1;
 const pending = new Map<number, Pending>();
@@ -58,7 +61,20 @@ export const recognise = (
   const id = nextId++;
   const w = worker;
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject, onProgress: opts.onProgress });
+    // a blocked engine (for example a CSP without 'wasm-unsafe-eval') never answers: fail
+    // instead of leaving the screen waiting
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      stopOcr();
+      reject(new Error('OCR timed out'));
+    }, OCR_TIMEOUT_MS);
+    const done =
+      <T>(f: (x: T) => void) =>
+      (x: T) => {
+        clearTimeout(timer);
+        f(x);
+      };
+    pending.set(id, { resolve: done(resolve), reject: done(reject), onProgress: opts.onProgress });
     w.postMessage({ id, image, hindi: opts.hindi ?? false } satisfies OcrRequest);
   });
 };
