@@ -42,7 +42,19 @@ test('the served headers are the ones in public/_headers', async ({ page }) => {
     'x-content-type-options',
   ]);
   for (const [k, v] of Object.entries(want)) expect(h[k], k).toBe(v);
-  expect(h['content-security-policy']).not.toMatch(/unsafe-inline|unsafe-eval/);
+  const csp = h['content-security-policy']!;
+  // only WebAssembly compilation is allowed (on-device OCR); plain 'unsafe-eval' never
+  expect(csp).not.toMatch(/unsafe-inline|(?<!wasm-)unsafe-eval/);
+  const directive = (name: string) =>
+    csp
+      .split(';')
+      .map((d) => d.trim())
+      .find((d) => d.startsWith(`${name} `));
+  expect(directive('script-src')).toBe("script-src 'self' 'wasm-unsafe-eval'");
+  // the app talks to itself and to the API Worker (opt-in wording call), nothing else
+  expect(directive('connect-src')).toBe(
+    "connect-src 'self' https://molbhav-worker.molbhav.workers.dev",
+  );
   expect(h['cache-control']).toBe('no-cache');
   const sw = await page.request.get(`${BASE}/sw.js`);
   expect(sw.headers()['cache-control']).toBe('no-cache');
