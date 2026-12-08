@@ -18,3 +18,10 @@ export {
   type Unit,
   type EffortUnit,
 } from './ladder.ts';
+export {
+  explainLadder,
+  ladderNumbers,
+  ladderInputOf,
+  ENGINE_IDS,
+  type LadderChoices,
+} from './explain.ts';
