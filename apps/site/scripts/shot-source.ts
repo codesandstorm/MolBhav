@@ -9,17 +9,20 @@ import { join } from 'node:path';
 
 export const SHOTS = {
   ladder: ['screens/Ladder.tsx', 'components/Rung.tsx', 'quote-track.ts'],
-  reply: ['screens/Reader.tsx', 'reply.ts', 'analyser.ts'],
-  options: ['screens/Options.tsx', 'reply.ts'],
+  review: ['extract/Input.tsx', 'extract/Review.tsx', 'extract/extract.ts'],
+  playbook: ['flow/S5Playbook.tsx', 'flow/playbook.ts'],
 } as const;
 export type ShotId = keyof typeof SHOTS;
 export const SHOT_IDS = Object.keys(SHOTS) as ShotId[];
 
 /**
- * The client message on the reply shot: T1's synthetic test fixture (no real client text),
- * read from apps/app/test/fixtures/truth.json by this id.
+ * The conversation on the review and playbook shots: T1's synthetic test fixture, a made-up
+ * chat screenshot (apps/app/test/fixtures/chats/<id>.png, no real client text) that the app
+ * reads with its own on-device OCR. truth.json holds what it says.
  */
-export const REPLY_FIXTURE = 'chat-02-k-hinglish';
+export const REVIEW_FIXTURE = 'chat-02-k-hinglish';
+export const fixtureImage = (id = REVIEW_FIXTURE) =>
+  join(import.meta.dirname, '..', '..', 'app', 'test', 'fixtures', 'chats', `${id}.png`);
 
 const app = join(import.meta.dirname, '..', '..', 'app');
 
@@ -36,7 +39,7 @@ interface Truth {
   fixtures: { id: string; messages: { sender: string; text: string }[] }[];
 }
 /** The fixture's last client message. */
-export const fixtureMessage = (id = REPLY_FIXTURE): string => {
+export const fixtureMessage = (id = REVIEW_FIXTURE): string => {
   const truth = JSON.parse(
     readFileSync(join(app, 'test', 'fixtures', 'truth.json'), 'utf8'),
   ) as Truth;

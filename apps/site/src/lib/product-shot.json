@@ -10,22 +10,22 @@
       "sourceSha256": "b45f79e96fb8dcb42b96a116e93e946892baa7c9cc554ffb819f8311c305361a"
     },
     {
-      "id": "reply",
-      "src": "/product/app-reply.webp",
-      "small": "/product/app-reply-480.webp",
+      "id": "review",
+      "src": "/product/app-review.webp",
+      "small": "/product/app-review-480.webp",
       "width": 390,
       "height": 760,
       "fixture": "chat-02-k-hinglish",
-      "sourceSha256": "474dbee14e79cc74e12ba47173ff32a9442a901bd2dbe883093ec15216e40cbb"
+      "sourceSha256": "ed3cd13222f366db0647ccedf98e9715d8f9cb942f416b9e65e716b548086897"
     },
     {
-      "id": "options",
-      "src": "/product/app-options.webp",
-      "small": "/product/app-options-480.webp",
+      "id": "playbook",
+      "src": "/product/app-playbook.webp",
+      "small": "/product/app-playbook-480.webp",
       "width": 390,
       "height": 760,
       "fixture": "chat-02-k-hinglish",
-      "sourceSha256": "786019e4ee97a4b9b1e9ecfda87894b0749a2a3115d76c63a3c3f828cc39fb85"
+      "sourceSha256": "d09327a11bf2afe7364cd959b8d38c34bc5042710a0920a4b287fb8fdbc5a149"
     }
   ]
 }

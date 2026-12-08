@@ -201,6 +201,7 @@ test('lab vitals, throttled mobile: load, then scrolling through the hero and th
     budgets.tbtScrollMs,
     'ms',
   );
+  note('(detail) long-task total while scrolling', longTotal(post.long, t0, t1), 'ms');
   record('CLS after scrolling through', post.cls, budgets.cls, '');
   const frames = await page.evaluate(
     ([a, b]) =>

@@ -2,7 +2,13 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import manifest from '../src/lib/product-shot.json';
-import { REPLY_FIXTURE, SHOT_IDS, fixtureMessage, shotSourceHash } from '../scripts/shot-source.ts';
+import {
+  REVIEW_FIXTURE,
+  SHOT_IDS,
+  fixtureImage,
+  fixtureMessage,
+  shotSourceHash,
+} from '../scripts/shot-source.ts';
 
 const pub = join(import.meta.dirname, '..', 'public');
 
@@ -21,8 +27,10 @@ describe('the product shots match the app they claim to show', () => {
       expect(existsSync(join(pub, shot.small))).toBe(true);
     });
 
-  it('the client message is T1’s synthetic fixture, not real client text', () => {
-    for (const s of manifest.shots) expect(s.fixture).toBe(s.id === 'ladder' ? null : REPLY_FIXTURE);
+  it('the conversation is T1’s synthetic fixture, not real client text', () => {
+    for (const s of manifest.shots)
+      expect(s.fixture).toBe(s.id === 'ladder' ? null : REVIEW_FIXTURE);
+    expect(existsSync(fixtureImage())).toBe(true);
     expect(fixtureMessage()).toBe('Thoda kam karo, 30 hazaar me final karte hain');
   });
 });

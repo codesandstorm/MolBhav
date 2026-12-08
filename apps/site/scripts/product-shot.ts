@@ -1,7 +1,7 @@
 /**
  * The showcase's product shots: three real app screens at phone size, all on the app's own
- * made-up example deal. ladder: the price ladder. reply: the reader with T1's synthetic test
- * fixture as the client message. options: the ways to answer it. Writes
+ * made-up example deal. ladder: the price ladder. review: S3, T1's synthetic chat screenshot
+ * as the app's own OCR read it. playbook: S5, the playbook for that conversation. Writes
  * public/product/app-<id>.webp and the manifest src/lib/product-shot.json (size, screen, the
  * fixture used and a hash of each screen's source files).
  * Not part of the site build. Re-run it whenever one of those app screens changes:
@@ -14,7 +14,13 @@ import { chromium } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fixtureMessage, REPLY_FIXTURE, SHOT_IDS, shotSourceHash, type ShotId } from './shot-source.ts';
+import {
+  fixtureImage,
+  REVIEW_FIXTURE,
+  SHOT_IDS,
+  shotSourceHash,
+  type ShotId,
+} from './shot-source.ts';
 
 const site = join(import.meta.dirname, '..');
 const LIMIT_KB = 80;
@@ -91,24 +97,23 @@ try {
   await settle();
   pngs.ladder = await page.screenshot({ type: 'png' });
 
-  await page.getByRole('button', { name: 'Read their reply' }).click();
-  const box = page.getByLabel('Paste what your client said');
-  await box.fill(fixtureMessage());
-  await page.getByRole('radio', { name: 'yes' }).check();
-  await page.getByRole('button', { name: 'Read it' }).click();
-  await page.getByText('What the rules read').waitFor();
-  // the message and the first lines of what was read, together
-  await page
-    .locator('label', { hasText: 'Paste what your client said' })
-    .evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 88));
+  await page.getByRole('button', { name: 'MolBhav' }).click();
+  await page.getByRole('button', { name: 'Add a client conversation' }).click();
+  await page.locator('input[type=file]').first().setInputFiles(fixtureImage());
+  await page.getByRole('button', { name: 'Read messages' }).click();
+  await page.getByRole('heading', { name: 'Check what was read' }).waitFor({ timeout: 90_000 });
   await settle();
-  pngs.reply = await page.screenshot({ type: 'png' });
+  pngs.review = await page.screenshot({ type: 'png' });
 
-  await page.getByRole('button', { name: 'See your options for this reply' }).click();
-  await page.getByRole('heading', { name: 'Your options' }).waitFor();
+  const confirm = page.getByRole('button', { name: 'Confirm', exact: true });
+  while ((await confirm.count()) > 0) await confirm.first().click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByText('In short').waitFor();
+  await page.getByRole('button', { name: 'See my playbook' }).click();
+  await page.getByRole('heading', { name: 'Your playbook' }).waitFor();
   await page.evaluate(() => scrollTo(0, 0));
   await settle();
-  pngs.options = await page.screenshot({ type: 'png' });
+  pngs.playbook = await page.screenshot({ type: 'png' });
 
   mkdirSync(join(site, 'public', 'product'), { recursive: true });
   const shots = [];
@@ -126,7 +131,7 @@ try {
       small: `/product/app-${id}-${SMALL}.webp`,
       width: w / 2,
       height: h / 2,
-      fixture: id === 'ladder' ? null : REPLY_FIXTURE,
+      fixture: id === 'ladder' ? null : REVIEW_FIXTURE,
       sourceSha256: shotSourceHash(id),
     });
     console.log(

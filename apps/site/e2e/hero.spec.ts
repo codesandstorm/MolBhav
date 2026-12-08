@@ -38,7 +38,8 @@ test.describe('showcase: text first and true copy', () => {
     );
     for (const r of ladder.rungs) await expect(page.getByText(r.value).first()).toBeVisible();
     // the floor section's final state is the static layout: offers resting on the line
-    for (const o of OFFERS) await expect(page.locator('.floor-offer', { hasText: o })).toBeVisible();
+    for (const o of OFFERS)
+      await expect(page.locator('.floor-offer', { hasText: o })).toBeVisible();
     await expect(floor(page)).not.toHaveAttribute('data-motion', 'on');
     expect(await unlabelledNumbers(page)).toEqual([]);
     await ctx.close();
@@ -144,9 +145,9 @@ test.describe('showcase: the hero phones', () => {
       })),
     );
     expect(info.map((i) => i.src)).toEqual([
-      '/product/app-reply-480.webp',
+      '/product/app-review-480.webp',
       '/product/app-ladder-480.webp',
-      '/product/app-options-480.webp',
+      '/product/app-playbook-480.webp',
     ]);
     expect(info.map((i) => i.loading)).toEqual(['lazy', 'eager', 'lazy']);
     for (const i of info) {
@@ -157,8 +158,10 @@ test.describe('showcase: the hero phones', () => {
       expect(i.alt).not.toMatch(/[\d₹]/);
     }
     await expect(page.locator('[data-phones] .phones-note')).toContainText('Sample data');
-    await expect(page.locator('[data-phones] .phones-note')).toContainText('synthetic');
-    for (const f of ['ladder', 'reply', 'options'])
+    await expect(page.locator('[data-phones] .phones-note')).toContainText(
+      'synthetic test screenshot',
+    );
+    for (const f of ['ladder', 'review', 'playbook'])
       for (const size of ['', '-480']) {
         const res = await page.request.get(`/product/app-${f}${size}.webp`);
         expect(res.headers()['content-type']).toContain('image/webp');
@@ -253,7 +256,8 @@ test.describe('showcase: the floor holds', () => {
     expect(
       await page.locator('[data-phones]').evaluate((e) => e.style.getPropertyValue('--p')),
     ).toBe('');
-    for (const o of OFFERS) await expect(page.locator('.floor-offer', { hasText: o })).toBeVisible();
+    for (const o of OFFERS)
+      await expect(page.locator('.floor-offer', { hasText: o })).toBeVisible();
     await ctx.close();
   });
 
@@ -334,9 +338,11 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
       360,
     );
     const touch = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-phones], [data-phones] *, [data-floor], [data-floor] *')].map(
-        (e) => getComputedStyle(e).touchAction,
-      ),
+      [
+        ...document.querySelectorAll(
+          '[data-phones], [data-phones] *, [data-floor], [data-floor] *',
+        ),
+      ].map((e) => getComputedStyle(e).touchAction),
     );
     expect(touch.filter((t) => t === 'none')).toEqual([]);
     const small = await page.evaluate(() =>
@@ -418,9 +424,7 @@ test.describe('showcase: product shot, icons, reveals', () => {
     await expect(img).toHaveAttribute('srcset', /480w, .+ 780w$/);
     expect(Number(await img.getAttribute('width'))).toBeGreaterThan(0);
     expect(Number(await img.getAttribute('height'))).toBeGreaterThan(0);
-    await expect(page.locator('.device-wrap figcaption')).toHaveText(
-      'The real app. Sample data',
-    );
+    await expect(page.locator('.device-wrap figcaption')).toHaveText('The real app. Sample data');
   });
 
   test('one icon set: four inline SVGs on a 24 px grid with one stroke weight', async ({
