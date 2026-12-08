@@ -1,4 +1,18 @@
 {
-  "test_sha256": null,
-  "note": "Not frozen yet. npm run gold:split fills this in once, after blind label pass 1, before any training."
+  "test_sha256": "d8a9720e0a184bb868044f737b9d279a0e5bce6d91aefbfc09bd693f8e3df37d",
+  "frozen_at": "2026-12-08T14:22:19.773Z",
+  "seed": 42,
+  "method": "seeded-unstratified",
+  "guidelines_version": "GUIDELINES.md v0.2",
+  "messages": 300,
+  "sizes": {
+    "train": 180,
+    "dev": 60,
+    "test": 60
+  },
+  "human_labelled": {
+    "train": 0,
+    "dev": 0,
+    "test": 32
+  }
 }

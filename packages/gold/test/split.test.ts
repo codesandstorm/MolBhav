@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { MOVES } from '@molbhav/analyser';
-import { reportStub, sha256, stratifiedSplit, toJsonl } from '../src/split.ts';
+import {
+  reportStub,
+  seededReportStub,
+  seededSplit,
+  sha256,
+  stratifiedSplit,
+  toJsonl,
+} from '../src/split.ts';
 import type { LabelRow, MessageRow } from '../src/schema.ts';
 
 /** 100 clearly fake rows (source "fixture"): never gold, never written to ml/gold/. */
@@ -69,5 +76,40 @@ describe('stratified split and freeze', () => {
       'The prompt cards, the guideline examples and the rule baseline were drafted with AI assistance; the gold messages themselves are written and labelled by the author.',
     );
     expect(r).toContain('Objection types are scored for the rules only, labelled ESTIMATE');
+  });
+});
+
+describe('seeded (unstratified) split and freeze', () => {
+  const s = seededSplit(rows);
+
+  it('60/20/20 over all messages, no labels needed', () => {
+    expect([s.train.length, s.dev.length, s.test.length]).toEqual([60, 20, 20]);
+    expect(new Set([...s.train, ...s.dev, ...s.test].map((m) => m.id)).size).toBe(100);
+  });
+
+  it('deterministic in any input order; another seed gives another test file', () => {
+    expect(toJsonl(seededSplit([...rows].reverse()).test)).toBe(toJsonl(s.test));
+    expect(sha256(toJsonl(seededSplit(rows, 7).test))).not.toBe(sha256(toJsonl(s.test)));
+  });
+
+  it('refuses duplicate ids', () => {
+    expect(() => seededSplit([...rows, rows[0]!])).toThrow(/duplicate/);
+  });
+
+  it('the report states the silver-label wording and its limitation', () => {
+    const r = seededReportStub({
+      test_sha256: 'x',
+      frozen_at: '2026-12-08T00:00:00.000Z',
+      seed: 42,
+      method: 'seeded-unstratified',
+      guidelines_version: 'v0.2',
+      messages: 100,
+      sizes: { train: 60, dev: 20, test: 20 },
+      human_labelled: { train: 20, dev: 6, test: 6 },
+    });
+    expect(r).toContain(
+      'Labels were produced by an LLM annotator (two passes), with 32 messages labelled by a human; scores measure agreement with the LLM annotator, not accuracy on real-world messages.',
+    );
+    expect(r).toContain('The same model family wrote the silver labels');
   });
 });
