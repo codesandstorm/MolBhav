@@ -37,6 +37,10 @@
   --mb-gradient-accent: linear-gradient(180deg, #2EE6A6, #22C48C);
   --mb-glow: 0 0 28px rgb(46 230 166 / 0.28);
   --mb-glow-color: rgb(46 230 166 / 0.28);
+  --mb-glow-tile-read: rgb(108 184 255 / 0.22);
+  --mb-glow-tile-floor: rgb(94 216 232 / 0.22);
+  --mb-glow-tile-plan: rgb(169 139 255 / 0.22);
+  --mb-glow-tile-side: rgb(140 155 255 / 0.22);
   --mb-shadow-0: none;
   --mb-shadow-1: 0 1px 0 rgb(243 241 234 / 0.05) inset, 0 6px 18px rgb(0 0 0 / 0.35);
   --mb-shadow-2: 0 1px 0 rgb(243 241 234 / 0.08) inset, 0 18px 48px rgb(0 0 0 / 0.5);

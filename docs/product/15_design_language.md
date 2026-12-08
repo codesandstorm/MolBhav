@@ -103,6 +103,7 @@ Other changes:
 - Glass now uses tint `surface` at **0.9** (was 0.86). At 0.86 the owner's red measured 4.21:1 on glass over the brightest backdrop; at 0.9 it measures 4.78:1. Rim: text colour at 0.4. Border: emerald at 0.16.
 - Glow is emerald at 0.28. Gradient runs `#2EE6A6` → `#22C48C`.
 - The elevation inset highlight is the text colour at 0.05 / 0.08.
+- **Feature-tile glows** (`tileGlow`, owner decision: each showcase feature tile has its own soft glow): sky `#6CB8FF`, cyan `#5ED8E8`, violet `#A98BFF` and periwinkle `#8C9BFF`, all at 0.22. They are background light only, never text or borders, so they have no contrast pair. They avoid the reserved hues: emerald, gold and red.
 
 **Gold and emerald have nearly equal luminance** (12.16 vs 12.25:1 on `bg`). So a label, an icon or position always carries the meaning (FACT/CALCULATION chips, the floor line's label, button text), never hue alone.
 
@@ -239,7 +240,7 @@ Limits [GAP]: the test cannot stop someone from editing the hash in an existing 
 | Version | Date | Change and reason | Screenshots (before → after) | Token source sha256 |
 |---|---|---|---|---|
 | 1.0 | 2026-11-11 | Re-skin to the concept-art language (dark, cream, peach-copper, glass, stone/glass/light rungs); contrast fixes in §4; glass, glow and gradient tokens; light theme retired; lock introduced. | A2 v0.1 shots (paper/ink, replaced) → `docs/product/screens/*-{360,768,1280}.jpg` | `cd480357d1d85313c498e68041b24ccb518f1fc30343ade8c354dc5e3df3b8e8` |
-| 1.1 | 2026-12-08 | Owner decision: the emerald/gold palette replaces copper (§4.1). Emerald = interactive, gold (new `money` role, and the rungs) = money and the floor line only, red = warning and walk-away only; derived roles, glass alpha 0.86 → 0.9 so red keeps AA on glass, emerald glow and gradient. App: colour only (the unconfirmed-amount highlight moved from the warning colours to gold on the chip background, since red now means warning); no layout change. | `docs/product/screens/s{1..7}-*-{360,768,1280}.png` at `6e6100b` → the same paths in this change | `790c43707119653b3d5ecff212dcf79d14054aa6ed342282c410d2d78686b358` |
+| 1.1 | 2026-12-08 | Owner decision: the emerald/gold palette replaces copper (§4.1). Emerald = interactive, gold (new `money` role, and the rungs) = money and the floor line only, red = warning and walk-away only; derived roles, glass alpha 0.86 → 0.9 so red keeps AA on glass, emerald glow and gradient; four soft feature-tile glows. App: colour only (the unconfirmed-amount highlight moved from the warning colours to gold on the chip background, since red now means warning); no layout change. | `docs/product/screens/s{1..7}-*-{360,768,1280}.png` at `6e6100b` → the same paths in this change | `bc0e5ac2fc3e9e03975b82bf31325a38f449e30589f4ce8839071d279a7d5167` |
 
 ## 11. Asset and licence register
 | Asset | Version | Licence | Where |

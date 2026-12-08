@@ -104,6 +104,19 @@ export const gradient = {
 /** Soft emerald glow around the primary button on hover (interactive only, never money). */
 export const glow = { color: '#2EE6A6', alpha: 0.28, radius: '28px' } as const;
 
+/**
+ * Soft glows behind the four showcase feature tiles (v1.1, owner decision): one hue each,
+ * chosen to stay clear of the reserved meanings (emerald = interactive, gold = money, red =
+ * warning). Background light only, never a text or border colour, so no contrast pair.
+ */
+export const tileGlow = {
+  read: '#6CB8FF',
+  floor: '#5ED8E8',
+  plan: '#A98BFF',
+  side: '#8C9BFF',
+  alpha: 0.22,
+} as const;
+
 /** Text roles that may sit on glass (tested on the composited fill). */
 export const onGlass: ColorRole[] = [
   'text',
@@ -278,6 +291,9 @@ export const toCss = (): string => {
     `  --mb-gradient-accent: linear-gradient(180deg, ${gradient.from}, ${gradient.to});`,
     `  --mb-glow: 0 0 ${glow.radius} ${rgba(glow.color, glow.alpha)};`,
     `  --mb-glow-color: ${rgba(glow.color, glow.alpha)};`,
+    ...(['read', 'floor', 'plan', 'side'] as const).map(
+      (k) => `  --mb-glow-tile-${k}: ${rgba(tileGlow[k], tileGlow.alpha)};`,
+    ),
     ...Object.entries(elevation).map(([k, v]) => `  --mb-shadow-${k}: ${v};`),
     `  --mb-font-text: ${font.text};`,
     `  --mb-font-display: ${font.display};`,
