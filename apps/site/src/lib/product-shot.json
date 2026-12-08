@@ -7,7 +7,7 @@
       "width": 390,
       "height": 760,
       "fixture": "chat-02-k-hinglish",
-      "sourceSha256": "9a57267bdf17b0af9eb09f30a583b85c316f01ca9032666aa159e34dbf3d96d2"
+      "sourceSha256": "21d145069d19b2d090a6fdcdbce444cfe1537a7b07f35f1b5af58ee96bba7931"
     },
     {
       "id": "review",
@@ -16,7 +16,7 @@
       "width": 390,
       "height": 760,
       "fixture": "chat-02-k-hinglish",
-      "sourceSha256": "ed3cd13222f366db0647ccedf98e9715d8f9cb942f416b9e65e716b548086897"
+      "sourceSha256": "e67e53629d2651b3a674d5cd8383b2d7d520ebe508f0223a8c0b880da3755eaa"
     },
     {
       "id": "understand",
@@ -25,7 +25,7 @@
       "width": 390,
       "height": 760,
       "fixture": "chat-02-k-hinglish",
-      "sourceSha256": "dc63e15e5ca7aa8c749626c812e04eb0ae2d361f2a013edcd69c0d6b0bb983e2"
+      "sourceSha256": "69b73b3ba75a7facf0cda0d22e369b7f3643d09f491187dfe6d9c22ee753dd36"
     },
     {
       "id": "playbook",
