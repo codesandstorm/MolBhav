@@ -10,7 +10,7 @@ CI keeps exactly three jobs: lint, typecheck, test [EVIDENCE: .github/workflows]
 |---|---|---|
 | App | https://molbhav-app.pages.dev | Pages `molbhav-app` (production branch `main`) |
 | Showcase site | https://molbhav-es8.pages.dev | Pages `molbhav` (the `molbhav` subdomain was taken, so Pages added `-es8`) |
-| API Worker | not deployed yet: waits for the T4 skeleton on `main` and a workers.dev subdomain (§9) | Worker `molbhav-worker` |
+| API Worker | https://molbhav-worker.molbhav.workers.dev | Worker `molbhav-worker` (account workers.dev subdomain `molbhav`, set by the owner) |
 
 Each folder has a `wrangler.toml` with `name` and `pages_build_output_dir = "./dist"` and nothing else: no bindings, no secrets [EVIDENCE: apps/app/wrangler.toml, apps/site/wrangler.toml]. No account id is committed: wrangler reads it from the login.
 
@@ -41,6 +41,7 @@ wrangler must run from inside `apps/app` or `apps/site`: from the workspace root
 |---|---|---|---|---|
 | 2026-12-07 17:43 | app, first deploy | `bac1770` (main) | https://0309e9da.molbhav-app.pages.dev | pass (below) |
 | 2026-12-07 17:43 | site, first deploy | `bac1770` (main) | https://ef9ba3f5.molbhav-es8.pages.dev | pass (below) |
+| 2026-12-08 | Worker skeleton, first deploy (`cd apps/worker && npx wrangler deploy`) | `dc17e41` (main) | version `ec4663d8` | 5 pass, 2 expected fails (below) |
 
 The new `*.pages.dev` subdomain answered 522 and a TLS handshake error for about five minutes after the first deploy, then 200: wait before the first smoke run.
 
@@ -158,11 +159,26 @@ all checks passed
 
 **Offline (PWA).** The service worker precaches the page, every bundled script and style (the analyser Worker included), the icon and the manifest: the whole core flow (setup, ladder, paste, analyse, playbook, draft) works offline after the first visit. Files under `/ocr/` (tesseract engine, wasm, language data; track T1) are excluded from the precache and cached on first use (`CacheFirst`, cache `molbhav-ocr`) [EVIDENCE: apps/app/vite.config.ts; `npm run build -w apps/app` lists 7 precache entries, none under `/ocr/`].
 
-**Pending CSP changes** [GAP]:
+**Output, 2026-12-08, first Worker deploy (`dc17e41`, app still at `bac1770`):**
 
-- `script-src 'wasm-unsafe-eval'` for T1's tesseract wasm. It waits for `apps/app/e2e/csp.spec.ts` (track T6) to stop matching `wasm-unsafe-eval` with its `/unsafe-eval/` check; plain `'unsafe-eval'` stays forbidden.
-- `connect-src` + the Worker origin, once the Worker has a URL.
-- `worker-src blob:` only if T1 shows tesseract needs it.
+```text
+FAIL app headers: connect-src does not allow the Worker origin https://molbhav-worker.molbhav.workers.dev
+PASS app ladder computes (floor shown, ₹52,500 / ₹45,600 / ₹38,000)
+SKIP app OCR worker starts: this build has no OCR worker yet (track T1 not landed)
+PASS site headers (200, CSP + 4 headers)
+PASS worker /health (200 {"ok":true,"version":"0.1.0"})
+PASS worker /v1/draft rejects bad input (4xx for all probes: 400, 400, 400)
+FAIL worker CORS locked: app origin not allowed (got null)
+
+2 check(s) failed
+```
+
+Both failures are expected at this point. The deployed app predates the CSP change below. The Worker skeleton sends no CORS headers yet: track T4 adds them. A foreign origin is already refused, because nothing is allowed.
+
+**App CSP for OCR and the Worker** [EVIDENCE: apps/app/public/_headers]:
+
+- `script-src 'self' 'wasm-unsafe-eval'`: lets tesseract.js (track T1) compile its WebAssembly. Plain `'unsafe-eval'` stays forbidden. No `blob:` is needed: the OCR Worker and its files under `/ocr/` are same-origin, so `worker-src 'self'` is enough.
+- `connect-src 'self' https://molbhav-worker.molbhav.workers.dev`: the opt-in "Improve wording" call (T4). Every other origin is still blocked.
 
 ## 10. Preview deploys from GitHub Actions (proposed)
 
