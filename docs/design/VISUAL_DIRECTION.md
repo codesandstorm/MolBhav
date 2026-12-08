@@ -114,11 +114,11 @@ inside it. Scroll progress drives four beats:
    with a small random tilt fixed at build time, so the layout is the same for every visitor.
 3. **The floor stops them** (on contact): a card's spring target is the floor line, not its own
    value's position. It hits the line, bounces a few pixels back up (the line absorbs most of
-   its speed) and settles. Cards stack on the line, each a few pixels higher, then fade to about 40 % opacity.
+   its speed) and settles. Cards stack on the line, each a few pixels higher, then step down to 75 % opacity (no fade: a fade passes through frames under AA contrast).
    A card never crosses the line, in any frame: its position is clamped at the line, and a unit
    test checks this for every frame of the simulation.
-4. **Rungs light** (0.6 to 0.85): the target, then the opening rung brighten (opacity of a glow
-   layer) and show their values from the engine.
+4. **Rungs light** (0.6 to 0.85): the target, then the opening rung light, their glowing edge drawing
+   in (transform only) and show their values from the engine.
 
 The spring is about 40 lines of our own code (semi-implicit Euler at a fixed 1/120 s step,
 frame-rate independent). No animation library. If a library is ever proposed, its licence is
@@ -169,17 +169,14 @@ baseline on main `cd3b488` (owner brief): hero 3D JS 239.7 KB gzip of 350 KB.
 Measured before and after each PR with `npm run test:budget`, under the shared e2e lock. The
 motion spike's own numbers are in §10.
 
-### 6.1 The existing 3D ladder
+### 6.1 The 3D ladder: retired
 
-The current hero has an R3F ladder scene behind a poster (`[data-stage]`), and the existing
-`budget.spec.ts` and `hero.spec.ts` depend on it. The brief puts CSS phones in the hero. T8's
-proposal, for the owner and coordinator to decide before phase B:
-
-- **Option 1 (default):** keep the 3D ladder, but move it below the hero, as the "How a ladder
-  is built" story. It keeps its poster, its first-interaction loading and `[data-stage]`, so
-  the budget tests still measure it. The hero becomes CSS-only.
-- **Option 2:** retire the 3D ladder. That cuts about 240 KB of JS but needs a contract-update
-  PR for `budget.spec.ts`, which T8 does not own.
+Owner decision, 2026-12-08: the R3F ladder is retired (contract PR #25). Its code is gone from
+`apps/site/src`. Its two budgets (hero 3D JS, scene total) went with it, and every other budget
+keeps its value. New budgets: all page JS 4 KB gzip (measured 1.8 KB plus a 2.2 KB margin), and
+JS loaded after the first interaction 0 bytes. The `three`, `@react-three/fiber` and React
+dependencies leave `package.json` in a separate PR, because `package-lock.json` is a locked file
+and React is still loaded by `astro.config.mjs`.
 
 ## 7. Accessibility
 
@@ -237,11 +234,12 @@ its cost measured on the same throttled mobile profile as `budget.spec.ts` (360 
 150 ms RTT, 1.6 Mbps). Results are in `docs/progress/PROGRESS.md` and in the report to the
 coordinator.
 
-## 11. Open questions for the owner
+## 11. Decisions (owner, 2026-12-08)
 
-1. The 3D ladder: Option 1 (move below the hero) or Option 2 (retire it, via a contract PR)?
-   See §6.1.
-2. The review-conversation screenshot needs a sample client message. It will be the fixture
-   T1's tests already use, not new text. Is that acceptable?
-3. Tokens: none needed for phase B. A stronger glow on the floor line can be built from
-   `--mb-glow-color`. If that is not enough, T8 will propose tokens v1.1 to the coordinator.
+1. The 3D ladder is retired (§6.1).
+2. The review and playbook phones show T1's synthetic chat screenshot (`chat-02-k-hinglish`),
+   read by the app's own on-device OCR. No real client text, and every screenshot on the site is
+   labelled "Sample data".
+3. Tokens: none needed for phase B. The floor line's glow is built from `--mb-glow-color`.
+4. The 60 fps figure comes from headless Chromium. It stands until the owner tests on a real
+   phone.

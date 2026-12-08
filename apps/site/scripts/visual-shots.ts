@@ -65,5 +65,32 @@ for (const [w, h] of [
     await ctx.close();
   }
 }
+// a short recording at 360 px: the hero, then THE FLOOR HOLDS from the line drawing to the
+// rungs lighting (Playwright video, WebM)
+{
+  const ctx = await browser.newContext({
+    viewport: { width: 360, height: 740 },
+    recordVideo: { dir: out, size: { width: 360, height: 740 } },
+  });
+  const page = await ctx.newPage();
+  await page.goto(base + '/');
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 12; i++) {
+    await page.mouse.wheel(0, 60);
+    await page.waitForTimeout(60);
+  }
+  for (let p = 0; p <= 1.0001; p += 0.02) {
+    await floorAt(page, p);
+    await page.waitForTimeout(70);
+  }
+  await page.waitForTimeout(1500);
+  const video = page.video();
+  await ctx.close();
+  if (video) {
+    const { renameSync } = await import('node:fs');
+    renameSync(await video.path(), join(out, 'floor-holds-360.webm'));
+  }
+}
 await browser.close();
 console.log(`screens in ${out}`);

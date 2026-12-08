@@ -51,9 +51,14 @@ export const startFloorHolds = (root: HTMLElement) => {
     const dt = last ? (now - last) / 1000 : 1 / 60;
     last = now;
     if (guard(now)) {
+      // too slow to animate: the static layout takes over, in the same section height
       stop();
-      settleAll();
-      delete root.dataset.motion; // the static layout takes over
+      root.dataset.motion = 'settled';
+      for (const c of cards) {
+        c.style.transform = '';
+        c.classList.remove('is-down');
+      }
+      line.style.removeProperty('--draw');
       return;
     }
     let moving = false;

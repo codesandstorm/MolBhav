@@ -295,7 +295,9 @@ h1 {
 h1 em {
   display: block;
 }
-@media (min-width: 40rem) {
+/* one line from 360 px up, in Fraunces and in any fallback, so the font swap cannot change
+   the line count and shift the page (CLS) */
+@media (min-width: 22.5rem) {
   .h1-line {
     white-space: nowrap;
   }
@@ -317,6 +319,13 @@ h1 em {
   display: flex;
   flex-wrap: wrap;
   gap: var(--mb-space-3);
+}
+/* stacked on narrow screens in every font, so the web font arriving cannot re-wrap them (CLS) */
+@media (max-width: 29.99rem) {
+  .ctas {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 /* three phones, composed: the ladder in front, the reply and the options behind it */
@@ -442,8 +451,10 @@ h1 em {
   border-block: 1px solid var(--mb-color-border);
   background: var(--mb-color-bg-band);
 }
-.floor[data-motion='on'] {
-  height: 230svh; /* scroll room for the beats; the stage is sticky inside it */
+.floor[data-motion] {
+  /* scroll room for the beats; the stage is sticky inside it. Kept when the motion falls
+     back to the static layout ('settled'), so the fallback never shifts the page. */
+  height: 230svh;
 }
 .floor-sticky {
   position: sticky;
@@ -497,7 +508,7 @@ h1 em {
 .floor-rung[data-rung='target'] {
   top: 5rem;
 }
-/* lit: a glowing edge (opacity only) */
+/* lit: a glowing edge, drawn in when lit (transform only) */
 .floor-rung::before {
   content: '';
   position: absolute;
@@ -589,23 +600,24 @@ h1 em {
   font-size: var(--mb-text-lg);
   font-weight: var(--mb-weight-strong);
 }
-/* motion layer: JS owns the transform; rungs start unlit; landed cards fade */
+/* motion layer: JS owns the transform; rungs start unlit. Nothing that holds text fades
+   (a fade passes through frames under 4.5:1): a landed card steps to its resting opacity, and
+   a rung lights by drawing its glowing edge (transform only). */
 .floor[data-motion='on'] .floor-offer {
   rotate: none;
   opacity: 1;
   will-change: transform;
-  transition: opacity var(--mb-duration-slow) var(--mb-ease-standard);
 }
 .floor[data-motion='on'] .floor-offer.is-down {
   opacity: 0.75;
-  transition-delay: 300ms;
 }
 .floor[data-motion='on'] .floor-rung::before {
-  opacity: 0;
-  transition: opacity var(--mb-duration-slow) var(--mb-ease-settle);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--mb-duration-slow) var(--mb-ease-settle);
 }
 .floor[data-motion='on'] .floor-rung.is-lit::before {
-  opacity: 1;
+  transform: scaleX(1);
 }
 
 .journey {
