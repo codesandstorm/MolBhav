@@ -8,6 +8,8 @@ import {
   checkDraft,
   type AllowedNumbers,
   type ConditionId,
+  type DraftRequest,
+  type Found,
   type Lang,
   type OptionKind,
   type Tone,
@@ -15,22 +17,33 @@ import {
 import { copy } from '../copy.ts';
 import { Labelled } from '../components/Labelled.tsx';
 import { Button, Glass, Toast } from '../components/ui.tsx';
-import { Choice } from './Setup.tsx';
+import { Choice } from '../screens/Setup.tsx';
+import { flow } from './copy.ts';
+import { briefJson, improveWording } from './seams.ts';
 
 /**
- * S6 "Draft your reply" (Phase C1). The draft is a template filled with the option's numbers
+ * S7 "Draft and check" (Phase C1 drafts, plus the opt-in AI wording). The draft is a template filled with the option's numbers
  * (packages/planner templates.ts and draft.ts); the user edits it and copies it. Nothing is sent
  * anywhere. This screen never receives the client's message: its input is the option kind, the
  * user's choices and the numbers it may use (AllowedNumbers), and the user's own draft text.
  *
- * The post-check (checkDraft, A5) runs on every edit; the "all numbers come from your ladder"
- * line appears only when it passed.
+ * The post-check (checkDraft, A5) runs on every edit and fails closed: the "all numbers come
+ * from your ladder" line appears only when it passed, and the draft cannot be copied while it
+ * fails.
  *
- * Extension point (Phase C2, not built): an LLM wording path would send the same DraftRequest
- * (enumerated fields and numbers only) to POST /v1/draft, run its output through the same
- * checkDraft, and fall back to the template on any failure (docs/product/09_architecture.md §4).
- * There is no toggle for it in this phase.
+ * "Improve wording with AI" is off until the user chooses it. It first shows the exact brief it
+ * would send (the DraftRequest: enumerated fields and confirmed numbers, never the client's
+ * message), sends only on confirm, re-checks the result with the same checkDraft, and keeps the
+ * template draft on any failure (docs/product/09_architecture.md §4).
  */
+type AiState =
+  | { s: 'idle' }
+  | { s: 'preview' }
+  | { s: 'sending' }
+  | { s: 'ok' }
+  | { s: 'rejected'; offending: Found[] }
+  | { s: 'network' };
+
 const t = copy.draft;
 
 export interface DraftChoices {
@@ -49,9 +62,12 @@ export function Draft({
   stale,
   onRebuild,
   allowed,
+  request,
   onBack,
   backLabel,
 }: {
+  /** the request the draft was built from (the AI brief); null for the user's own reply */
+  request: DraftRequest | null;
   /** null: the user writes their own reply */
   kind: OptionKind | null;
   choices: DraftChoices;
@@ -73,6 +89,26 @@ export function Draft({
   const check = useMemo(() => checkDraft(text, allowed), [text, allowed]);
   const empty = text.trim() === '';
   const needsEdit = text.includes(EDIT_MARK);
+  const [ai, setAi] = useState<AiState>({ s: 'idle' });
+  const brief = request === null ? null : briefJson(request);
+
+  const sendBrief = async () => {
+    if (request === null) return;
+    setAi({ s: 'sending' });
+    const r = await improveWording(request);
+    if (!r.ok) {
+      setAi({ s: 'network' });
+      return;
+    }
+    // the same post-check as every draft: fail closed, keep the template
+    const c = checkDraft(r.text, allowed);
+    if (!c.ok) {
+      setAi({ s: 'rejected', offending: c.offending });
+      return;
+    }
+    setText(r.text);
+    setAi({ s: 'ok' });
+  };
 
   const copyDraft = async () => {
     try {
@@ -209,19 +245,102 @@ export function Draft({
             </div>
           )}
           {needsEdit && <p className="note">{t.needsEdit}</p>}
+          {!empty && !check.ok && (
+            <p className="note copy-blocked" id={`${id}-blocked`}>
+              {flow.copyBlocked}
+            </p>
+          )}
         </div>
         <p className="privacy-note">
           <span className="lock" aria-hidden="true" />
           <span>{t.sentNote}</span>
         </p>
         <div className="actions">
-          <Button variant="primary" onClick={() => void copyDraft()} disabled={empty}>
+          <Button
+            variant="primary"
+            onClick={() => void copyDraft()}
+            disabled={empty || !check.ok}
+            aria-describedby={!empty && !check.ok ? `${id}-blocked` : undefined}
+          >
             {t.copy}
           </Button>
           <Button variant="quiet" onClick={onBack}>
             {backLabel}
           </Button>
         </div>
+      </Glass>
+
+      <Glass as="section" className="ai-panel" aria-labelledby={`${id}-ai`}>
+        <h3 id={`${id}-ai`}>{flow.ai.title}</h3>
+        <p className="note">{flow.ai.lede}</p>
+        {brief === null ? (
+          <p className="note">{flow.ai.unavailable}</p>
+        ) : ai.s === 'idle' ? (
+          <div className="actions">
+            <Button onClick={() => setAi({ s: 'preview' })}>{flow.ai.start}</Button>
+          </div>
+        ) : ai.s === 'preview' || ai.s === 'sending' ? (
+          <>
+            <h4>{flow.ai.preview}</h4>
+            <Labelled label="USER DECISION" as="div" className="brief">
+              <pre className="brief-json" data-brief="">
+                {brief}
+              </pre>
+            </Labelled>
+            <div className="actions">
+              <Button onClick={() => void sendBrief()} disabled={ai.s === 'sending'}>
+                {flow.ai.send}
+              </Button>
+              <Button variant="quiet" onClick={() => setAi({ s: 'idle' })}>
+                {flow.ai.cancel}
+              </Button>
+            </div>
+            {ai.s === 'sending' && (
+              <p className="note" role="status">
+                {flow.ai.sending}
+              </p>
+            )}
+          </>
+        ) : (
+          <div role="status">
+            {ai.s === 'ok' && (
+              <Labelled label="CALCULATION" as="p" className="draft-ok">
+                <span>
+                  <span className="check-mark" aria-hidden="true" />
+                  {flow.ai.ok}
+                </span>
+              </Labelled>
+            )}
+            {ai.s === 'rejected' && (
+              <div className="draft-fail">
+                <p>{flow.ai.rejected}</p>
+                <ul>
+                  {ai.offending.map((f) => (
+                    <li key={`${f.start}-${f.end}-${f.reason}`}>
+                      <q data-user-text="">{f.text}</q> {t.reasons[f.reason ?? 'not_allowed']}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {ai.s === 'network' && <p className="note">{flow.ai.network}</p>}
+            <div className="actions">
+              {ai.s === 'ok' && (
+                <Button
+                  onClick={() => {
+                    onRebuild();
+                    setAi({ s: 'idle' });
+                  }}
+                >
+                  {flow.ai.useTemplate}
+                </Button>
+              )}
+              {ai.s !== 'ok' && (
+                <Button onClick={() => setAi({ s: 'preview' })}>{flow.ai.start}</Button>
+              )}
+            </div>
+          </div>
+        )}
       </Glass>
       {copied === 'ok' && <Toast>{t.copied}</Toast>}
       {copied === 'failed' && <Toast>{t.copyFailed}</Toast>}
