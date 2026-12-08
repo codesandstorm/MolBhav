@@ -72,7 +72,7 @@ Helpers:
 | T4 backend | `phase-t4-worker` | `apps/worker/**`, `docs/privacy.md` |
 | T5 ML | `phase-t5-ml` | `ml/model/**`, `packages/analyser/src/model/**`, `packages/analyser/test/model*.test.ts`, `packages/analyser/package.json` |
 | T6 frontend | `phase-t6-flow` | `apps/app/src/**`, `apps/app/e2e/**`, `apps/app/test/**`, `apps/app/index.html`, `apps/app/public/**`, `apps/app/package.json`, `apps/app/playwright.config.ts`, `docs/product/screens/**` |
-| T7 deploy | `phase-t7-deploy` | `apps/app/public/_headers`, `apps/site/public/_headers`, `apps/app/wrangler.toml`, `apps/site/wrangler.toml`, `apps/worker/wrangler.toml`, `apps/app/vite.config.ts`, `apps/site/astro.config.mjs`, `scripts/smoke-deployed.mjs`, `docs/product/16_deploy.md`, `docs/report/**` |
+| T7 deploy | `phase-t7-deploy` | `apps/app/public/_headers`, `apps/app/e2e/csp.spec.ts` (shared with T6, so a CSP change and its test land in one PR), `apps/site/public/_headers`, `apps/app/wrangler.toml`, `apps/site/wrangler.toml`, `apps/worker/wrangler.toml`, `apps/app/vite.config.ts`, `apps/site/astro.config.mjs`, `scripts/smoke-deployed.mjs`, `docs/product/16_deploy.md`, `docs/report/**` |
 
 **Merge order:**
 
