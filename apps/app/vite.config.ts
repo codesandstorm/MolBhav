@@ -38,6 +38,21 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',
       includeAssets: ['icon.svg'],
+      // Offline core flow (setup, ladder, paste, analyse, playbook, draft): the page, every
+      // bundled script and style (the analyser Worker included), the icon and the manifest are
+      // precached. OCR files under /ocr/ (engine, wasm, language data) are large and only needed
+      // for a screenshot: they are fetched on first use and cached then, never precached.
+      workbox: {
+        globPatterns: ['**/*.{js,css,html}'],
+        globIgnores: ['ocr/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/ocr/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'molbhav-ocr', expiration: { maxEntries: 20 } },
+          },
+        ],
+      },
       manifest: {
         name: 'MolBhav',
         short_name: 'MolBhav',
