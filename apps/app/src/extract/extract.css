@@ -51,8 +51,8 @@
 }
 .amt {
   border-radius: var(--mb-radius-sm);
-  background: var(--mb-color-warning-bg);
-  color: var(--mb-color-warning-text);
+  background: var(--mb-color-chip-bg);
+  color: var(--mb-color-money);
 }
 .amt-ok {
   background: var(--mb-color-chip-bg);

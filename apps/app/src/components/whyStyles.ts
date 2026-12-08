@@ -34,7 +34,7 @@ export const WHY_CSS = `
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: rgb(15 13 14 / 0.72);
+  background: rgb(6 11 10 / 0.72);
 }
 .why-drawer {
   box-sizing: border-box;
