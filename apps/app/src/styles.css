@@ -1323,3 +1323,248 @@ details[open] > summary .disclosure-icon {
 .reader-value-sub {
   font-size: var(--mb-text-md);
 }
+
+/* ── Flow S1–S7: progress ──────────────────────────────────────────── */
+.stepper {
+  margin: 0 0 var(--mb-space-5);
+}
+.stepper-now {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mb-space-2);
+  margin: 0 0 var(--mb-space-2);
+  font-size: var(--mb-text-sm);
+  color: var(--mb-color-text-muted);
+}
+.stepper-now > :last-child {
+  color: var(--mb-color-text);
+  font-weight: var(--mb-weight-strong);
+}
+.stepper-list {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--mb-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stepper-item {
+  display: grid;
+  gap: var(--mb-space-1);
+  min-width: 0;
+  font-size: var(--mb-text-xs);
+  color: var(--mb-color-text-muted);
+}
+.stepper-dot {
+  display: block;
+  height: 0.25rem;
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-color-border);
+}
+.stepper-done .stepper-dot {
+  background: var(--mb-color-accent-deep);
+}
+.stepper-current .stepper-dot {
+  background: var(--mb-gradient-accent);
+  box-shadow: var(--mb-glow);
+}
+.stepper-current {
+  color: var(--mb-color-text);
+}
+/* at phone width only the current step is named (above); the bar shows the rest */
+.stepper-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── S4 understand ─────────────────────────────────────────────────── */
+.understand-card,
+.understand-pick {
+  display: grid;
+  gap: var(--mb-space-4);
+}
+.understand-summary {
+  margin: 0;
+  font-size: var(--mb-text-lg);
+  line-height: var(--mb-leading-snug);
+}
+.understand-facts {
+  display: grid;
+  gap: var(--mb-space-3);
+  margin: 0;
+}
+.understand-fact {
+  display: grid;
+  gap: var(--mb-space-1);
+}
+.understand-fact dt {
+  font-size: var(--mb-text-sm);
+  color: var(--mb-color-text-muted);
+}
+.understand-fact dd,
+.option-figure dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mb-space-2);
+  margin: 0;
+}
+.need-ladder {
+  display: grid;
+  gap: var(--mb-space-3);
+}
+.need-ladder p {
+  margin: 0;
+}
+
+/* ── S5 playbook ───────────────────────────────────────────────────── */
+.playbook-grid {
+  display: grid;
+  gap: var(--mb-space-5);
+}
+.playbook-grid > .glass,
+.playbook-replies {
+  display: grid;
+  gap: var(--mb-space-3);
+  align-content: start;
+}
+.glass h3 + .note {
+  margin-top: calc(-1 * var(--mb-space-2));
+}
+.situation-line {
+  margin: 0;
+  font-size: var(--mb-text-lg);
+  line-height: var(--mb-leading-snug);
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mb-space-2);
+}
+.glass .section-head h3 {
+  margin: 0;
+}
+.tree {
+  display: grid;
+  gap: var(--mb-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tree .tree {
+  padding-left: var(--mb-space-3);
+  border-left: 1px solid var(--mb-color-border);
+}
+.tree-then {
+  margin: var(--mb-space-3) 0 var(--mb-space-2);
+  font-size: var(--mb-text-sm);
+  color: var(--mb-color-text-muted);
+}
+.exchange-cols {
+  display: grid;
+  gap: var(--mb-space-4);
+}
+.exchange-cols h4,
+.ai-panel h4 {
+  margin: 0 0 var(--mb-space-2);
+  font-size: var(--mb-text-md);
+}
+.exchange-list {
+  display: grid;
+  gap: var(--mb-space-2);
+  margin: 0;
+  padding-left: var(--mb-space-5);
+}
+.client-view {
+  display: grid;
+  gap: var(--mb-space-2);
+  margin: 0;
+}
+.client-view dt {
+  font-size: var(--mb-text-sm);
+  color: var(--mb-color-text-muted);
+}
+.client-view dd {
+  margin: 0 0 var(--mb-space-2);
+}
+.client-summary {
+  margin: 0;
+  padding: var(--mb-space-3) var(--mb-space-4);
+  border-radius: var(--mb-radius-md);
+  background: var(--mb-color-surface-sunken);
+  white-space: pre-wrap;
+}
+.option-head {
+  flex-wrap: wrap;
+}
+
+/* ── S7 draft: the opt-in AI wording ───────────────────────────────── */
+.ai-panel {
+  display: grid;
+  gap: var(--mb-space-3);
+}
+.ai-panel p {
+  margin: 0;
+}
+.brief {
+  display: grid;
+  gap: var(--mb-space-2);
+}
+.brief-json {
+  margin: 0;
+  padding: var(--mb-space-3);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  border-radius: var(--mb-radius-md);
+  background: var(--mb-color-surface-sunken);
+  font-size: var(--mb-text-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.copy-blocked {
+  color: var(--mb-color-warning-text);
+}
+
+@media (min-width: 48rem) {
+  .stepper-list {
+    gap: var(--mb-space-2);
+  }
+  .stepper-name {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .understand-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .exchange-cols {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 64rem) {
+  .main[data-screen='playbook'],
+  .main[data-screen='draft'] {
+    max-width: 68rem;
+  }
+  .playbook-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .playbook-replies {
+    grid-column: 1 / -1;
+  }
+  .draft > .ai-panel {
+    grid-column: 2;
+  }
+}

@@ -1,13 +1,12 @@
 /**
- * Glue between the reader (S4b), the planner (S5) and the drafts (S6). Pure functions, no state.
+ * Glue between the playbook (S5) and the drafts (S7). Pure functions, no state.
  *
- * planInputFrom reads only the reader's enumerated results and the amount, never the message:
- * the client's text stays on the reader screen, in memory. A draft request (S6 input) is built
+ * The planner input is built from the understanding's enumerated results and the amount the user
+ * confirmed, never the message (flow/seams.ts). A draft request (S7 input) is built
  * from a plan option and holds enumerated fields and engine numbers only (packages/planner
  * draft.ts: DraftRequest has no free-text field).
  */
 import type { LadderOk } from '@molbhav/engine';
-import type { Analysis } from '@molbhav/analyser';
 import {
   allowedPercents,
   fillTemplate,
@@ -17,16 +16,8 @@ import {
   type Lang,
   type LadderUnit,
   type Plan,
-  type PlanInput,
   type Tone,
 } from '@molbhav/planner';
-import type { ReaderState } from './screens/Reader.tsx';
-
-/** what the reader passes on: its enumerated results, the amount and the quote answer */
-export type ReaderResult = Pick<
-  ReaderState,
-  'quoteSent' | 'moveOverride' | 'objectionOverride' | 'amountText' | 'unitOverride' | 'status'
-> & { analysis: Pick<Analysis, 'move' | 'confidence' | 'objection' | 'amount'> | null };
 
 export interface ReplyPrefs {
   condition: ConditionId | null;
@@ -35,48 +26,8 @@ export interface ReplyPrefs {
 }
 export const emptyPrefs: ReplyPrefs = { condition: null, advancePct: 50n, reducedEffort: null };
 
-/** "4,50,000" or "450000" → 450000n; anything else → null (rule U-0) */
-export const rupeesFrom = (s: string): bigint | null => {
-  const c = s.replace(/[\s,₹]/g, '');
-  if (!/^\d+$/.test(c)) return null;
-  const v = BigInt(c);
-  return v > 0n ? v : null;
-};
-
 export const currentQuote = (r: LadderOk): bigint | null =>
   r.quote && 'position' in r.quote ? r.floor + r.quote.differenceFromFloor : null;
-
-export const planInputFrom = (
-  reader: ReaderResult,
-  ladder: LadderOk,
-  prefs: ReplyPrefs,
-): PlanInput => {
-  const a = reader.analysis;
-  const picked = reader.moveOverride !== null;
-  const typed = reader.amountText !== null;
-  const amount = typed ? rupeesFrom(reader.amountText!) : (a?.amount?.rupees ?? null);
-  const notInr = !typed && (a?.amount?.flags ?? []).includes('not_inr');
-  return {
-    ladder,
-    deal: {
-      quoteSent: reader.quoteSent === 'unknown' ? null : reader.quoteSent === 'yes',
-      currentQuote: currentQuote(ladder),
-    },
-    client: {
-      move: reader.moveOverride ?? a?.move ?? null,
-      objection:
-        reader.objectionOverride === 'NONE'
-          ? null
-          : (reader.objectionOverride ?? a?.objection ?? null),
-      amount,
-      amountUnit: reader.unitOverride ?? a?.amount?.unit ?? null,
-      amountCurrency: amount === null ? null : notInr ? 'OTHER' : 'INR',
-      source: picked ? 'manual' : 'analyser',
-      confidence: picked ? null : (a?.confidence ?? null),
-    },
-    prefs,
-  };
-};
 
 /** every number any option of the plan may put in a draft: for a reply the user writes */
 export const allowedForPlan = (plan: Plan, prefs: ReplyPrefs): AllowedNumbers => {

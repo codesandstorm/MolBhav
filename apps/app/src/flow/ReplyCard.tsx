@@ -1,21 +1,13 @@
-import { useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { formatINR, type LadderOk } from '@molbhav/engine';
-import type { Move } from '@molbhav/analyser';
-import {
-  CONDITION_COPY,
-  NOTE_COPY,
-  OPTION_COPY,
-  REASONS,
-  type Plan,
-  type PlanOption,
-} from '@molbhav/planner';
+import { CONDITION_COPY, OPTION_COPY, REASONS, type Plan, type PlanOption } from '@molbhav/planner';
 import { copy } from '../copy.ts';
 import { Labelled, type ClaimLabel } from '../components/Labelled.tsx';
 import { Button, Field, Glass } from '../components/ui.tsx';
 import type { ReplyPrefs } from '../reply.ts';
 
 /**
- * S5 "Your options" (Phase C1). The planner (packages/planner, docs/product/18_planner_rules.md)
+ * S5 ranked replies (Phase C1 options, now part of the playbook). The planner (packages/planner, docs/product/18_planner_rules.md)
  * turns the ladder and the reader's results into 2 to 4 ranked options. Every figure is a
  * CALCULATION from the engine; every reason is a RECOMMENDATION; the user's picks are USER
  * DECISIONs; the reader's results stay ESTIMATEs. The floor is shown here, to the user only, and
@@ -25,14 +17,6 @@ const t = copy.options;
 
 export const perUnit = (r: LadderOk) =>
   r.unit === 'hour' ? '/hour' : r.unit === 'month' ? '/month' : '';
-
-/** what the reader read, as the options screen shows it */
-export interface TheirSide {
-  move: Move | null;
-  moveLabel: ClaimLabel;
-  amount: bigint | null;
-  amountLabel: ClaimLabel;
-}
 
 export const draftable = (o: PlanOption) =>
   !(o.kind === 'SCOPE' && o.figures.scope?.status !== 'ready');
@@ -66,7 +50,7 @@ function Figure({
   );
 }
 
-function OptionCard({
+export function OptionCard({
   o,
   plan,
   ladder,
@@ -75,7 +59,10 @@ function OptionCard({
   first,
   clientLabel,
   onDraft,
+  why,
 }: {
+  /** the "Why this?" button for this reply */
+  why?: ReactNode;
   o: PlanOption;
   /** the client's number is theirs: ESTIMATE as read, USER DECISION once the user typed it */
   clientLabel: ClaimLabel;
@@ -97,6 +84,7 @@ function OptionCard({
       <div className="option-head" data-option={o.kind}>
         <h3 id={titleId}>{c.name}</h3>
         {first && <span className="option-rank">{t.recommended}</span>}
+        {why}
       </div>
       <p className="option-meaning">{c.meaning}</p>
       <dl className="option-figures">
@@ -184,104 +172,5 @@ function OptionCard({
         )}
       </div>
     </Glass>
-  );
-}
-
-export function Options({
-  plan,
-  ladder,
-  their,
-  moveName,
-  prefs,
-  setPrefs,
-  onDraft,
-  onOwn,
-  onBack,
-}: {
-  plan: Plan;
-  ladder: LadderOk;
-  their: TheirSide;
-  moveName: string | null;
-  prefs: ReplyPrefs;
-  setPrefs: (p: Partial<ReplyPrefs>) => void;
-  onDraft: (o: PlanOption) => void;
-  onOwn: () => void;
-  onBack: () => void;
-}) {
-  const h = useRef<HTMLHeadingElement>(null);
-  useEffect(() => h.current?.focus(), []);
-  const per = perUnit(ladder);
-  const source =
-    plan.priceSource === 'quote'
-      ? t.fromQuote
-      : plan.priceSource === 'opening'
-        ? t.fromOpening
-        : t.fromTarget;
-  return (
-    <section className="screen options" aria-labelledby="options-title">
-      <header className="screen-head">
-        <h2 id="options-title" tabIndex={-1} ref={h}>
-          {t.title}
-        </h2>
-        <p className="lede">{t.lede}</p>
-      </header>
-
-      <Glass className="options-context">
-        <dl className="option-figures">
-          <div className="option-figure">
-            <dt>{t.theirMove}</dt>
-            <dd>
-              {moveName === null ? '—' : <Labelled label={their.moveLabel}>{moveName}</Labelled>}
-            </dd>
-          </div>
-          <div className="option-figure">
-            <dt>{t.theirAmount}</dt>
-            <dd>
-              {their.amount === null ? (
-                t.noAmount
-              ) : (
-                <Labelled label={their.amountLabel}>{formatINR(their.amount)}</Labelled>
-              )}
-            </dd>
-          </div>
-          <Figure name={t.yourPrice} value={plan.yourPrice} per={per} extra={source} />
-          <Figure name={t.floor} value={ladder.floor} per={per} extra={t.floorNote} />
-        </dl>
-        {plan.notes.length > 0 && (
-          // the live region wraps the list: role="status" on the <ul> itself would replace its
-          // list role and leave the <li> items without a list (axe "listitem")
-          <div role="status">
-            <ul className="options-notes">
-              {plan.notes.map((n) => (
-                <li key={n}>{NOTE_COPY[n]}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </Glass>
-
-      <ol className="option-list">
-        {plan.options.map((o, i) => (
-          <OptionCard
-            key={o.kind}
-            o={o}
-            plan={plan}
-            ladder={ladder}
-            prefs={prefs}
-            setPrefs={setPrefs}
-            first={i === 0}
-            clientLabel={their.amountLabel}
-            onDraft={() => onDraft(o)}
-          />
-        ))}
-      </ol>
-
-      <div className="actions">
-        <Button onClick={onOwn}>{t.own}</Button>
-        <Button variant="quiet" onClick={onBack}>
-          {t.back}
-        </Button>
-      </div>
-    </section>
   );
 }
