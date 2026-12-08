@@ -69,7 +69,7 @@ Helpers:
 | T1 input and extraction | `phase-t1-extract` | `apps/app/src/extract/**`, `apps/app/src/ocr.worker.ts`, `apps/app/test/extract/**`, `apps/app/test/fixtures/**`, `apps/app/public/ocr/**`, `apps/app/scripts/**`, `apps/app/package.json`, `apps/app/vite.config.ts`, `scripts/fixtures/**` |
 | T2 thread and playbook | `phase-t2-playbook` | `packages/thread/src/**`, `packages/thread/test/**` (excluding the contract files above) |
 | T3 explainability | `phase-t3-explain` | `packages/engine/src/explain.ts`, `packages/engine/src/index.ts`, `packages/engine/test/explain*.test.ts`, `packages/engine/package.json`, `packages/analyser/src/explain.ts`, `packages/analyser/src/index.ts`, `packages/analyser/test/explain*.test.ts`, `packages/analyser/package.json`, `packages/planner/src/explain.ts`, `packages/planner/src/index.ts`, `packages/planner/test/explain*.test.ts`, `packages/planner/package.json`, `apps/app/src/components/Why*.tsx`, `apps/app/src/components/why*.ts`, `apps/app/test/why*.test.ts`, `apps/app/test/why*.test.tsx` |
-| T4 backend | `phase-t4-worker` | `apps/worker/**` |
+| T4 backend | `phase-t4-worker` | `apps/worker/**`, `docs/privacy.md` |
 | T5 ML | `phase-t5-ml` | `ml/model/**`, `packages/analyser/src/model/**`, `packages/analyser/test/model*.test.ts`, `packages/analyser/package.json` |
 | T6 frontend | `phase-t6-flow` | `apps/app/src/**`, `apps/app/e2e/**`, `apps/app/test/**`, `apps/app/index.html`, `apps/app/public/**`, `apps/app/package.json`, `apps/app/playwright.config.ts`, `docs/product/screens/**` |
 | T7 deploy | `phase-t7-deploy` | `apps/app/public/_headers`, `apps/site/public/_headers`, `apps/app/wrangler.toml`, `apps/site/wrangler.toml`, `apps/worker/wrangler.toml`, `apps/app/vite.config.ts`, `apps/site/astro.config.mjs`, `scripts/smoke-deployed.mjs`, `docs/product/16_deploy.md`, `docs/report/**` |
@@ -81,12 +81,23 @@ Helpers:
 3. T1 and T6.
 4. T4, T5 and T7.
 
-After each merge, every remaining track branch rebases on main and re-runs its tests.
+**Early deploy (owner update, 2026-12-07).** T7 deploys the current app and a Worker skeleton early, to prove the pipeline, CSP, headers and wrangler config before the features land. So T4 merges a skeleton PR first (from a `phase-t4-*` branch: health route, and `/v1/draft` validating and rejecting input) ahead of the order above. T7's early deploy PR follows it. Their feature PRs keep their place in the order.
+
+After each merge, every remaining track branch updates from main with `git merge origin/main` (no force push) and re-runs its tests.
 
 **Workflow changes.** A per-PR preview deploy needs a change under `.github/workflows`. That change is locked: it goes in its own PR from a non-track branch (`phase-t7x-preview-workflow`), which is left open for the owner to review and merge. No track ever merges it.
 
 ## 4. Privacy
 
 - Client text (pasted, OCR'd or from an email) stays in memory on the device. It is never written to IndexedDB, localStorage, logs or the network.
-- The one exception is the opt-in "Improve wording with AI" call (T4). That call first shows the exact text it will send: the planner's enumerated fields and numbers, plus the draft reply the user approved. It never sends the client's message.
+- The one exception is the opt-in "Improve wording with AI" call (T4). It never sends the raw client message or any free text. It sends only a structured brief:
+  - the detected move;
+  - the objection;
+  - the confirmed numbers;
+  - the chosen option;
+  - the language;
+  - the tone.
+
+  The UI shows exactly that brief before the user confirms. The model output is a wording suggestion only. Every draft goes through `checkDraft` (fail closed), and the app falls back to the template draft if the check fails, if the model fails, or if the daily budget is spent.
+- The default provider is Cloudflare Workers AI, through the Worker's AI binding, with no API key. Other providers can be added later behind the same adapter interface. What Cloudflare's data-usage page says about training and retention is quoted in `docs/privacy.md`.
 - A Playwright test asserts that no request carries message text unless the opt-in is used.
