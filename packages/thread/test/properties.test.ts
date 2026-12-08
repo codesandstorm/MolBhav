@@ -63,6 +63,19 @@ describe('thread properties (1,000 runs each)', () => {
     expect(pb.walkAway.price).toBe(F);
   });
 
+  prop('every prepared reply: floor ≤ limit ≤ the price it states', (i) => {
+    const pb = buildPlaybook(i);
+    const F = i.ladder.floor;
+    const nodes = treeNodes(pb.tree);
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const n of nodes) {
+      const { limit, price } = n.reply;
+      expect(limit >= F, `${n.response}: limit ${limit} below floor ${F}`).toBe(true);
+      if (price !== null)
+        expect(limit <= price, `${n.response}: limit ${limit} above stated ${price}`).toBe(true);
+    }
+  });
+
   prop('every tree price is in its own allowed set, in the ladder unit', (i) => {
     const pb = buildPlaybook(i);
     for (const n of treeNodes(pb.tree)) {
