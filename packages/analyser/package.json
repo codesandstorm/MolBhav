@@ -15,5 +15,8 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@molbhav/explain": "0.0.0"
   }
 }
