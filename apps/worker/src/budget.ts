@@ -1,8 +1,9 @@
 /**
  * Daily Neuron budget guard.
  *
- * Price (Workers AI pricing page, read 2026-12-07): @cf/google/gemma-4-26b-a4b-it costs 9,091
- * Neurons per million input tokens and 27,273 per million output tokens. The free allocation is
+ * Prices (Workers AI pricing page, read 2026-12-07), in Neurons per million input / output tokens:
+ * @cf/ibm-granite/granite-4.0-h-micro (the deployed model) 1,542 / 10,158;
+ * @cf/google/gemma-4-26b-a4b-it 9,091 / 27,273. The free allocation is
  * 10,000 Neurons per day, reset at 00:00 UTC.
  *
  * Before a call, the guard reserves the worst case: the input tokens estimated from the prompt
