@@ -99,3 +99,24 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
 - **Tests:** 79 new (app 6, analyser 33, engine 30, planner 10). `npm test` on main after the merge: 1,129 workspace tests passed, 1 skipped; boundary script 6. `npm run test:hand`: unchanged. Properties show explaining never changes a result.
 - **Bundle:** `npm run build -w apps/app` unchanged: JS 335.15 kB (gzip 107.09 kB), CSS 32.89 kB, analyser worker 27.39 kB (the drawer is not imported by a screen yet).
 - **Next:** T2 (#14) reuses T3's `analyser.move` instead of its own, then merges; T1 and T6 follow.
+
+## PR #13: T4 `/v1/draft` on Workers AI (`phase-t4-worker`), merged 2026-12-08 as `55186ca`
+
+- **Changed:** `/v1/draft` calls Workers AI through the `AI` binding, behind a provider adapter. It sends only the structured brief, keeps a daily Neuron budget guard (9,000 a day per isolate) and a rate limit, checks every draft with a fail-closed `checkDraft`, and falls back to the template draft on any failure. CORS allows only the app origin. Adds prompt-injection tests and `docs/privacy.md`, which quotes Cloudflare's data-usage page.
+- **Tests:** worker 6 → 41. `npm test` on main after #19: 1,164 workspace tests passed, 1 skipped; boundary script 6.
+- **Bundle:** app unchanged. Worker upload 87.40 KiB (gzip 27.94 KiB).
+
+## PR #19: Worker model switch (`phase-t4-granite`), merged 2026-12-08 as `1b3ac55`
+
+- **Why:** the first live call on `@cf/google/gemma-4-26b-a4b-it` (one valid HOLD brief, English, polite) returned `{"fallback":"template","reason":"timeout"}`. The Worker logged `fallback_timeout` at 8,000 ms, and the round trip took 9.7 s.
+- **Changed:** `MODEL` is now `@cf/ibm-granite/granite-4.0-h-micro`, which was already priced in `src/budget.ts`. Its model page also marks it "Zero data retention" (`docs/privacy.md`).
+
+## Worker deploy and smoke, 2026-12-08
+
+- **Deploy:** `npx wrangler deploy` from `apps/worker` on main `1b3ac55`, to https://molbhav-worker.molbhav.workers.dev (version `5d869385`). Deployed by hand: the Deploy workflow on main needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repo secrets.
+- **Smoke:** `node scripts/smoke-deployed.mjs --app https://molbhav-app.pages.dev --site https://molbhav-es8.pages.dev --worker https://molbhav-worker.molbhav.workers.dev` (after #13):
+  - pass: app ladder; site headers; worker `/health` (version 0.2.0); worker `/v1/draft` rejects bad input (400, 400, 400); worker CORS (app allowed, foreign origin 403);
+  - fail: app headers, because `connect-src` does not list the Worker yet. #18 fixes this once it merges;
+  - skip: the app OCR worker (T1 not landed).
+- **One live draft on granite:** HTTP 200, `{"draft": …, "provider":"workers-ai"}`. The Worker logged outcome `draft` in 1,666 ms, and the round trip took 2.36 s. The draft quotes ₹52,500 and leaves a `[your edit: …]` slot.
+- **Neurons:** the Worker does not report usage, and the dashboard was not read. Computed from the Worker's own 785-character prompt and the prices in `src/budget.ts`: the budget guard reserves at most 4.67 Neurons a call, and the estimate at 4 characters per token is about 0.85 Neurons. Gemma 4 would reserve 14.48 for the same prompt.
