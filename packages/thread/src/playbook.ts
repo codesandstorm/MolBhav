@@ -19,13 +19,15 @@ import {
   type ExplanationSet,
   type TraceInput,
 } from '@molbhav/explain';
-import { formatINR } from '@molbhav/engine';
+import { ENGINE_IDS, formatINR } from '@molbhav/engine';
 import type { Move, Objection } from '@molbhav/analyser/labels';
 import {
   allowedFor,
   draftRequest,
+  explainPlan,
   fillTemplate,
   OPTION_COPY,
+  PLANNER_IDS,
   planReplies,
   recommendedCondition,
   tradeCounter,
@@ -45,7 +47,7 @@ import {
 import { floorSafe, safePrice, type FloorSafe } from './guards.ts';
 import { DEFAULT_ADVANCE_PCT, explainClientView, viewOf } from './clientView.ts';
 import { explainState, STATE_ID, trendText } from './state.ts';
-import { explainUnderstanding, MOVE_ID } from './understand.ts';
+import { explainUnderstanding, UNDERSTANDING_ID } from './understand.ts';
 import {
   CLIENT_RESPONSES,
   type ClientResponse,
@@ -62,7 +64,8 @@ export const POSITION_ID = 'playbook.position';
 export const SITUATION_ID = 'playbook.situation';
 export const EXCHANGE_ID = 'playbook.exchange';
 export const WALKAWAY_ID = 'playbook.walkaway';
-export const replyId = (k: OptionKind) => `playbook.reply.${k}`;
+/** a planner option's explanation id: T3's planner.option.<KIND>, reused, not duplicated */
+export const replyId = (k: OptionKind) => PLANNER_IDS.option(k);
 export const treeId = (path: ClientResponse[]) => `playbook.tree.${path.join('.')}`;
 
 const money = (x: bigint) => formatINR(x);
@@ -174,9 +177,24 @@ const explainPosition = (input: PlaybookInput): Explanation => {
     label: 'CALCULATION',
     title: bi('Your position', 'Aapki position'),
     inputs: [
-      { name: bi('Floor', 'Floor'), value: money(l.floor), label: 'CALCULATION' },
-      { name: bi('Target', 'Target'), value: money(l.target), label: 'CALCULATION' },
-      { name: bi('Opening', 'Opening'), value: money(l.opening), label: 'CALCULATION' },
+      {
+        name: bi('Floor', 'Floor'),
+        value: money(l.floor),
+        label: 'CALCULATION',
+        from: ENGINE_IDS.floor,
+      },
+      {
+        name: bi('Target', 'Target'),
+        value: money(l.target),
+        label: 'CALCULATION',
+        from: ENGINE_IDS.target,
+      },
+      {
+        name: bi('Opening', 'Opening'),
+        value: money(l.opening),
+        label: 'CALCULATION',
+        from: ENGINE_IDS.opening,
+      },
       { name: bi('Rounding step', 'Rounding step'), value: money(l.step), label: 'CALCULATION' },
       { name: bi('Price unit', 'Price unit'), value: l.unit, label: 'USER DECISION' },
     ],
@@ -189,6 +207,7 @@ const explainPosition = (input: PlaybookInput): Explanation => {
       'Below the floor you earn less than you need; the floor is for you only.',
       'Floor se neeche aapki zaroorat se kam kamai hoti hai; floor sirf aapke liye hai.',
     ),
+    because: [ENGINE_IDS.floor, ENGINE_IDS.target, ENGINE_IDS.opening],
     changers: [bi('Changing your ladder inputs', 'Ladder ke inputs badalna')],
   });
 };
@@ -217,13 +236,13 @@ const explainSituation = (input: PlaybookInput, plan: Plan, s: Bilingual): Expla
         name: bi('What their message does', 'Unka message kya karta hai'),
         value: input.understanding.move ?? 'none',
         label: input.understanding.label,
-        from: MOVE_ID,
+        from: UNDERSTANDING_ID,
       },
       {
         name: bi('Their amount', 'Unka amount'),
         value: plan.clientPrice === null ? 'none' : money(plan.clientPrice),
         label: 'USER DECISION',
-        from: MOVE_ID,
+        from: UNDERSTANDING_ID,
       },
       {
         name: bi('Your price', 'Aapka price'),
@@ -247,7 +266,7 @@ const explainSituation = (input: PlaybookInput, plan: Plan, s: Bilingual): Expla
       'One line on where things stand. The move is a guess you can correct.',
       'Ek line mein abhi ka haal. Move ek andaaza hai jise aap badal sakte hain.',
     ),
-    because: [MOVE_ID, STATE_ID, POSITION_ID],
+    because: [UNDERSTANDING_ID, STATE_ID, POSITION_ID],
     changers: [
       bi('A new message from them', 'Unka naya message'),
       bi('Correcting their amount or the move', 'Unka amount ya move theek karna'),
@@ -255,80 +274,6 @@ const explainSituation = (input: PlaybookInput, plan: Plan, s: Bilingual): Expla
   });
 
 // ------------------------------------------------------------------ the planner's replies
-
-const figureInputs = (o: PlanOption): TraceInput[] => {
-  const f = o.figures;
-  const out: TraceInput[] = [];
-  const add = (
-    en: string,
-    hi: string,
-    v: bigint | null,
-    label: TraceInput['label'],
-    from?: string,
-  ) => {
-    if (v !== null)
-      out.push({ name: bi(en, hi), value: money(v), label, ...(from ? { from } : {}) });
-  };
-  add('Your price', 'Aapka price', f.yourPrice, 'CALCULATION', POSITION_ID);
-  add('Counter', 'Counter', f.counter, 'CALCULATION');
-  add('Step down', 'Kitna neeche', f.stepDown, 'CALCULATION');
-  add('Their amount', 'Unka amount', f.clientPrice, 'USER DECISION', MOVE_ID);
-  add('Agreed price', 'Tay price', f.agreed, 'CALCULATION');
-  add(
-    'Floor (for you only)',
-    'Floor (sirf aapke liye)',
-    f.floorReminder,
-    'CALCULATION',
-    POSITION_ID,
-  );
-  if (o.condition !== null)
-    out.push({ name: bi('Asked back', 'Badle mein'), value: o.condition, label: 'RECOMMENDATION' });
-  return out;
-};
-
-const optionPrice = (o: PlanOption): bigint | null =>
-  o.figures.agreed ?? o.figures.counter ?? (o.allowed.length ? o.figures.yourPrice : null);
-
-const explainReply = (o: PlanOption, plan: Plan, pi: PlanInput): Explanation => {
-  const alt = (change: Bilingual, x: PlanInput) => {
-    const r = planReplies(x).options.find((y) => y.kind === o.kind);
-    return { change, result: r ? `rank ${r.rank}` : 'not offered' };
-  };
-  const counterfactuals = [];
-  if (pi.client.objection !== null)
-    counterfactuals.push(
-      alt(bi('If they raised no objection', 'Agar koi objection na hota'), {
-        ...pi,
-        client: { ...pi.client, objection: null },
-      }),
-    );
-  if (pi.client.amount !== null)
-    counterfactuals.push(
-      alt(bi('If they had named no amount', 'Agar unhone koi amount na bataya hota'), {
-        ...pi,
-        client: { ...pi.client, amount: null },
-      }),
-    );
-  const p = optionPrice(o);
-  return explanation({
-    id: replyId(o.kind),
-    label: 'RECOMMENDATION',
-    title: bi(OPTION_COPY[o.kind].name, KIND_HI[o.kind].name),
-    inputs: figureInputs(o),
-    formula: bi(
-      `Planner rule ${o.rule} (family ${FAMILY[o.kind]}), rank ${o.rank}. Counters come from your price and target only: a trade moves a quarter of the way, a step half way, both rounded up to the step and never below the floor.`,
-      `Planner rule ${o.rule} (family ${FAMILY[o.kind]}), rank ${o.rank}. Counter sirf aapke price aur target se: trade chauthai raasta, step aadha raasta, dono step tak upar round, floor se kabhi neeche nahi.`,
-    ),
-    result: `#${o.rank} ${o.kind}${p === null ? '' : ` ${money(p)}`}${o.condition ? ` if ${o.condition}` : ''}`,
-    plain: bi(OPTION_COPY[o.kind].meaning, KIND_HI[o.kind].meaning),
-    because: [MOVE_ID, STATE_ID, POSITION_ID],
-    counterfactuals,
-    changers: [
-      bi('Their amount or move', 'Unka amount ya move'),
-      bi('Your sent quote', 'Aapka bheja quote'),
-    ],
-  });
-};
 
 // ------------------------------------------------------------------ the tree
 
@@ -840,7 +785,7 @@ const explainExchange = (
         name: bi('Their objection', 'Unka objection'),
         value: u.objection ?? 'none',
         label: u.label,
-        from: MOVE_ID,
+        from: UNDERSTANDING_ID,
       },
       {
         name: bi('Recommended return', 'Suggested badla'),
@@ -862,7 +807,7 @@ const explainExchange = (
       'Give something only when you get something back. You choose what to ask.',
       'Kuch tabhi dijiye jab badle mein kuch mile. Kya maangna hai, aap chuniye.',
     ),
-    because: [MOVE_ID],
+    because: [UNDERSTANDING_ID],
     counterfactuals: [
       {
         change: bi(
@@ -927,12 +872,12 @@ export const buildPlaybook = (input: PlaybookInput): Playbook => {
   for (const e of [
     explainPosition(input),
     explainSituation(input, plan, situation),
-    ...plan.options.map((o) => explainReply(o, plan, pi)),
     explainExchange(input.understanding, ex, advancePct),
     explainWalkAway(F),
   ])
     own[e.id] = e;
   const explanations = mergeSets(
+    explainPlan(plan, pi),
     explainState(input.thread, input.state),
     explainUnderstanding(input.thread, input.understanding),
     own,

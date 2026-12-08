@@ -11,6 +11,7 @@ import { formatINR } from '@molbhav/engine';
 import type { Objection } from '@molbhav/analyser/labels';
 import {
   checkDraft,
+  PLANNER_IDS,
   type AdvancePct,
   type AllowedNumbers,
   type ConditionId,
@@ -18,7 +19,7 @@ import {
   type Plan,
   type PlanOption,
 } from '@molbhav/planner';
-import { MOVE_ID } from './understand.ts';
+import { UNDERSTANDING_ID } from './understand.ts';
 import type { ClientView, Playbook, Understanding } from './types.ts';
 
 export const CLIENT_VIEW_ID = 'client.view';
@@ -263,7 +264,7 @@ export const explainClientView = (
   view: ClientView,
 ): ExplanationSet => {
   const top = plan.options[0];
-  const replyId = top ? `playbook.reply.${top.kind}` : null;
+  const replyId = top ? PLANNER_IDS.option(top.kind) : null;
   const e = explanation({
     id: CLIENT_VIEW_ID,
     label: 'ESTIMATE',
@@ -273,7 +274,7 @@ export const explainClientView = (
         name: bi('Their objection', 'Unka objection'),
         value: u.objection ?? 'none',
         label: u.label,
-        from: MOVE_ID,
+        from: UNDERSTANDING_ID,
       },
       ...(top && replyId
         ? [
@@ -295,7 +296,7 @@ export const explainClientView = (
       'A guess at their side of the deal, from fixed rules. It does not say what they will do.',
       'Fixed rules se unki taraf ka ek andaaza. Yeh nahi batata ki woh kya karenge.',
     ),
-    because: [MOVE_ID, ...(replyId ? [replyId] : [])],
+    because: [UNDERSTANDING_ID, ...(replyId ? [replyId] : [])],
     changers: [
       bi('A different objection', 'Koi aur objection'),
       bi('Choosing another reply', 'Doosra reply chunna'),

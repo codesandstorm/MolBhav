@@ -145,7 +145,7 @@ describe('buildPlaybook on the 13 §3.6 example', () => {
       'analyser.move',
       'client.view',
       'playbook.tree.pushes_back.counters_lower',
-      ...pb.plan.options.map((o) => `playbook.reply.${o.kind}`),
+      ...pb.plan.options.map((o) => `planner.option.${o.kind}`),
     ])
       expect(pb.explanations[id], id).toBeDefined();
   });

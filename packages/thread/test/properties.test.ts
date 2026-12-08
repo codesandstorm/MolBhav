@@ -129,7 +129,7 @@ describe('thread properties (1,000 runs each)', () => {
       i.understanding.explanationId,
       clientView(i.understanding, pb).explanationId,
       ...treeNodes(pb.tree).map((n) => n.reply.explanationId),
-      ...pb.plan.options.map((o) => `playbook.reply.${o.kind}`),
+      ...pb.plan.options.map((o) => `planner.option.${o.kind}`),
       'playbook.situation',
     ];
     for (const id of ids) expect(pb.explanations[id], id).toBeDefined();

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { analyse } from '@molbhav/analyser';
+import { analyse, explainAnalysis } from '@molbhav/analyser';
 import { validateSet } from '@molbhav/explain';
-import { quoteSentBefore, understand, type Thread } from '../src/index.ts';
+import { explainUnderstanding, quoteSentBefore, understand, type Thread } from '../src/index.ts';
 import { amount, message } from './support.ts';
 
 const t: Thread = {
@@ -23,7 +23,7 @@ describe('understand', () => {
       amount: 30000n,
       confidence: a.confidence,
       label: 'ESTIMATE',
-      explanationId: 'analyser.move',
+      explanationId: 'thread.understanding',
     });
     expect(validateSet(explanations)).toEqual([]);
   });
@@ -37,25 +37,31 @@ describe('understand', () => {
     expect(quoteSentBefore(noPrice, 'b')).toBe(false);
   });
 
-  it('the explanation lists every rule that fired, the margin and the confirmed amount', () => {
+  it('reuses the analyser’s own set (T3) and adds thread.understanding on top', () => {
     const { explanations } = understand(t);
-    const e = explanations['analyser.move']!;
     const a = analyse('too expensive, can you do 30k?', { quoteSent: true });
-    for (const ev of a.evidence)
-      expect(e.inputs.some((i) => i.name.en === `Rule ${ev.rule}` && i.label === 'ESTIMATE')).toBe(
-        true,
-      );
-    expect(e.inputs.find((i) => i.name.en.startsWith('Score margin'))!.value).toBe(
-      a.confidence.toFixed(2),
-    );
-    const amt = e.inputs.find((i) => i.name.en.startsWith('Their amount'))!;
-    expect(amt).toMatchObject({ value: '₹30,000', label: 'USER DECISION' });
-    expect(e.counterfactuals).toHaveLength(1);
+    const own = explainAnalysis(a, true);
+    for (const id of Object.keys(own)) expect(explanations[id]).toEqual(own[id]);
+    const e = explanations['thread.understanding']!;
+    expect(e.because).toEqual(['analyser.move', 'analyser.objection']);
+    expect(e.inputs.find((i) => i.name.en.startsWith('Their amount'))).toMatchObject({
+      value: '₹30,000',
+      label: 'USER DECISION',
+    });
+    expect(e.inputs.find((i) => i.name.en.startsWith('Quote sent'))!.value).toBe('yes');
   });
 
-  it('never copies the client text into the explanation', () => {
+  it('a move picked by hand is labelled USER DECISION in thread.understanding', () => {
+    const { understanding } = understand(t);
+    const manual = { ...understanding, move: 'ACCEPT' as const, label: 'USER DECISION' as const };
+    const set = explainUnderstanding(t, manual);
+    expect(set['thread.understanding']!.label).toBe('USER DECISION');
+    expect(validateSet(set)).toEqual([]);
+  });
+
+  it('thread.understanding never copies the client text', () => {
     const { explanations } = understand(t);
-    const json = JSON.stringify(explanations);
+    const json = JSON.stringify(explanations['thread.understanding']);
     for (const phrase of ['too expensive', 'can you do', '30k']) expect(json).not.toContain(phrase);
   });
 
