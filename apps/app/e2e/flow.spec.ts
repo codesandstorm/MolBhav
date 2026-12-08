@@ -16,6 +16,8 @@ const CONVO = [
 ].join('\n');
 const NEEDLES = ['ZQXFLOW', 'ZqxRahul', 'Too high bhai', 'budget is tight', '9811122233', 'bakery'];
 
+/** the API Worker: the built app sends the opt-in brief there and nowhere else */
+const WORKER = 'https://molbhav-worker.molbhav.workers.dev';
 const SHOTS = process.env.MOLBHAV_SCREENS === '1';
 const shotDir = join(import.meta.dirname, '..', '..', '..', 'docs', 'product', 'screens');
 const shot = async (page: Page, name: string) => {
@@ -248,7 +250,9 @@ test('privacy: no request carries the conversation; the opt-in sends exactly the
   const origin = new URL(baseURL!).origin;
   const check = async (rs: Request[]) => {
     for (const r of rs) {
-      expect(new URL(r.url()).origin, r.url()).toBe(origin);
+      // the one cross-origin request allowed is the opt-in brief, to the API Worker only
+      const brief = r.method() === 'POST' && new URL(r.url()).pathname === '/v1/draft';
+      expect(new URL(r.url()).origin, r.url()).toBe(brief ? WORKER : origin);
       const body = r.postData() ?? '';
       const url = decodeURIComponent(r.url());
       const headers = JSON.stringify(await r.allHeaders());
@@ -295,7 +299,7 @@ test('privacy: no request carries the conversation; the opt-in sends exactly the
   const posted = page.waitForRequest((r) => r.method() === 'POST');
   await page.getByRole('button', { name: 'Send this brief' }).click();
   const post = await posted;
-  expect(new URL(post.url()).pathname).toBe('/v1/draft');
+  expect(post.url()).toBe(`${WORKER}/v1/draft`);
   expect(post.postData()).toBe(shown);
   expect(Object.keys(JSON.parse(shown) as object)).toEqual([
     'kind',
@@ -349,7 +353,11 @@ for (const entry of ['button', 'deep link'] as const)
     // (a font subset drawn for the first time may be asked for from this site; offline it falls back)
     const origin = new URL(page.url()).origin;
     expect(
-      requests.filter((u) => /ocr|tesseract|traineddata/i.test(u) || new URL(u).origin !== origin),
+      requests.filter(
+        (u) =>
+          /ocr|tesseract|traineddata/i.test(u) ||
+          (new URL(u).origin !== origin && u !== `${WORKER}/v1/draft`),
+      ),
     ).toEqual([]);
     expect(errors).toEqual([]);
   });

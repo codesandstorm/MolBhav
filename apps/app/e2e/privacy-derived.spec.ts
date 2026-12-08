@@ -132,7 +132,12 @@ test('nothing derived from the client text is stored or sent, except the opt-in 
       if (!isBrief) {
         expect(new URL(r.url()).origin, r.url()).toBe(origin);
         expect(r.method(), r.url()).toBe('GET');
-      } else expect(r.postData(), 'the POST body is exactly the brief shown').toBe(brief);
+      } else {
+        expect(r.postData(), 'the POST body is exactly the brief shown').toBe(brief);
+        expect(new URL(r.url()).origin, 'the brief goes only to the API Worker').toBe(
+          'https://molbhav-worker.molbhav.workers.dev',
+        );
+      }
       const where = [decodeURIComponent(r.url()), JSON.stringify(await r.allHeaders())];
       if (!isBrief) where.push(r.postData() ?? '');
       for (const n of uniq)
