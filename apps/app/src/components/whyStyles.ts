@@ -55,7 +55,8 @@ export const WHY_CSS = `
   line-height: var(--mb-leading-body);
   animation: why-in var(--mb-duration-base) var(--mb-ease-settle);
 }
-@keyframes why-in { from { opacity: 0; transform: translateY(var(--mb-space-5)); } }
+/* it moves, never fades: a fade puts text below 4.5:1 (15_design_language.md) */
+@keyframes why-in { from { transform: translateY(var(--mb-space-5)); } }
 @media (prefers-reduced-motion: reduce) {
   .why-drawer { animation: none; }
   .why-btn { transition: none; }
