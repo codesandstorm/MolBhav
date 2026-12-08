@@ -162,7 +162,7 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
 - **Tests:** `npm test` on main reports 1,277 workspace tests passed and 1 skipped (1,164 before, plus T1's 73 and T2's 40); the boundary script reports 6.
 - **Next:** T6 wires S1–S7 and opens its PR; T8 starts section B after T6 merges.
 
-## T8 phase A: visual direction and FLOOR HOLDS spike (prep only, no PR), 2026-12-08
+## PR #26: T8 phase A, visual direction and FLOOR HOLDS spike (`phase-t8-site`), 2026-12-08
 
 - **Doc:** `docs/design/VISUAL_DIRECTION.md` on `phase-t8-site`. It covers the principles, the motion rules, the fallbacks, the budgets, accessibility, the allowed claims and "What is NOT copied". Open for the owner: whether to keep the R3F ladder (move it below the hero) or retire it (needs a contract PR for `budget.spec.ts`).
 - **Spike:** `phase-t8-spike`, pushed and never merged. It puts THE FLOOR HOLDS on `/spike/floor/`:
