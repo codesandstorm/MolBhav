@@ -121,3 +121,74 @@ ${few.length ? `Too few to score on test (< 10): ${few.join(', ')}.` : 'Every le
 [GAP] Not run. The rule baseline is scored once, on the frozen test split, after any dev-only tuning.
 `;
 };
+
+/**
+ * Seeded 60/20/20 split without stratification, for the silver-label plan (owner decision,
+ * 2026-12-08): only some messages have a human v1 label, and the split is frozen before the
+ * LLM annotator labels the rest, so there is no move to stratify on yet. Sort by id, shuffle
+ * with mulberry32(seed), then test = round(20%), dev = round(20%), the rest train.
+ */
+export const seededSplit = (messages: readonly MessageRow[], seed = SPLIT_SEED) => {
+  const ids = new Set<string>();
+  for (const m of messages) {
+    if (ids.has(m.id)) throw new Error(`duplicate message id ${m.id}`);
+    ids.add(m.id);
+  }
+  const group = shuffle(
+    [...messages].sort((a, b) => a.id.localeCompare(b.id)),
+    rng(seed),
+  );
+  const nTest = Math.round((group.length * SHARES.test) / 100);
+  const nDev = Math.round((group.length * SHARES.dev) / 100);
+  const byId = (a: MessageRow, b: MessageRow) => a.id.localeCompare(b.id);
+  return {
+    test: group.slice(0, nTest).sort(byId),
+    dev: group.slice(nTest, nTest + nDev).sort(byId),
+    train: group.slice(nTest + nDev).sort(byId),
+  } satisfies Record<SplitName, MessageRow[]>;
+};
+
+export interface SeededFrozen {
+  test_sha256: string;
+  frozen_at: string;
+  seed: number;
+  method: 'seeded-unstratified';
+  guidelines_version: string;
+  messages: number;
+  /** messages per split */
+  sizes: Record<SplitName, number>;
+  /** messages per split that carry a human (v1) label */
+  human_labelled: Record<SplitName, number>;
+}
+
+/** The eval-report stub for the seeded split, written at freeze time, before any labelling. */
+export const seededReportStub = (f: SeededFrozen) => `# Evaluation report (silver labels)
+
+**Status: test split frozen before the LLM annotator labelled anything; no results yet.**
+
+## Limitations (read first)
+- Labels were produced by an LLM annotator (two passes), with ${f.human_labelled.train + f.human_labelled.dev + f.human_labelled.test} messages labelled by a human; scores measure agreement with the LLM annotator, not accuracy on real-world messages.
+- The same model family wrote the silver labels and is evaluated against them.
+- Self-authored messages only. Nothing here measures performance on real client messages, other people's writing, or other Hinglish varieties.
+- The prompt cards, the guideline examples and the rule baseline were drafted with AI assistance; the gold messages themselves are written by the author.
+
+## Frozen test split
+| Field | Value |
+|---|---|
+| test.jsonl sha256 | \`${f.test_sha256}\` |
+| frozen at | ${f.frozen_at} |
+| split seed | ${f.seed} (seeded, not stratified: no move labels existed at freeze time; 60/20/20) |
+| guidelines | ${f.guidelines_version} |
+| messages | ${f.messages} |
+
+| split | messages | of which human-labelled |
+|---|---:|---:|
+${(['train', 'dev', 'test'] as const).map((s) => `| ${s} | ${f.sizes[s]} | ${f.human_labelled[s]} |`).join('\n')}
+
+The test split is never used for training or for tuning; packages/gold/test/frozen.test.ts fails if test.jsonl changes.
+
+The blind labelling queue (\`packages/gold/src/tool-server.ts\`, \`LABEL_SEED\` 42) shuffles the same id-sorted messages with the same mulberry32 seed, so the first messages a human labels are the first messages of this test split. That is why the human-labelled messages fall in test: it follows from the shared seed, nobody chose them. They are never trained on.
+
+## Results
+[GAP] Not run.
+`;
