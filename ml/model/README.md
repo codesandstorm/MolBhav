@@ -46,6 +46,17 @@ committing real weights is the owner's call). Rows need final (adjudicated) labe
 context for the rules comes from the card (`ml/gold/cards/cards.jsonl`, `quote_sent`). Kappa
 (author v1 vs LLM, and test-retest v1 vs v2) is printed when those label files exist.
 
+## The silver-label run (owner decision 2026-12-08)
+
+`python ml/model/pipeline.py silver --i-have-owner-approval [--gold-data DIR]` (`silver.py`):
+it combines `silver/llm_pass1.jsonl` and `llm_pass2.jsonl` (agreement, else the guideline
+tie-breaks, marked disputed), trains on train silver labels without any human-labelled
+message, selects C and min_df on dev only, scores once on the frozen test split and on the
+human labels, and applies the owner's two-part ship rule. Labels were produced by an LLM
+annotator (two passes), with 32 messages labelled by a human; scores measure agreement with
+the LLM annotator, not accuracy on real-world messages. Result: `ml/gold/eval/EVAL_REPORT.md` (the rules
+stay).
+
 ## Conventions
 
 - The rules return no move when they find no evidence (the user picks by hand); for scoring
