@@ -5,6 +5,9 @@ import { Button, Glass, Toast } from '../components/ui.tsx';
 import type { Claim } from '../claims.ts';
 import type { StoredDeal } from '../storage.ts';
 
+/** the MolBhav site: what it is, and the privacy story in full */
+const SITE_URL = 'https://molbhav-es8.pages.dev/';
+
 const useFocus = () => {
   const h = useRef<HTMLHeadingElement>(null);
   useEffect(() => h.current?.focus(), []);
@@ -72,6 +75,11 @@ export function Welcome({
       </Glass>
       <p className="note" data-rule="">
         {copy.welcome.ageLine}
+      </p>
+      <p className="note" data-rule="">
+        <a className="site-link" href={SITE_URL}>
+          {copy.welcome.about}
+        </a>
       </p>
       {deals.length > 0 && (
         <section className="deals-block" aria-labelledby="deals-title">

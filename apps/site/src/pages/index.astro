@@ -19,7 +19,11 @@ import Phone from '../components/Phone.astro';
 import manifest from '../lib/product-shot.json';
 import { exampleOffers, heroLadder } from '../lib/example.ts';
 
-const appUrl = import.meta.env.PUBLIC_APP_URL ?? '/app/';
+// the one entry is this site; its buttons open the deployed app (docs/product/16_deploy.md)
+const appUrl = import.meta.env.PUBLIC_APP_URL ?? 'https://molbhav-app.pages.dev/';
+/** the app's built-in sample conversation: runs offline, no upload */
+const sampleUrl = `${appUrl}#sample`;
+const siteUrl = import.meta.env.PUBLIC_SITE_URL ?? 'https://molbhav-es8.pages.dev/';
 const privacyUrl = 'https://github.com/codesandstorm/MolBhav/blob/main/docs/privacy.md';
 const ladder = heroLadder();
 const byId = Object.fromEntries(ladder.rungs.map((r) => [r.id, r]));
@@ -121,7 +125,25 @@ const trust = [
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#060B0A" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href={siteUrl} />
     <title>MolBhav: know your floor, name your price</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MolBhav" />
+    <meta property="og:title" content="MolBhav: know your floor, name your price" />
+    <meta
+      property="og:description"
+      content="Price-talk prep for freelancers in India. Reads the client’s chat on your phone, works out your floor from your own costs and plans your reply."
+    />
+    <meta property="og:url" content={siteUrl} />
+    <meta property="og:image" content={`${siteUrl}og.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The MolBhav page: Know your floor. Name your price., beside three app screens."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -134,7 +156,7 @@ const trust = [
         <ul>
           <li><a href="#how">How it works</a></li>
           <li><a href="#privacy">Privacy</a></li>
-          <li><a class="pill" href={appUrl}>Try it</a></li>
+          <li><a class="pill" href={appUrl}>Open the app</a></li>
         </ul>
       </nav>
     </header>
@@ -151,10 +173,15 @@ const trust = [
           </p>
           <div class="ctas">
             <a class="button button-primary" href={appUrl}>
-              Start a deal <span class="arrow" aria-hidden="true"></span>
+              Open the app <span class="arrow" aria-hidden="true"></span>
             </a>
+            <a class="button button-secondary" href={sampleUrl}>Try the sample</a>
             <a class="text-link" href="#how">See how it works</a>
           </div>
+          <p class="cta-note">
+            The sample is an invented client chat built into the app: no upload, no sign-up, and it
+            works offline.
+          </p>
         </div>
         <div class="hero-visual">
           {
@@ -362,9 +389,10 @@ const trust = [
         <p class="lede">Add the chat, check the amounts, and take your playbook into the talk.</p>
         <div class="final-line">
           <a class="button button-primary" href={appUrl}>
-            Start a deal <span class="arrow" aria-hidden="true"></span>
+            Open the app <span class="arrow" aria-hidden="true"></span>
           </a>
         </div>
+        <p class="final-sample"><a class="text-link" href={sampleUrl}>Or try the sample conversation</a></p>
       </section>
     </main>
 
@@ -381,7 +409,7 @@ const trust = [
           <ul>
             <li><a href="#how">How it works</a></li>
             <li><a href="#privacy">Privacy</a></li>
-            <li><a href={appUrl}>Try it</a></li>
+            <li><a href={appUrl}>Open the app</a></li>
           </ul>
         </nav>
         <div class="foot-small">
