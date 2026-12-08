@@ -84,3 +84,96 @@ Ports 4173, 4180, 4181 and 4321 were free before and after the run.
 - **Bundle:** no change (the app is untouched).
 - **CI:** lint, typecheck and test green.
 - **Next:** T7 registers the workers.dev subdomain, deploys the Worker and runs the smoke script; T2 and T3 open their PRs.
+
+## PR #15: T7 early deploy (`phase-t7-deploy`), merged 2026-12-08 as `008b28d`
+
+- **Changed:** app and site deployed to Cloudflare Pages with wrangler (app https://molbhav-app.pages.dev, site https://molbhav-es8.pages.dev; the `molbhav` Pages name was taken). `scripts/smoke-deployed.mjs` checks headers, immutable assets, the ladder in a real browser with no CSP violation and no cross-origin request, and the Worker routes once it has a URL. Worker deploy fields in `apps/worker/wrangler.toml`. `/ocr/` files stay out of the PWA precache. `docs/product/16_deploy.md`.
+- **Smoke:** app headers, app ladder and site headers pass; the OCR check and the Worker checks are skipped (T1 not landed; workers.dev subdomain not registered yet, which needs the owner in the dashboard).
+- **Tests:** no new unit tests. App e2e 19/19 and site e2e 26/26 on the T7 branch.
+- **Bundle:** unchanged (precache still 7 entries, 387.05 KiB).
+- **Open:** workflow PR #12 (per-PR preview deploys) is left for the owner; CSP additions wait on T1 and the Worker URL.
+
+## PR #16: T3 explainability (`phase-t3-explain`), merged 2026-12-08 as `7867c21`
+
+- **Changed:** `explainLadder`, `explainAnalysis` and `explainPlan` turn every engine, analyser and planner number into the trace format, with counterfactuals computed by re-running the code. `WhyButton` and `WhyDrawer` in the app, not wired into the screens yet (T6).
+- **Tests:** 79 new (app 6, analyser 33, engine 30, planner 10). `npm test` on main after the merge: 1,129 workspace tests passed, 1 skipped; boundary script 6. `npm run test:hand`: unchanged. Properties show explaining never changes a result.
+- **Bundle:** `npm run build -w apps/app` unchanged: JS 335.15 kB (gzip 107.09 kB), CSS 32.89 kB, analyser worker 27.39 kB (the drawer is not imported by a screen yet).
+- **Next:** T2 (#14) reuses T3's `analyser.move` instead of its own, then merges; T1 and T6 follow.
+
+## PR #13: T4 `/v1/draft` on Workers AI (`phase-t4-worker`), merged 2026-12-08 as `55186ca`
+
+- **Changed:** `/v1/draft` calls Workers AI through the `AI` binding, behind a provider adapter. It sends only the structured brief, keeps a daily Neuron budget guard (9,000 a day per isolate) and a rate limit, checks every draft with a fail-closed `checkDraft`, and falls back to the template draft on any failure. CORS allows only the app origin. Adds prompt-injection tests and `docs/privacy.md`, which quotes Cloudflare's data-usage page.
+- **Tests:** worker 6 → 41. `npm test` on main after #19: 1,164 workspace tests passed, 1 skipped; boundary script 6.
+- **Bundle:** app unchanged. Worker upload 87.40 KiB (gzip 27.94 KiB).
+
+## PR #19: Worker model switch (`phase-t4-granite`), merged 2026-12-08 as `1b3ac55`
+
+- **Why:** the first live call on `@cf/google/gemma-4-26b-a4b-it` (one valid HOLD brief, English, polite) returned `{"fallback":"template","reason":"timeout"}`. The Worker logged `fallback_timeout` at 8,000 ms, and the round trip took 9.7 s.
+- **Changed:** `MODEL` is now `@cf/ibm-granite/granite-4.0-h-micro`, which was already priced in `src/budget.ts`. Its model page also marks it "Zero data retention" (`docs/privacy.md`).
+
+## Worker deploy and smoke, 2026-12-08
+
+- **Deploy:** `npx wrangler deploy` from `apps/worker` on main `1b3ac55`, to https://molbhav-worker.molbhav.workers.dev (version `5d869385`). Deployed by hand: the Deploy workflow on main needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repo secrets.
+- **Smoke:** `node scripts/smoke-deployed.mjs --app https://molbhav-app.pages.dev --site https://molbhav-es8.pages.dev --worker https://molbhav-worker.molbhav.workers.dev` (after #13):
+  - pass: app ladder; site headers; worker `/health` (version 0.2.0); worker `/v1/draft` rejects bad input (400, 400, 400); worker CORS (app allowed, foreign origin 403);
+  - fail: app headers, because `connect-src` does not list the Worker yet. #18 fixes this once it merges;
+  - skip: the app OCR worker (T1 not landed).
+- **One live draft on granite:** HTTP 200, `{"draft": …, "provider":"workers-ai"}`. The Worker logged outcome `draft` in 1,666 ms, and the round trip took 2.36 s. The draft quotes ₹52,500 and leaves a `[your edit: …]` slot.
+- **Neurons:** the Worker does not report usage, and the dashboard was not read. Computed from the Worker's own 785-character prompt and the prices in `src/budget.ts`: the budget guard reserves at most 4.67 Neurons a call, and the estimate at 4 characters per token is about 0.85 Neurons. Gemma 4 would reserve 14.48 for the same prompt.
+
+## PR #14: T2 thread and playbook (`phase-t2-playbook`), merged 2026-12-08 as `52cd816`
+
+- **Changed:**
+  - `threadState`, `understand` and `buildPlaybook`: situation, position, 2–4 replies, a 4×4 tree over the client's responses, the exchange and the walk-away;
+  - `clientView`, and `replyRequest` for drafting any tree reply.
+  - Every price is built with `safePrice` and every limit with `floorSafe`. Any reply that fails a guard becomes a number-free ASK.
+  - It reuses T3's `analyser.move`, engine and planner explanations, so the merged set has one explanation per id.
+- **Tests:** thread 7 → 47. That includes 7 fast-check properties at 1,000 runs each: no price below the floor, every price allowed, client text passes `checkDraft`, the floor never appears in the summary, determinism, `validateSet` and `untraced` empty, and Roman-script Hinglish.
+- **Bundle:** app unchanged.
+
+## PR #21: T1 input and extraction (`phase-t1-extract`), merged 2026-12-08 as `cd3b488`
+
+- **Changed:**
+  - S1 input: screenshots, `.eml`/`.txt`, paste.
+  - S2 on-device extraction: tesseract.js in a worker, self-hosted under `/ocr/`, and postal-mime.
+  - S3 review: bubbles, amounts with confidence, a Client/Me toggle and the confirm gate.
+  - Synthetic fixtures only.
+- **Tests:** app 46 → 119 (73 new). They include tesseract reading 3 fixture screenshots in Node, with every misread amount flagged `ocrLow`. App e2e 19 and site e2e 26 passed on the T1 branch.
+- **Bundle:** main JS unchanged (335.15 kB, gzip 107.09 kB, same hash). The screens are not wired into the app entry yet (T6), so the live smoke still skips the OCR check.
+
+## PR #18: app CSP (`phase-t7-csp-wasm`), merged 2026-12-08 as `1c98f14`
+
+- **Changed:**
+  - `script-src 'self' 'wasm-unsafe-eval'`, for tesseract's WebAssembly; plain `unsafe-eval` stays forbidden.
+  - `connect-src 'self' https://molbhav-worker.molbhav.workers.dev`, exactly, with no wildcard.
+  - `apps/app/e2e/csp.spec.ts` asserts both directives exactly. It changes in the same PR as the header (owner rule; T7 co-owns the test after contract PR #20).
+- **Also merged:** contract PR #22 (`ac52ba8`) adds track T8, the site visual upgrade. It runs prep only until T6 merges.
+
+## App redeploy and smoke, 2026-12-08, main `ac52ba8`
+
+- **Deploy:** `npx wrangler pages deploy --branch main` from `apps/app`, by hand: the Deploy workflow still needs its repo secrets.
+- **Smoke:** `node scripts/smoke-deployed.mjs --app https://molbhav-app.pages.dev --site https://molbhav-es8.pages.dev --worker https://molbhav-worker.molbhav.workers.dev` reports all checks passed:
+  - app headers, now with the new CSP;
+  - app ladder;
+  - site headers;
+  - worker `/health`, `/v1/draft` rejects bad input, and CORS.
+
+  The OCR check is skipped: no screen loads the OCR worker yet.
+- **Tests:** `npm test` on main reports 1,277 workspace tests passed and 1 skipped (1,164 before, plus T1's 73 and T2's 40); the boundary script reports 6.
+- **Next:** T6 wires S1–S7 and opens its PR; T8 starts section B after T6 merges.
+
+## PR #26: T8 phase A, visual direction and FLOOR HOLDS spike (`phase-t8-site`), 2026-12-08
+
+- **Doc:** `docs/design/VISUAL_DIRECTION.md` on `phase-t8-site`. It covers the principles, the motion rules, the fallbacks, the budgets, accessibility, the allowed claims and "What is NOT copied". Open for the owner: whether to keep the R3F ladder (move it below the hero) or retire it (needs a contract PR for `budget.spec.ts`).
+- **Spike:** `phase-t8-spike`, pushed and never merged. It puts THE FLOOR HOLDS on `/spike/floor/`:
+  - the physics is our own gravity, bounce and spring code (`src/lib/floor-physics.ts`), with no library;
+  - unit tests show a card never crosses the floor at 30, 60 or 144 fps and settles in under 1.2 s.
+- **Cost:** `node apps/site/scripts/measure-floor-spike.ts`, 5 runs, medians [min–max], on the budget.spec mobile profile (360 × 740, 4× CPU, 150 ms RTT, 1.6 Mbps):
+  - section JS: 2,074 B gzip on the wire, the module plus the shared `fps-guard` and `scroll-progress`;
+  - CSS: +560 B gzip in the shared stylesheet (main 5,211 B → 5,771 B);
+  - TBT before interaction: 5 ms [1–14] (reduced-motion reference: 0 [0–10]);
+  - TBT while scrolling through the section: 0 ms [0–0], with no long tasks;
+  - rendered frames: 60 fps, p95 frame 17 ms (headless Chromium, no GPU raster cost, so optimistic);
+  - LCP: 720 ms [700–756];
+  - CLS: 0.019, the same with reduced motion, so it does not come from the motion.
+- **Found:** with more than one page, Astro inlines small page-only CSS as `<style>`, which the site CSP blocks. New section CSS must go into `site.css`, and pages must import the same CSS set.

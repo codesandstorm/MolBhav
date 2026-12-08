@@ -95,6 +95,7 @@
       "name": "deploy",
       "owns": [
         "apps/app/public/_headers",
+        "apps/app/e2e/csp.spec.ts",
         "apps/site/public/_headers",
         "apps/app/wrangler.toml",
         "apps/site/wrangler.toml",
@@ -104,6 +105,23 @@
         "scripts/smoke-deployed.mjs",
         "docs/product/16_deploy.md",
         "docs/report/**"
+      ]
+    },
+    "t8": {
+      "name": "site visual upgrade",
+      "owns": [
+        "apps/site/src/**",
+        "apps/site/public/product/**",
+        "apps/site/public/media/**",
+        "apps/site/e2e/hero.spec.ts",
+        "apps/site/e2e/helpers.ts",
+        "apps/site/e2e/visual*.spec.ts",
+        "apps/site/scripts/**",
+        "apps/site/test/**",
+        "apps/site/package.json",
+        "docs/design/**",
+        "apps/site/budgets.ts",
+        "apps/site/e2e/budget.spec.ts"
       ]
     }
   }

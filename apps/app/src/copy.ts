@@ -115,9 +115,9 @@ export const copy = {
   reader: {
     title: 'Read your client’s reply',
     lede: 'Paste their message. MolBhav sorts out what they are doing, why, and any amount they mention. You can correct every part.',
-    entry: 'Got a reply from your client? Paste it.',
-    entryButton: 'Read their reply',
-    welcomeButton: 'Read a client’s reply',
+    entry: 'Got a reply from your client? Add the conversation.',
+    entryButton: 'Add their conversation',
+    welcomeButton: 'Add a client conversation',
     box: 'Paste what your client said',
     boxHint: 'English or Hinglish in Roman script. Up to 2,000 characters.',
     privacyStrong: 'Stays on this device.',

@@ -1,8 +1,49 @@
 # 16 · Deploying to Cloudflare Pages
 
-Draft v0.1, 2026-11-11 (B1.1b). Tags: [EVIDENCE: path or command] · [HYPOTHESIS] · [GAP] · [UNVERIFIED]. **Nothing has been deployed.** This page prepares the two Pages projects; the owner does every account step by hand. Dashboard labels and Cloudflare behaviour described here are from Cloudflare's documentation as remembered, not re-checked against a live account [UNVERIFIED: check each label while clicking through; correct this page where it differs].
+Draft v0.2, 2026-12-07 (sprint track T7). Tags: [EVIDENCE: path or command] · [HYPOTHESIS] · [GAP] · [UNVERIFIED]. **Deployed with wrangler from the command line** (§0); §1–§7 describe the dashboard Git integration, which is not connected yet. Dashboard labels are from Cloudflare's documentation as remembered [UNVERIFIED].
 
-There is no deploy GitHub Action and there must not be one that needs secrets: Cloudflare builds from the repository itself after you connect it. CI keeps exactly three jobs: lint, typecheck, test [EVIDENCE: .github/workflows].
+CI keeps exactly three jobs: lint, typecheck, test [EVIDENCE: .github/workflows]. A per-PR preview-deploy workflow that needs a Cloudflare API token is proposed in its own PR from `phase-t7x-preview-workflow`, left for the owner to review (§10).
+
+## 0. Live deploys (wrangler, 2026-12-07)
+
+| | URL | Cloudflare project |
+|---|---|---|
+| App | https://molbhav-app.pages.dev | Pages `molbhav-app` (production branch `main`) |
+| Showcase site | https://molbhav-es8.pages.dev | Pages `molbhav` (the `molbhav` subdomain was taken, so Pages added `-es8`) |
+| API Worker | https://molbhav-worker.molbhav.workers.dev | Worker `molbhav-worker` (account workers.dev subdomain `molbhav`, set by the owner) |
+
+Each folder has a `wrangler.toml` with `name` and `pages_build_output_dir = "./dist"` and nothing else: no bindings, no secrets [EVIDENCE: apps/app/wrangler.toml, apps/site/wrangler.toml]. No account id is committed: wrangler reads it from the login.
+
+**Exact commands** (run from the repository root, logged in with `npx wrangler login`; wrangler 4.171.1):
+
+```bash
+# once: create the projects. wrangler 4.171 now redirects Pages commands to Workers static
+# assets and fails without --force; --force creates a classic Pages project. Only needed once.
+(cd apps/app  && npx wrangler pages project create molbhav-app --production-branch main --force)
+(cd apps/site && npx wrangler pages project create molbhav     --production-branch main --force)
+
+# every deploy: build, then upload dist/ (with dist/_headers) as a production deploy
+npm ci
+npm run build -w apps/app && npm run build -w apps/site
+H=$(git rev-parse HEAD)
+(cd apps/app  && npx wrangler pages deploy --branch main --commit-hash $H)
+(cd apps/site && npx wrangler pages deploy --branch main --commit-hash $H)
+
+# then the smoke test (§9)
+node scripts/smoke-deployed.mjs --app https://molbhav-app.pages.dev --site https://molbhav-es8.pages.dev
+```
+
+wrangler must run from inside `apps/app` or `apps/site`: from the workspace root it refuses ("application detection logic has been run in the root of a workspace"). A deploy with `--branch` other than `main` is a preview at `<branch>.<project>.pages.dev`.
+
+**Deploy log**
+
+| When (UTC) | What | Commit | Deployment | Smoke |
+|---|---|---|---|---|
+| 2026-12-07 17:43 | app, first deploy | `bac1770` (main) | https://0309e9da.molbhav-app.pages.dev | pass (below) |
+| 2026-12-07 17:43 | site, first deploy | `bac1770` (main) | https://ef9ba3f5.molbhav-es8.pages.dev | pass (below) |
+| 2026-12-08 | Worker skeleton, first deploy (`cd apps/worker && npx wrangler deploy`) | `dc17e41` (main) | version `ec4663d8` | 5 pass, 2 expected fails (below) |
+
+The new `*.pages.dev` subdomain answered 522 and a TLS handshake error for about five minutes after the first deploy, then 200: wait before the first smoke run.
 
 ## 1. Two projects, one repository
 
@@ -80,6 +121,68 @@ Project → **Deployments** → find the last good production deployment → **�
 - **No secrets in the client.** Anything in a `VITE_*` or `PUBLIC_*` variable, or in any file under `apps/*/src`, ends up in public JavaScript. The app and site need no keys; add no environment variables except `NODE_VERSION`.
 - **No analytics, no tracking, no third-party scripts**: not Cloudflare Web Analytics, not a tag manager, not a font CDN. Claims C3/C4 and the privacy tests depend on every request being same-origin [EVIDENCE: docs/product/11_claims_register.md; apps/app/e2e/privacy.spec.ts].
 - **No `'unsafe-inline'` / `'unsafe-eval'`**, and no CSP edits made only in the dashboard: the policy lives in `_headers` and is tested.
-- **No Pages Functions / Workers** for either project (the D10a decision keeps reading on the device).
-- **No deploy GitHub Action with an API token.** Cloudflare's Git integration builds without one.
+- **No Pages Functions** for either project: reading stays on the device (D10a). The only server code is the separate opt-in API Worker (`apps/worker`, track T4), which never receives the client's message.
+- **No API token in the repository.** The proposed preview workflow (§10) reads it from repository secrets that only the owner sets.
 - Do not ship `docs/product/reference/concept_hero.png` or anything from `ml/gold/data/`; neither is in a build output [EVIDENCE: apps/site/public, apps/app/public].
+
+## 9. Smoke test against the live URLs
+
+`scripts/smoke-deployed.mjs` runs after every deploy:
+
+```bash
+node scripts/smoke-deployed.mjs --app <app url> [--site <site url>] [--worker <worker url>]
+```
+
+It checks:
+
+- **App headers**: the document has the CSP (no `'unsafe-inline'`, no plain `'unsafe-eval'`; `default-src`, `object-src`, `frame-ancestors`, `manifest-src` as in `_headers`), `nosniff`, `no-referrer`, the Permissions-Policy and `no-cache`; a hashed `/assets/*.js` file is `immutable`; `sw.js` is `no-cache`. With `--worker`, `connect-src` must allow the Worker origin.
+- **Ladder in a browser** (Playwright Chromium, service worker blocked so the network copy is tested): fill the setup (7 days, 18 billable days, ₹90,000 a month, ₹3,000 costs), see "Your price ladder", the floor and the rung prices, with no CSP violation, no page error and no request to another origin except the Worker.
+- **OCR worker** (track T1): if the build references an `assets/ocr.worker*.js`, start it in the page under the live CSP and require no error. Until T1 lands it prints `SKIP` with that reason.
+- **Site headers** (`--site`): the same header checks on the showcase.
+- **Worker** (`--worker`): `GET /health` is 200; `POST /v1/draft` answers 4xx to an empty object, to non-JSON and to an unknown field; a CORS preflight from a foreign origin is not allowed (no `*`, no echo) and one from the app origin is.
+
+It posts only deliberately invalid probes, never client text. Exit code 1 on any failure.
+
+**Output, 2026-12-07, first deploy (`bac1770`):**
+
+```text
+PASS app headers (200, CSP + 4 headers, /assets/index-9w-oA8cp.js immutable, sw.js no-cache)
+PASS app ladder computes (floor shown, ₹52,500 / ₹45,600 / ₹38,000)
+SKIP app OCR worker starts: this build has no OCR worker yet (track T1 not landed)
+PASS site headers (200, CSP + 4 headers)
+SKIP worker /health: no --worker given
+SKIP worker /v1/draft rejects bad input: no --worker given
+SKIP worker CORS locked: no --worker given
+
+all checks passed
+```
+
+**Offline (PWA).** The service worker precaches the page, every bundled script and style (the analyser Worker included), the icon and the manifest: the whole core flow (setup, ladder, paste, analyse, playbook, draft) works offline after the first visit. Files under `/ocr/` (tesseract engine, wasm, language data; track T1) are excluded from the precache and cached on first use (`CacheFirst`, cache `molbhav-ocr`) [EVIDENCE: apps/app/vite.config.ts; `npm run build -w apps/app` lists 7 precache entries, none under `/ocr/`].
+
+**Output, 2026-12-08, first Worker deploy (`dc17e41`, app still at `bac1770`):**
+
+```text
+FAIL app headers: connect-src does not allow the Worker origin https://molbhav-worker.molbhav.workers.dev
+PASS app ladder computes (floor shown, ₹52,500 / ₹45,600 / ₹38,000)
+SKIP app OCR worker starts: this build has no OCR worker yet (track T1 not landed)
+PASS site headers (200, CSP + 4 headers)
+PASS worker /health (200 {"ok":true,"version":"0.1.0"})
+PASS worker /v1/draft rejects bad input (4xx for all probes: 400, 400, 400)
+FAIL worker CORS locked: app origin not allowed (got null)
+
+2 check(s) failed
+```
+
+Both failures are expected at this point. The deployed app predates the CSP change below. The Worker skeleton sends no CORS headers yet: track T4 adds them. A foreign origin is already refused, because nothing is allowed.
+
+**App CSP for OCR and the Worker** [EVIDENCE: apps/app/public/_headers]:
+
+- `script-src 'self' 'wasm-unsafe-eval'`: lets tesseract.js (track T1) compile its WebAssembly. Plain `'unsafe-eval'` stays forbidden. No `blob:` is needed: the OCR Worker and its files under `/ocr/` are same-origin, so `worker-src 'self'` is enough.
+- `connect-src 'self' https://molbhav-worker.molbhav.workers.dev`: the opt-in "Improve wording" call (T4). Every other origin is still blocked.
+
+## 10. Preview deploys from GitHub Actions (proposed)
+
+A workflow that deploys every pull request as a Pages preview and `main` to production is in its own pull request from `phase-t7x-preview-workflow` (`.github/**` is locked for tracks). It needs two repository secrets, set by the owner:
+
+- `CLOUDFLARE_API_TOKEN`: an API token scoped to **Account → Cloudflare Pages → Edit** (and **Workers Scripts → Edit** if the Worker is deployed from CI later), for this one account only.
+- `CLOUDFLARE_ACCOUNT_ID`: the account id (not a secret in itself, kept as a secret so it is not in the repository).

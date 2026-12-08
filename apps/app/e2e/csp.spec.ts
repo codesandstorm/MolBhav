@@ -42,7 +42,19 @@ test('the served headers are the ones in public/_headers', async ({ page }) => {
     'x-content-type-options',
   ]);
   for (const [k, v] of Object.entries(want)) expect(h[k], k).toBe(v);
-  expect(h['content-security-policy']).not.toMatch(/unsafe-inline|unsafe-eval/);
+  const csp = h['content-security-policy']!;
+  // only WebAssembly compilation is allowed (on-device OCR); plain 'unsafe-eval' never
+  expect(csp).not.toMatch(/unsafe-inline|(?<!wasm-)unsafe-eval/);
+  const directive = (name: string) =>
+    csp
+      .split(';')
+      .map((d) => d.trim())
+      .find((d) => d.startsWith(`${name} `));
+  expect(directive('script-src')).toBe("script-src 'self' 'wasm-unsafe-eval'");
+  // the app talks to itself and to the API Worker (opt-in wording call), nothing else
+  expect(directive('connect-src')).toBe(
+    "connect-src 'self' https://molbhav-worker.molbhav.workers.dev",
+  );
   expect(h['cache-control']).toBe('no-cache');
   const sw = await page.request.get(`${BASE}/sw.js`);
   expect(sw.headers()['cache-control']).toBe('no-cache');
@@ -56,7 +68,7 @@ test('the served headers are the ones in public/_headers', async ({ page }) => {
   expect(await deep.text()).toContain('<div id="root">');
 });
 
-test('setup, ladder, reader and delete-all work under the CSP', async ({ page }) => {
+test('setup, ladder, the conversation flow and delete-all work under the CSP', async ({ page }) => {
   const violations = await watchCsp(page);
   const workers: string[] = [];
   page.on('worker', (w) => workers.push(w.url()));
@@ -73,12 +85,14 @@ test('setup, ladder, reader and delete-all work under the CSP', async ({ page })
   await expect(page.getByRole('heading', { name: 'Your price ladder' })).toBeVisible();
 
   await page.getByRole('button', { name: 'MolBhav' }).click();
-  await page.getByRole('button', { name: 'Read a client’s reply' }).click();
-  await page.getByLabel('Paste what your client said').fill('Can you do it for 28k?');
-  await page.getByRole('radio', { name: 'Yes', exact: true }).check();
-  await page.getByRole('button', { name: 'Read it' }).click();
-  await expect(page.getByRole('heading', { name: 'What the rules read' })).toBeVisible();
-  await expect(page.getByLabel('Amount they mention')).toHaveValue('28,000');
+  await page.getByRole('button', { name: 'Add a client conversation' }).click();
+  await page.getByLabel('Or paste the messages').fill('Can you do it for 28k?');
+  await page.getByRole('button', { name: 'Read messages' }).click();
+  await expect(page.getByRole('heading', { name: 'Check what was read' })).toBeVisible();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByText('In short')).toBeVisible();
+  await expect(page.locator('[data-understand="amount"]')).toContainText('₹28,000');
 
   await page.getByRole('button', { name: 'Settings and privacy' }).click();
   await page.getByRole('button', { name: 'Delete everything on this device' }).click();

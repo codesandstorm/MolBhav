@@ -72,7 +72,8 @@ Helpers:
 | T4 backend | `phase-t4-worker` | `apps/worker/**`, `docs/privacy.md` |
 | T5 ML | `phase-t5-ml` | `ml/model/**`, `packages/analyser/src/model/**`, `packages/analyser/test/model*.test.ts`, `packages/analyser/package.json` |
 | T6 frontend | `phase-t6-flow` | `apps/app/src/**`, `apps/app/e2e/**`, `apps/app/test/**`, `apps/app/index.html`, `apps/app/public/**`, `apps/app/package.json`, `apps/app/playwright.config.ts`, `docs/product/screens/**` |
-| T7 deploy | `phase-t7-deploy` | `apps/app/public/_headers`, `apps/site/public/_headers`, `apps/app/wrangler.toml`, `apps/site/wrangler.toml`, `apps/worker/wrangler.toml`, `apps/app/vite.config.ts`, `apps/site/astro.config.mjs`, `scripts/smoke-deployed.mjs`, `docs/product/16_deploy.md`, `docs/report/**` |
+| T7 deploy | `phase-t7-deploy` | `apps/app/public/_headers`, `apps/app/e2e/csp.spec.ts` (shared with T6, so a CSP change and its test land in one PR), `apps/site/public/_headers`, `apps/app/wrangler.toml`, `apps/site/wrangler.toml`, `apps/worker/wrangler.toml`, `apps/app/vite.config.ts`, `apps/site/astro.config.mjs`, `scripts/smoke-deployed.mjs`, `docs/product/16_deploy.md`, `docs/report/**` |
+| T8 site visual upgrade | `phase-t8-site` | `apps/site/src/**`, `apps/site/public/product/**`, `apps/site/public/media/**`, `apps/site/e2e/hero.spec.ts`, `apps/site/e2e/helpers.ts`, `apps/site/e2e/visual*.spec.ts`, `apps/site/scripts/**`, `apps/site/test/**`, `apps/site/package.json`, `docs/design/**`. `apps/site/budgets.ts` and `apps/site/e2e/budget.spec.ts`, only to retire the 3D ladder (owner decision, 2026-12-08): the 3D-only budgets (`heroThreeDJs`, `sceneTotal`) and their checks go with the scene; every other budget keeps its value or gets stricter, and the JS loaded after the first interaction gets a budget no looser than its measured size plus a stated margin. Not the site CSP check or `_headers`. |
 
 **Merge order:**
 
@@ -80,6 +81,7 @@ Helpers:
 2. T2 and T3.
 3. T1 and T6.
 4. T4, T5 and T7.
+5. T8 (owner update, 2026-12-08): the site visual upgrade starts after T1 and T6 have merged the working flow; before that it only prepares (docs and a motion spike on a branch, no merges).
 
 **Early deploy (owner update, 2026-12-07).** T7 deploys the current app and a Worker skeleton early, to prove the pipeline, CSP, headers and wrangler config before the features land. So T4 merges a skeleton PR first (from a `phase-t4-*` branch: health route, and `/v1/draft` validating and rejecting input) ahead of the order above. T7's early deploy PR follows it. Their feature PRs keep their place in the order.
 

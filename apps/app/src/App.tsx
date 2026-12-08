@@ -1,24 +1,23 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { computeLadder, type LadderOk } from '@molbhav/engine';
+import type { Analysis } from '@molbhav/analyser';
 import {
   allowedFor,
   draftRequest,
-  planReplies,
   type AllowedNumbers,
   type DraftRequest,
   type OptionKind,
   type PlanOption,
 } from '@molbhav/planner';
+import type { Thread } from '@molbhav/thread';
 import { copy } from './copy.ts';
 import { emptyForm, errorField, exampleForm, toLadderInput, type DealForm } from './form.ts';
 import { Setup } from './screens/Setup.tsx';
 import { Ladder } from './screens/Ladder.tsx';
 import { Evidence, Settings, Welcome } from './screens/Other.tsx';
-import { emptyReader, Reader, type ReaderState } from './screens/Reader.tsx';
-import { Options, type TheirSide } from './screens/Options.tsx';
-import { Draft, type DraftChoices } from './screens/Draft.tsx';
 import { TopBar } from './components/ui.tsx';
 import { claimsFor } from './claims.ts';
+import { analyseMessage } from './analyser.ts';
 import {
   deleteEverything,
   getDeal,
@@ -31,17 +30,53 @@ import {
   allowedForPlan,
   emptyPrefs,
   ladderKey,
-  planInputFrom,
   templateText,
   withChoices,
   type ReplyPrefs,
   type StoredReply,
 } from './reply.ts';
+import { flow } from './flow/copy.ts';
+import { Stepper, type Step } from './flow/Stepper.tsx';
+import { WhyProvider } from './flow/ExplainDrawer.tsx';
+import { Input } from './extract/Input.tsx';
+import type { ExtractResult } from './extract/extract.ts';
+import { Review } from './extract/Review.tsx';
+import type { Identity } from './extract/sender.ts';
+import { S4Understand } from './flow/S4Understand.tsx';
+import { S5Playbook } from './flow/S5Playbook.tsx';
+import { Draft, type DraftChoices } from './flow/S7Draft.tsx';
+import {
+  buildPlaybook,
+  latestClientMessage,
+  quoteSentBefore,
+  threadState,
+  understand,
+  understandingExplanations,
+  type ReadOverrides,
+} from './flow/seams.ts';
 
 type Screen =
-  'welcome' | 'setup' | 'ladder' | 'evidence' | 'settings' | 'reader' | 'options' | 'draft';
+  | 'welcome'
+  | 'setup'
+  | 'ladder'
+  | 'evidence'
+  | 'settings'
+  | 'input'
+  | 'review'
+  | 'understand'
+  | 'playbook'
+  | 'draft';
 
-/** S6 in memory: the option's numbers (base), the user's choices and their draft */
+/** where each flow screen sits in S1–S7 (S6 is the "Why this?" drawer) */
+const STEP: Partial<Record<Screen, Step>> = {
+  input: 1,
+  review: 3,
+  understand: 4,
+  playbook: 5,
+  draft: 7,
+};
+
+/** S7 in memory: the option's numbers (base), the user's choices and their draft */
 interface DraftSession {
   kind: OptionKind | null;
   /** the request the option produced; null when the user writes their own reply */
@@ -52,11 +87,13 @@ interface DraftSession {
   text: string;
   edited: boolean;
   stale: boolean;
-  from: 'options' | 'ladder';
+  from: 'playbook' | 'ladder';
 }
 
 const requestOf = (s: DraftSession): DraftRequest | null =>
   s.base === null ? null : withChoices(s.base, s.choices);
+
+const noOverrides: ReadOverrides = { move: null, objection: null };
 
 export function App() {
   const [screen, setScreen] = useState<Screen>('welcome');
@@ -65,20 +102,23 @@ export function App() {
   const [result, setResult] = useState<LadderOk | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [deals, setDeals] = useState<StoredDeal[]>([]);
-  // the reader's message and results live in memory only, never in storage
-  const [reader, setReader] = useState<ReaderState>(emptyReader);
-  const [readerFrom, setReaderFrom] = useState<Screen>('welcome');
+  // The conversation and everything read from it live in memory only, never in storage.
+  const [identity, setIdentity] = useState<Identity>({});
+  const [inputFrom, setInputFrom] = useState<Screen>('welcome');
+  /** S2: T1's Input is reading the conversation on this device */
+  const [reading, setReading] = useState(false);
+  const [thread, setThread] = useState<Thread | null>(null);
+  const [read, setRead] = useState<{
+    status: 'reading' | 'done' | 'error';
+    analysis: Analysis | null;
+  }>({ status: 'reading', analysis: null });
+  const [overrides, setOverridesState] = useState<ReadOverrides>(noOverrides);
+  const [afterSetup, setAfterSetup] = useState<Screen>('ladder');
+  const [whyOpen, setWhyOpen] = useState(false);
   const [prefs, setPrefsState] = useState<ReplyPrefs>(emptyPrefs);
   const [draft, setDraft] = useState<DraftSession | null>(null);
-  const patchReader = useCallback(
-    (patch: Partial<ReaderState>) => setReader((r) => ({ ...r, ...patch })),
-    [],
-  );
   const setPrefs = (p: Partial<ReplyPrefs>) => setPrefsState((x) => ({ ...x, ...p }));
-  const openReader = (from: Screen) => {
-    setReaderFrom(from);
-    setScreen('reader');
-  };
+  const setOverrides = (o: Partial<ReadOverrides>) => setOverridesState((x) => ({ ...x, ...o }));
 
   const refresh = useCallback(() => {
     listDeals()
@@ -107,6 +147,9 @@ export function App() {
     }
     setErrors(errs);
     setResult(r);
+    // move on now: storage below is slow at times, and must not pull the user back later
+    setAfterSetup('ladder');
+    setScreen(next);
     const now = Date.now();
     const old = id === null ? undefined : await getDeal(id).catch(() => undefined);
     // a saved reply belongs to the ladder it was drafted from: dropped when that changes
@@ -125,24 +168,82 @@ export function App() {
       /* storage unavailable: the ladder still works, nothing is lost but persistence */
     }
     refresh();
-    setScreen(next);
   };
 
-  // S5: the plan, from the ladder and the reader's results (never the message itself)
-  const hasRead = reader.status === 'done' || reader.status === 'error';
-  const planInput = useMemo(
-    () => (result && hasRead ? planInputFrom(reader, result, prefs) : null),
-    [result, hasRead, reader, prefs],
+  // ---------------------------------------------------------------- S1–S3
+
+  const openInput = (from: Screen) => {
+    setInputFrom(from);
+    setScreen('input');
+  };
+
+  // T1's Input stays mounted while it reads; leaving it (Back) cancels: a late result is dropped
+  const onInputScreen = useRef(false);
+  useEffect(() => {
+    onInputScreen.current = screen === 'input';
+  }, [screen]);
+  // T1's S1 and S3 do not move focus themselves: take it to the new screen's heading, as S4–S7 do
+  useEffect(() => {
+    if (screen === 'input' || screen === 'review')
+      document.querySelector<HTMLElement>('main .screen h2')?.focus();
+  }, [screen]);
+  const onRead = (r: ExtractResult) => {
+    if (!onInputScreen.current) return;
+    setThread(r.thread);
+    setScreen('review');
+  };
+
+  const confirmReview = (confirmed: Thread) => {
+    setThread(confirmed);
+    setOverridesState(noOverrides);
+    setDraft(null);
+    setRead({ status: 'reading', analysis: null });
+    setScreen('understand');
+    const latest = latestClientMessage(confirmed);
+    if (!latest) {
+      setRead({ status: 'error', analysis: null });
+      return;
+    }
+    // the message goes to the analyser Worker on this device, never over the network
+    analyseMessage(latest.text, { quoteSent: quoteSentBefore(confirmed, latest.id) })
+      .then((analysis) => setRead({ status: 'done', analysis }))
+      .catch(() => setRead({ status: 'error', analysis: null }));
+  };
+
+  // ---------------------------------------------------------------- S4–S5
+
+  const understanding = useMemo(
+    () =>
+      thread && read.status !== 'reading' ? understand(thread, read.analysis, overrides) : null,
+    [thread, read, overrides],
   );
-  const plan = useMemo(() => (planInput ? planReplies(planInput) : null), [planInput]);
-  const their: TheirSide | null = planInput && {
-    move: planInput.client.move,
-    moveLabel: reader.moveOverride !== null ? 'USER DECISION' : 'ESTIMATE',
-    amount: planInput.client.amount,
-    amountLabel: reader.amountText !== null ? 'USER DECISION' : 'ESTIMATE',
-  };
+  const understandingSet = useMemo(
+    () =>
+      understanding
+        ? understandingExplanations(
+            understanding,
+            read.analysis,
+            overrides.objection !== null,
+            thread ? quoteSentBefore(thread, understanding.messageId) : null,
+          )
+        : {},
+    [understanding, read.analysis, overrides.objection, thread],
+  );
+  const built = useMemo(() => {
+    if (!result || !thread || !understanding) return null;
+    return buildPlaybook({
+      ladder: result,
+      ladderChoices: { tSuggested: !form.tEdited, aSuggested: !form.aEdited },
+      thread,
+      state: threadState(thread),
+      understanding,
+      understandingSet,
+    });
+  }, [result, form, thread, understanding, understandingSet]);
+  const whySet = built?.playbook.explanations ?? understandingSet;
 
-  // S6: save the reply with the deal on every change (IndexedDB, this device only)
+  // S7: save the reply with the deal on every change (IndexedDB, this device only). The reply
+  // is the user's own text and enumerated choices: the client's message is never in it.
   useEffect(() => {
     if (!draft || !deal || !result) return;
     const request = requestOf(draft);
@@ -172,44 +273,43 @@ export function App() {
   });
 
   const startDraft = (o: PlanOption) => {
-    if (!planInput || !result) return;
+    if (!understanding || !result) return;
     const choices = choicesFor(o.kind, o.condition);
     const base = draftRequest(
       o,
       {
-        move: planInput.client.move,
-        objection: planInput.client.objection,
+        move: understanding.move,
+        objection: understanding.objection,
         lang: choices.lang,
         tone: choices.tone,
         unit: result.unit,
       },
       prefs.advancePct,
     );
-    const session: DraftSession = {
+    setDraft({
       kind: o.kind,
       base,
       ownAllowed: { prices: [], percents: [] },
       choices,
-      text: '',
+      text: templateText(withChoices(base, choices)),
       edited: false,
       stale: false,
-      from: 'options',
-    };
-    setDraft({ ...session, text: templateText(withChoices(base, choices)) });
+      from: 'playbook',
+    });
     setScreen('draft');
   };
 
   const startOwn = () => {
-    if (!plan) return;
+    if (!built) return;
     setDraft({
       kind: null,
       base: null,
-      ownAllowed: allowedForPlan(plan, prefs),
+      ownAllowed: allowedForPlan(built.playbook.plan, prefs),
       choices: choicesFor(null, null),
       text: '',
       edited: true,
       stale: false,
-      from: 'options',
+      from: 'playbook',
     });
     setScreen('draft');
   };
@@ -262,8 +362,20 @@ export function App() {
   const savedReply =
     deal?.reply && result && deal.reply.ladderKey === ladderKey(result) ? deal.reply : null;
 
+  const startSetup = (after: Screen = 'ladder') => {
+    setForm(emptyForm);
+    setDeal(null);
+    setErrors({});
+    setAfterSetup(after);
+    setScreen('setup');
+  };
+
+  const step = screen === 'input' && reading ? 2 : STEP[screen];
+  const backFromDraft =
+    draft?.from === 'playbook' && built ? 'playbook' : result ? 'ladder' : 'welcome';
+
   return (
-    <>
+    <WhyProvider set={whySet} onOpenChange={setWhyOpen}>
       <TopBar
         onHome={() => setScreen('welcome')}
         onSettings={() => setScreen('settings')}
@@ -271,18 +383,14 @@ export function App() {
         current={screen === 'settings' ? 'settings' : 'other'}
       />
       <main className="main" data-screen={screen}>
+        {step !== undefined && <Stepper current={whyOpen ? 6 : step} />}
         {screen === 'welcome' && (
           <Welcome
             deals={deals}
-            onStart={() => {
-              setForm(emptyForm);
-              setDeal(null);
-              setErrors({});
-              setScreen('setup');
-            }}
+            onStart={() => startSetup()}
             onExample={() => void calculate(exampleForm, null)}
             onOpen={(d) => void calculate(d.form, d.id)}
-            onReader={() => openReader('welcome')}
+            onReader={() => openInput('welcome')}
           />
         )}
         {screen === 'setup' && (
@@ -290,7 +398,7 @@ export function App() {
             key={JSON.stringify(errors) + (deal?.id ?? '')}
             initial={form}
             errors={errors}
-            onSubmit={(f) => void calculate(f, deal?.id ?? null)}
+            onSubmit={(f) => void calculate(f, deal?.id ?? null, afterSetup)}
           />
         )}
         {screen === 'ladder' && result && (
@@ -299,7 +407,7 @@ export function App() {
             isExample={form.name === exampleForm.name}
             onEdit={() => setScreen('setup')}
             onEvidence={() => setScreen('evidence')}
-            onReader={() => openReader('ladder')}
+            onReader={() => openInput('ladder')}
             saved={savedReply ? (savedReply.request?.kind ?? null) : undefined}
             onSaved={openSaved}
           />
@@ -307,33 +415,48 @@ export function App() {
         {screen === 'evidence' && result && (
           <Evidence claims={claimsFor(form, result)} onClose={() => setScreen('ladder')} />
         )}
-        {screen === 'reader' && (
-          <Reader
-            state={reader}
-            set={patchReader}
-            onBack={() => setScreen(readerFrom === 'ladder' && result ? 'ladder' : 'welcome')}
-            hasLadder={result !== null}
-            onOptions={() => setScreen('options')}
-            onSetup={() => {
-              setForm(emptyForm);
-              setDeal(null);
-              setErrors({});
-              setScreen('setup');
-            }}
-            onExample={() => void calculate(exampleForm, null, 'options')}
+        {screen === 'input' && (
+          <Input
+            identity={identity}
+            onIdentity={setIdentity}
+            onReading={setReading}
+            onDone={onRead}
+            onBack={() => setScreen(inputFrom === 'ladder' && result ? 'ladder' : 'welcome')}
           />
         )}
-        {screen === 'options' && plan && result && their && (
-          <Options
-            plan={plan}
+        {screen === 'review' && thread && (
+          <Review
+            thread={thread}
+            onChange={setThread}
+            onContinue={confirmReview}
+            onBack={() => setScreen('input')}
+          />
+        )}
+        {screen === 'understand' && (
+          <S4Understand
+            status={read.status}
+            understanding={understanding}
+            analysis={read.analysis}
+            overrides={overrides}
+            setOverrides={setOverrides}
+            hasLadder={result !== null}
+            onNext={() => setScreen('playbook')}
+            onSetup={() => startSetup('understand')}
+            onExample={() => void calculate(exampleForm, null, 'understand')}
+            onBack={() => setScreen('review')}
+          />
+        )}
+        {screen === 'playbook' && built && result && understanding && (
+          <S5Playbook
+            playbook={built.playbook}
+            clientView={built.clientView}
             ladder={result}
-            their={their}
-            moveName={their.move === null ? null : copy.reader.moves[their.move]}
+            understanding={understanding}
             prefs={prefs}
             setPrefs={setPrefs}
             onDraft={startDraft}
             onOwn={startOwn}
-            onBack={() => setScreen('reader')}
+            onBack={() => setScreen('understand')}
           />
         )}
         {screen === 'draft' && draft && draftAllowed && (
@@ -346,12 +469,9 @@ export function App() {
             stale={draft.stale}
             onRebuild={rebuild}
             allowed={draftAllowed}
-            onBack={() =>
-              setScreen(
-                draft.from === 'options' && plan ? 'options' : result ? 'ladder' : 'welcome',
-              )
-            }
-            backLabel={draft.from === 'options' && plan ? copy.draft.back : copy.draft.backLadder}
+            request={requestOf(draft)}
+            onBack={() => setScreen(backFromDraft)}
+            backLabel={backFromDraft === 'playbook' ? flow.backToPlaybook : copy.draft.backLadder}
           />
         )}
         {screen === 'settings' && (
@@ -362,13 +482,16 @@ export function App() {
               setResult(null);
               setForm(emptyForm);
               setDeal(null);
-              setReader(emptyReader);
+              setIdentity({});
+              setThread(null);
+              setRead({ status: 'reading', analysis: null });
+              setOverridesState(noOverrides);
               setPrefsState(emptyPrefs);
               setDraft(null);
             }}
           />
         )}
       </main>
-    </>
+    </WhyProvider>
   );
 }
