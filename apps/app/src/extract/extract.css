@@ -86,3 +86,49 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.drop {
+  display: grid;
+  justify-items: start;
+  gap: var(--mb-space-3);
+  padding: var(--mb-space-4);
+  border: 1px dashed var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-md);
+}
+.drop-over {
+  border-color: var(--mb-color-accent);
+  background: var(--mb-color-surface-sunken);
+}
+.files,
+.rejections {
+  display: grid;
+  gap: var(--mb-space-2);
+  margin: var(--mb-space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-space-2);
+  min-height: 44px;
+}
+.file-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--mb-space-3);
+  min-height: 44px;
+  margin: var(--mb-space-4) 0;
+}
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--mb-color-accent);
+}
+.review-foot {
+  margin-top: var(--mb-space-5);
+}

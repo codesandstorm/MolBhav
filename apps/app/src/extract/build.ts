@@ -43,11 +43,7 @@ export const fromBubbles = (bubbles: readonly Bubble[]): Group =>
 export const fromEmail = (pieces: readonly EmailPiece[]): Group =>
   pieces.map((p) => ({ ...p, conf: null, source: 'email' as const, ocrConfidence: null }));
 
-export const fromText = (
-  text: string,
-  source: 'paste' | 'text_file',
-  id: Identity,
-): Group => {
+export const fromText = (text: string, source: 'paste' | 'text_file', id: Identity): Group => {
   const raw = splitChat(text);
   const speakers = [...new Set(raw.map((r) => r.speaker).filter((s): s is string => !!s))];
   return raw.map((r) => ({

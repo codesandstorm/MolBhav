@@ -27,12 +27,7 @@ const TXT_EXT = /\.txt$/i;
 export type FileKind = Exclude<InputSource, 'paste'>;
 
 export type RejectReason =
-  | 'unsupported_type'
-  | 'empty'
-  | 'too_big'
-  | 'too_many'
-  | 'paste_too_long'
-  | 'file_too_long';
+  'unsupported_type' | 'empty' | 'too_big' | 'too_many' | 'paste_too_long' | 'file_too_long';
 
 export interface Rejection {
   /** the file name, or 'paste' */

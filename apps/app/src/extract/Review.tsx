@@ -136,10 +136,7 @@ function Bubble({
               s.text
             );
             return s.amount !== null ? (
-              <mark
-                key={i}
-                className={`amt${m.amounts[s.amount]?.confirmed ? ' amt-ok' : ''}`}
-              >
+              <mark key={i} className={`amt${m.amounts[s.amount]?.confirmed ? ' amt-ok' : ''}`}>
                 {body}
               </mark>
             ) : (
@@ -240,7 +237,7 @@ function Amount({
         </Labelled>
       ) : shown ? (
         <Labelled label="ESTIMATE" as="p" className="amount-value">
-          <span>{shown}</span>
+          <span id={`${id}-value`}>{shown}</span>
           <span className="amount-meta">Read with {percent(a.confidence)} confidence</span>
         </Labelled>
       ) : (
@@ -256,7 +253,7 @@ function Amount({
       {changing === null ? (
         <div className="bubble-actions">
           {!a.confirmed && shown && (
-            <Button onClick={onConfirm} aria-label={`Confirm ${shown}`}>
+            <Button onClick={onConfirm} aria-describedby={`${id}-value`}>
               Confirm
             </Button>
           )}

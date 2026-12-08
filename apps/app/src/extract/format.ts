@@ -6,7 +6,9 @@ const inr = (rupees: string) => BigInt(rupees).toLocaleString('en-IN');
 const UNIT: Record<string, string> = { hour: ' per hour', day: ' per day', month: ' per month' };
 
 /** "₹1,20,000", "₹40,000–₹45,000 per day", "45,000 (not rupees)", or null if unreadable */
-export const amountText = (a: Pick<DetectedAmount, 'rupees' | 'rupeesHigh' | 'unit' | 'currency'>) => {
+export const amountText = (
+  a: Pick<DetectedAmount, 'rupees' | 'rupeesHigh' | 'unit' | 'currency'>,
+) => {
   if (a.rupees === null) return null;
   const mark = a.currency === 'OTHER' ? '' : '₹';
   const range = a.rupeesHigh ? `–${mark}${inr(a.rupeesHigh)}` : '';
