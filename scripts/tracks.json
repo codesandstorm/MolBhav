@@ -121,7 +121,9 @@
         "apps/site/package.json",
         "docs/design/**",
         "apps/site/budgets.ts",
-        "apps/site/e2e/budget.spec.ts"
+        "apps/site/e2e/budget.spec.ts",
+        "apps/site/e2e/csp.spec.ts",
+        "apps/site/astro.config.mjs"
       ]
     }
   }
