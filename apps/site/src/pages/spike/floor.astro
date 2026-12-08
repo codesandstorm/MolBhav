@@ -1,0 +1,83 @@
+---
+/**
+ * T8 motion spike: THE FLOOR HOLDS on its own page, to measure its cost
+ * (docs/design/VISUAL_DIRECTION.md §10). Branch phase-t8-spike only; never merged.
+ * The markup is the final state. Rupee values come from the engine.
+ */
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource-variable/fraunces/wght.css';
+import '@molbhav/tokens/tokens.css';
+import '../../styles/site.css';
+import { formatINR } from '@molbhav/engine';
+import { heroLadder } from '../../lib/example.ts';
+
+const ladder = heroLadder();
+const value = (id: 'floor' | 'target' | 'opening') => ladder.rungs.find((r) => r.id === id)!.value;
+// the client's lowball offers in the example: inputs, labelled as offers
+const offers = [35000n, 30000n, 25000n].map(formatINR);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Spike: the floor holds · MolBhav</title>
+  </head>
+  <body>
+    <main>
+      <section class="spike-intro">
+        <p class="eyebrow">Motion spike, not the real page</p>
+        <h1>Know your floor. <em>Name your price.</em></h1>
+        <p>Scroll down.</p>
+      </section>
+
+      <section class="floor" aria-labelledby="floor-title" data-floor>
+        <div class="floor-sticky">
+          <h2 id="floor-title">The floor <em>holds</em></h2>
+          <div class="floor-stage">
+            <div class="floor-rung" data-rung="opening">
+              <span class="floor-rung-label">Opening</span>
+              <span class="floor-rung-value">{value('opening')}</span>
+            </div>
+            <div class="floor-rung" data-rung="target">
+              <span class="floor-rung-label">Target</span>
+              <span class="floor-rung-value">{value('target')}</span>
+            </div>
+            <div class="floor-line" data-floor-line>
+              <span class="floor-line-label">Your floor {value('floor')}</span>
+            </div>
+            <ul class="floor-offers" aria-hidden="true">
+              {
+                offers.map((o, i) => (
+                  <li class={`floor-offer floor-offer-${i}`} data-offer>
+                    <span class="floor-offer-label">Offer</span>
+                    <span class="floor-offer-value">{o}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <p class="floor-caption">
+            Nothing goes below your floor, and every number is explained.
+          </p>
+          <p class="visually-hidden">
+            Offers of {offers.join(', ')} stop at your floor of {value('floor')}. Above it: your
+            target, {value('target')}, and your opening, {value('opening')}.
+          </p>
+        </div>
+      </section>
+
+      <section class="spike-outro">
+        <p>End of spike.</p>
+      </section>
+    </main>
+    <script>
+      import { startFloorHolds } from '../../lib/floor-holds.ts';
+      const root = document.querySelector<HTMLElement>('[data-floor]');
+      if (root) startFloorHolds(root);
+    </script>
+  </body>
+</html>

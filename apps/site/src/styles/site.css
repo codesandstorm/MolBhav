@@ -1,3 +1,7 @@
+/* T8 spike: THE FLOOR HOLDS, bundled into the site stylesheet. Imported by its page alone,
+ * Astro would inline it as a <style> block, which the site CSP blocks. */
+@import './floor.css';
+
 /*
  * The showcase in the v1.0 language (docs/product/15_design_language.md). Text first: every
  * word and number is HTML; the 3D scene only replaces the poster. Scrolling stays native:

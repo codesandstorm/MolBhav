@@ -1,0 +1,202 @@
+/* THE FLOOR HOLDS (spike). Static final state first; [data-motion='on'] adds the motion layer. */
+.spike-intro,
+.spike-outro {
+  min-height: 90vh;
+  display: grid;
+  place-content: center;
+  gap: var(--mb-space-4);
+  padding: var(--mb-space-6) var(--mb-space-5);
+  text-align: center;
+}
+.spike-intro h1 {
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-text-display);
+  line-height: var(--mb-leading-tight);
+  margin: 0;
+}
+
+.floor {
+  position: relative;
+  padding: 0 var(--mb-space-5);
+}
+.floor[data-motion='on'] {
+  height: 220vh; /* scroll room for the beats; the stage is sticky inside it */
+}
+.floor-sticky {
+  position: sticky;
+  top: 0;
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  gap: var(--mb-space-5);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--mb-space-6) 0;
+}
+.floor h2 {
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-text-3xl);
+  line-height: var(--mb-leading-tight);
+  margin: 0;
+}
+.floor-caption {
+  font-size: var(--mb-text-lg);
+  color: var(--mb-color-text-muted);
+  margin: 0;
+}
+
+.floor-stage {
+  position: relative;
+  height: 22rem;
+  contain: layout paint;
+}
+
+/* rungs: positioned above the line; a glow layer lights them (opacity only) */
+.floor-rung {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--mb-space-2) var(--mb-space-4);
+  border-top: 1px solid var(--mb-color-border);
+  color: var(--mb-color-text-muted);
+}
+.floor-rung[data-rung='opening'] {
+  top: 0;
+}
+.floor-rung[data-rung='target'] {
+  top: 4.5rem;
+}
+.floor-rung::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 2px;
+  background: var(--mb-gradient-accent);
+  box-shadow: var(--mb-glow);
+  opacity: 1;
+}
+.floor-rung-value {
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-text-xl);
+  color: var(--mb-color-text);
+}
+.floor-rung[data-rung='target'] .floor-rung-value {
+  color: var(--mb-color-rung-target);
+}
+.floor-rung[data-rung='opening'] .floor-rung-value {
+  color: var(--mb-color-rung-opening);
+}
+
+/* the floor line: always visible and labelled; motion draws it from the left */
+.floor-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 17rem;
+  height: 0;
+}
+.floor-line::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 4px;
+  border-radius: var(--mb-radius-pill);
+  background: var(--mb-gradient-accent);
+  box-shadow:
+    var(--mb-glow),
+    0 0 8px var(--mb-glow-color);
+  transform-origin: left center;
+  transform: scaleX(var(--draw, 1));
+}
+.floor-line-label {
+  position: absolute;
+  left: 0;
+  top: var(--mb-space-3);
+  font-weight: var(--mb-weight-strong);
+  color: var(--mb-color-accent);
+}
+
+/* offers: resting on the line (final state), stacked a few pixels apart, faded */
+.floor-offers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.floor-offer {
+  position: absolute;
+  bottom: calc(100% - 17rem + 2px);
+  display: grid;
+  gap: var(--mb-space-1);
+  min-width: 8.5rem;
+  padding: var(--mb-space-3) var(--mb-space-4);
+  border: 1px solid var(--mb-color-border-strong);
+  border-radius: var(--mb-radius-md);
+  background: var(--mb-color-surface-raised);
+  box-shadow: var(--mb-shadow-1);
+  opacity: 0.4;
+  will-change: transform;
+}
+.floor-offer-0 {
+  left: 4%;
+  rotate: -1deg;
+}
+.floor-offer-1 {
+  left: 34%;
+  bottom: calc(100% - 17rem + 8px);
+  rotate: 0.75deg;
+}
+.floor-offer-2 {
+  left: 62%;
+  bottom: calc(100% - 17rem + 14px);
+  rotate: -0.5deg;
+}
+.floor-offer-label {
+  font-size: var(--mb-text-xs);
+  color: var(--mb-color-text-muted);
+}
+.floor-offer-value {
+  font-family: var(--mb-font-display);
+  font-size: var(--mb-text-xl);
+  color: var(--mb-color-text);
+}
+
+/* motion layer: JS owns the transform; rungs start unlit; landed cards fade */
+.floor[data-motion='on'] .floor-offer {
+  rotate: none;
+  opacity: 1;
+  transition: opacity var(--mb-duration-slow) var(--mb-ease-standard);
+}
+.floor[data-motion='on'] .floor-offer.is-down {
+  opacity: 0.4;
+  transition-delay: 300ms;
+}
+.floor[data-motion='on'] .floor-rung::before {
+  opacity: 0;
+  transition: opacity var(--mb-duration-slow) var(--mb-ease-settle);
+}
+.floor[data-motion='on'] .floor-rung.is-lit::before {
+  opacity: 1;
+}
+
+@media (max-width: 25.99rem) {
+  .floor-offer {
+    min-width: 0;
+    width: 31%;
+    padding: var(--mb-space-2) var(--mb-space-3);
+  }
+  .floor-offer-0 {
+    left: 0;
+  }
+  .floor-offer-1 {
+    left: 34.5%;
+  }
+  .floor-offer-2 {
+    left: 69%;
+  }
+  .floor-offer-value {
+    font-size: var(--mb-text-lg);
+  }
+}
