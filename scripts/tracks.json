@@ -95,6 +95,7 @@
       "name": "deploy",
       "owns": [
         "apps/app/public/_headers",
+        "apps/app/e2e/csp.spec.ts",
         "apps/site/public/_headers",
         "apps/app/wrangler.toml",
         "apps/site/wrangler.toml",
