@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@molbhav/analyser": "0.0.0",
-    "@molbhav/engine": "0.0.0"
+    "@molbhav/engine": "0.0.0",
+    "@molbhav/explain": "0.0.0"
   }
 }

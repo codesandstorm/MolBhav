@@ -12,5 +12,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run --config vitest.config.ts",
     "test:hand": "vitest run --config vitest.hand.config.ts"
+  },
+  "dependencies": {
+    "@molbhav/explain": "0.0.0"
   }
 }
