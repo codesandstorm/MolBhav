@@ -41,7 +41,7 @@ export const globToRegExp = (glob: string): RegExp => {
 const matches = (globs: string[], file: string) => globs.some((g) => globToRegExp(g).test(file));
 
 export const trackOf = (branch: string): string | null =>
-  /^phase-(t[1-7])-/.exec(branch)?.[1] ?? null;
+  /^phase-(t[1-8])-/.exec(branch)?.[1] ?? null;
 
 export interface Violation {
   file: string;

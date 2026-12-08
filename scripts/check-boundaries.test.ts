@@ -34,6 +34,7 @@ test('only phase-t1 … phase-t7 branches are tracks', () => {
   assert.equal(trackOf('phase-t2-playbook'), 't2');
   assert.equal(trackOf('phase-s0-contract'), null);
   assert.equal(trackOf('main'), null);
+  assert.equal(trackOf('phase-t8-site'), 't8');
   assert.equal(trackOf('phase-t9-x'), null);
 });
 
