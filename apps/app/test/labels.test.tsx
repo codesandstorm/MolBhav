@@ -92,29 +92,37 @@ describe('no unlabelled number can render (S7)', () => {
     expect(unlabelledDigits(container)).toEqual([]);
   });
 
-  it('the reader (S4b): results, low confidence, no amount, a range, an edited amount', async () => {
+  it('the flow S1–S4: input, review, understanding, low confidence, no amount, a range', async () => {
     const { container } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Read a client’s reply' }));
-    await screen.findByRole('heading', { name: 'Read your client’s reply' });
+    fireEvent.click(screen.getByRole('button', { name: 'Add a client conversation' }));
+    await screen.findByRole('heading', { name: 'Add the conversation' });
     expect(unlabelledDigits(container)).toEqual([]);
-    const box = screen.getByLabelText('Paste what your client said');
     // made-up test messages, not gold
     for (const text of [
-      'Too high bhai. Budget 4,50,000 hai, 2 pages only, 18% GST extra. Can you do ₹40,000-₹45,000?',
+      'Me: ₹45,000 for 2 pages.\nRahul: Too high bhai. Budget 4,50,000 hai, 18% GST extra. Can you do ₹40,000-₹45,000?',
       'asdf qwer 15',
       'Kitne din lagenge?',
       'Okay, I can stretch to 38k if you finish by the 20th.',
     ]) {
-      fireEvent.change(box, { target: { value: text } });
-      fireEvent.click(screen.getByRole('button', { name: 'Read it' }));
-      await screen.findByRole('heading', { name: 'What the rules read' });
-      for (const d of container.querySelectorAll('details')) d.open = true;
+      fireEvent.change(screen.getByLabelText('Paste the conversation'), {
+        target: { value: text },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Read the conversation' }));
+      await screen.findByRole('heading', { name: 'Check what we found' });
       expect(unlabelledDigits(container)).toEqual([]);
+      const amount = screen.queryAllByLabelText('Amount in this message')[0];
+      if (amount) {
+        fireEvent.change(amount, { target: { value: '41,000' } });
+        expect(unlabelledDigits(container)).toEqual([]);
+      }
+      fireEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+      await screen.findByText('In short');
+      expect(unlabelledDigits(container)).toEqual([]);
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      await screen.findByRole('heading', { name: 'Check what we found' });
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      await screen.findByRole('heading', { name: 'Add the conversation' });
     }
-    fireEvent.change(screen.getByLabelText('Amount they mention'), {
-      target: { value: '41,000' },
-    });
-    expect(unlabelledDigits(container)).toEqual([]);
   });
 
   // one test per made-up message (not gold), so each walk-through stays well inside the timeout
@@ -126,7 +134,7 @@ describe('no unlabelled number can render (S7)', () => {
     'Kitne din lagenge?',
     'asdf qwer',
   ])(
-    'options (S5) and drafts (S6) for "%s": every option, every draft, scope, trade share, a failed check',
+    'playbook (S5), why (S6) and drafts (S7) for "%s": every option, every draft, scope, trade share, a failed check',
     async (text) => {
       const { container } = render(<App />);
       // a deal with no quote: your price is the opening, so trades and steps appear
@@ -145,18 +153,29 @@ describe('no unlabelled number can render (S7)', () => {
       });
       fireEvent.click(screen.getByRole('button', { name: 'Calculate my ladder' }));
       await screen.findByRole('heading', { name: 'Your price ladder' });
-      fireEvent.click(screen.getByRole('button', { name: 'Read their reply' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Add their conversation' }));
       let drafts = 0;
       {
-        fireEvent.change(screen.getByLabelText('Paste what your client said'), {
+        fireEvent.change(screen.getByLabelText('Paste the conversation'), {
           target: { value: text },
         });
-        fireEvent.click(screen.getByRole('button', { name: 'Read it' }));
-        await screen.findByRole('heading', { name: 'What the rules read' });
+        fireEvent.click(screen.getByRole('button', { name: 'Read the conversation' }));
+        await screen.findByRole('heading', { name: 'Check what we found' });
+        fireEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'See my playbook' }));
+        await screen.findByRole('heading', { name: 'Your playbook' });
+        for (const d of container.querySelectorAll('details')) d.open = true;
         expect(unlabelledDigits(container)).toEqual([]);
-        fireEvent.click(screen.getByRole('button', { name: 'See your options for this reply' }));
-        await screen.findByRole('heading', { name: 'Your options' });
-        expect(unlabelledDigits(container)).toEqual([]);
+        // every "Why?" drawer
+        const whys = [...container.querySelectorAll<HTMLButtonElement>('[data-why]')];
+        expect(whys.length).toBeGreaterThan(0);
+        for (const w of whys) {
+          fireEvent.click(w);
+          expect(unlabelledDigits(container)).toEqual([]);
+          fireEvent.click(screen.getByRole('radio', { name: 'Hinglish' }));
+          expect(unlabelledDigits(container)).toEqual([]);
+          fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+        }
         const effort = screen.queryByLabelText('How many days would the smaller job take?');
         if (effort) {
           fireEvent.change(effort, { target: { value: '99' } }); // an error state
@@ -182,22 +201,28 @@ describe('no unlabelled number can render (S7)', () => {
             fireEvent.click(screen.getByRole('radio', { name: '25%' }));
             expect(unlabelledDigits(container)).toEqual([]);
           }
+          fireEvent.click(screen.getByRole('button', { name: 'Improve wording with AI' }));
+          expect(unlabelledDigits(container)).toEqual([]);
+          fireEvent.click(screen.getByRole('button', { name: 'Don’t send' }));
           fireEvent.change(screen.getByLabelText('Your draft'), {
             target: { value: 'Or 42k, plus 18% GST, by the 15th.' },
           });
           expect(container.querySelector('.draft-fail')).not.toBeNull();
           expect(unlabelledDigits(container)).toEqual([]);
-          fireEvent.click(screen.getByRole('button', { name: 'Back to your options' }));
-          await screen.findByRole('heading', { name: 'Your options' });
+          fireEvent.click(screen.getByRole('button', { name: 'Back to your playbook' }));
+          await screen.findByRole('heading', { name: 'Your playbook' });
         }
         fireEvent.click(
           screen.getByRole('button', { name: 'None of these? Write your own reply' }),
         );
         await screen.findByRole('heading', { name: 'Draft your reply' });
         expect(unlabelledDigits(container)).toEqual([]);
-        fireEvent.click(screen.getByRole('button', { name: 'Back to your options' }));
-        fireEvent.click(await screen.findByRole('button', { name: 'Back to their reply' }));
-        await screen.findByRole('heading', { name: 'Read your client’s reply' });
+        fireEvent.click(screen.getByRole('button', { name: 'Back to your playbook' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Back to what they’re saying' }));
+        fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+        await screen.findByRole('heading', { name: 'Check what we found' });
+        fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+        await screen.findByRole('heading', { name: 'Add the conversation' });
       }
       // the saved draft entry on the ladder screen
       fireEvent.click(screen.getByRole('button', { name: 'Back' }));

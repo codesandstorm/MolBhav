@@ -15,6 +15,7 @@ export const flow = {
   progressLabel: 'Progress',
   stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
   back: 'Back',
+  backToPlaybook: 'Back to your playbook',
   needLadder: {
     text: 'Your playbook starts from your price ladder. Set up your deal first, or try the example deal.',
     start: 'Set up my deal',

@@ -36,6 +36,7 @@ import {
   type ReplyPrefs,
   type StoredReply,
 } from './reply.ts';
+import { flow } from './flow/copy.ts';
 import { Stepper, type Step } from './flow/Stepper.tsx';
 import { WhyProvider } from './flow/ExplainDrawer.tsx';
 import { emptyInput, S1Input, type InputState } from './flow/S1Input.tsx';
@@ -154,6 +155,9 @@ export function App() {
     }
     setErrors(errs);
     setResult(r);
+    // move on now: storage below is slow at times, and must not pull the user back later
+    setAfterSetup('ladder');
+    setScreen(next);
     const now = Date.now();
     const old = id === null ? undefined : await getDeal(id).catch(() => undefined);
     // a saved reply belongs to the ladder it was drafted from: dropped when that changes
@@ -172,8 +176,6 @@ export function App() {
       /* storage unavailable: the ladder still works, nothing is lost but persistence */
     }
     refresh();
-    setAfterSetup('ladder');
-    setScreen(next);
   };
 
   // ---------------------------------------------------------------- S1–S3
@@ -539,7 +541,7 @@ export function App() {
             allowed={draftAllowed}
             request={requestOf(draft)}
             onBack={() => setScreen(backFromDraft)}
-            backLabel={backFromDraft === 'playbook' ? copy.draft.back : copy.draft.backLadder}
+            backLabel={backFromDraft === 'playbook' ? flow.backToPlaybook : copy.draft.backLadder}
           />
         )}
         {screen === 'settings' && (

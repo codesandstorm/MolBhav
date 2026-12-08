@@ -279,7 +279,7 @@ export const copy = {
       tax_legal: 'tax or legal wording: MolBhav does not give tax or legal advice',
       analyser_disagrees: 'a number we could not match',
     },
-    back: 'Back to your playbook',
+    back: 'Back to your options',
     backLadder: 'Back to your ladder',
     saved: 'Your saved draft',
     savedOpen: 'Open your draft',

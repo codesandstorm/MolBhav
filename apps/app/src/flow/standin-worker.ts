@@ -7,23 +7,29 @@
  * has no free-text field). The client's message is never part of it. The UI shows `briefJson`
  * before sending, and sends exactly that string.
  */
-import { isDraftRequest, type DraftRequest } from '@molbhav/planner';
+import { NUMBER_SLOTS, isDraftRequest, type DraftRequest } from '@molbhav/planner';
 
 export const DRAFT_PATH = '/v1/draft';
 
-/** the brief as it is shown and sent: bigints as decimal strings, keys in a fixed order */
+/**
+ * the brief as it is shown and sent: the DraftRequest's own keys (the wire form T4's /v1/draft
+ * parses with parseBrief), numbers as decimal digit strings
+ */
 export const briefJson = (r: DraftRequest): string =>
   JSON.stringify(
     {
-      option: r.kind,
+      kind: r.kind,
       move: r.move,
       objection: r.objection,
-      condition: r.condition,
       lang: r.lang,
       tone: r.tone,
+      condition: r.condition,
       unit: r.unit,
       numbers: Object.fromEntries(
-        Object.entries(r.numbers).map(([k, v]) => [k, (v as bigint).toString()]),
+        NUMBER_SLOTS.filter((k) => r.numbers[k] !== undefined).map((k) => [
+          k,
+          r.numbers[k]!.toString(),
+        ]),
       ),
     },
     null,
