@@ -1,7 +1,31 @@
 {
-  "src": "/product/app-ladder.webp",
-  "width": 390,
-  "height": 760,
-  "screen": "ladder",
-  "sourceSha256": "b45f79e96fb8dcb42b96a116e93e946892baa7c9cc554ffb819f8311c305361a"
+  "shots": [
+    {
+      "id": "ladder",
+      "src": "/product/app-ladder.webp",
+      "small": "/product/app-ladder-480.webp",
+      "width": 390,
+      "height": 760,
+      "fixture": null,
+      "sourceSha256": "b45f79e96fb8dcb42b96a116e93e946892baa7c9cc554ffb819f8311c305361a"
+    },
+    {
+      "id": "reply",
+      "src": "/product/app-reply.webp",
+      "small": "/product/app-reply-480.webp",
+      "width": 390,
+      "height": 760,
+      "fixture": "chat-02-k-hinglish",
+      "sourceSha256": "474dbee14e79cc74e12ba47173ff32a9442a901bd2dbe883093ec15216e40cbb"
+    },
+    {
+      "id": "options",
+      "src": "/product/app-options.webp",
+      "small": "/product/app-options-480.webp",
+      "width": 390,
+      "height": 760,
+      "fixture": "chat-02-k-hinglish",
+      "sourceSha256": "786019e4ee97a4b9b1e9ecfda87894b0749a2a3115d76c63a3c3f828cc39fb85"
+    }
+  ]
 }

@@ -1,55 +1,71 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { formatINR } from '@molbhav/engine';
 import { heroLadder } from '../src/lib/example.ts';
 import { disableWebGL, recordTransfers, unlabelledNumbers } from './helpers.ts';
 
 const ladder = heroLadder();
-const SCENE_CHUNK = /LadderScene/;
-const sceneRequests = (urls: string[]) => urls.filter((u) => SCENE_CHUNK.test(u));
 const value = (id: string) => ladder.rungs.find((r) => r.id === id)?.value ?? '';
-const stage = (page: Page) => page.locator('[data-stage]');
-/** The hero island hydrates after load; an interaction before that is not seen by it. */
-const hydrated = (page: Page) =>
-  page.locator('astro-island:not([ssr])').first().waitFor({ state: 'attached' });
+const OFFERS = [35000n, 30000n, 25000n].map(formatINR);
+/** Any request for the retired 3D ladder or its libraries. */
+const THREE_D = /LadderScene|HeroScene|three|react-three|client\.[\w-]+\.js/;
+const floor = (page: Page) => page.locator('[data-floor]');
+
+/** Scrolls THE FLOOR HOLDS to progress p (0..1) of its sticky span. */
+const floorTo = (page: Page, p: number) =>
+  page.evaluate((p) => {
+    const s = document.querySelector<HTMLElement>('[data-floor]')!;
+    scrollTo(0, s.offsetTop + (s.offsetHeight - innerHeight) * p);
+  }, p);
 
 test.describe('showcase: text first and true copy', () => {
-  test('headline, promise, both calls to action and every number work with JavaScript off', async ({
+  test('headline, Hinglish echo, both calls to action and every number work with JavaScript off', async ({
     browser,
   }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Know your floor before they name their price.',
+      'Know your floor. Name your price.',
     );
-    await expect(page.locator('h1 em')).toHaveText('before they name their price.');
-    await expect(page.locator('.promise')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Try the price ladder' }).first()).toHaveAttribute(
-      'href',
-      /app/,
-    );
+    await expect(page.locator('h1 em')).toHaveText('Name your price.');
+    await expect(page.locator('.hinglish')).toHaveText('Apna rate, apni baat.');
+    await expect(page.locator('.hinglish')).toHaveAttribute('lang', 'hi-Latn');
+    await expect(page.getByRole('link', { name: 'Start a deal' })).toHaveAttribute('href', /app/);
     await expect(page.getByRole('link', { name: 'See how it works' })).toHaveAttribute(
       'href',
       '#how',
     );
     for (const r of ladder.rungs) await expect(page.getByText(r.value).first()).toBeVisible();
-    await expect(page.locator('.poster')).toBeVisible();
+    // the floor section's final state is the static layout: offers resting on the line
+    for (const o of OFFERS) await expect(page.locator('.floor-offer', { hasText: o })).toBeVisible();
+    await expect(floor(page)).not.toHaveAttribute('data-motion', 'on');
     expect(await unlabelledNumbers(page)).toEqual([]);
     await ctx.close();
   });
 
-  test('every number is an engine output with a visible CALCULATION chip, labelled made up', async ({
+  test('every number is labelled: engine outputs as CALCULATION, the offers as FACT, made up', async ({
     page,
   }) => {
     await page.goto('/');
     expect(await unlabelledNumbers(page)).toEqual([]);
-    const card = await page.locator('.example-card [data-label] strong').allTextContents();
-    expect(card).toEqual([value('opening'), value('target'), value('floor')]);
+    const rungs = await page
+      .locator('.floor-stage [data-label="CALCULATION"] strong')
+      .allTextContents();
+    expect(rungs).toEqual([value('opening'), value('target'), value('floor')]);
+    await expect(page.locator('.floor-line-label')).toContainText(`Your floor ${value('floor')}`);
+    const offers = await page.locator('.floor-offer[data-label="FACT"] strong').allTextContents();
+    expect(offers).toEqual(OFFERS);
+    // every offer in the picture is below the floor it stops at
+    const rupees = (t: string) => Number(t.replace(/[^\d]/g, ''));
+    for (const o of offers) expect(rupees(o)).toBeLessThan(rupees(value('floor')));
+    await expect(floor(page)).toContainText('Example (made up)');
+    await expect(floor(page)).toContainText(
+      'Nothing goes below your floor, and every number is explained.',
+    );
     const story = await page.locator('.steps [data-label] strong').allTextContents();
     expect(story).toEqual([value('floor'), value('target'), value('opening')]);
-    for (const room of await page.locator('.card-room, .story .room').allTextContents())
-      expect(room).toContain(ladder.roomPct);
-    await expect(page.locator('.example-card')).toContainText('Example (made up)');
+    await expect(page.locator('.story .room')).toContainText(ladder.roomPct);
   });
 
   test('no claim the register forbids, and everything unbuilt says Planned', async ({ page }) => {
@@ -67,6 +83,8 @@ test.describe('showcase: text first and true copy', () => {
       /role[- ]play/i,
       /good (morning|afternoon|evening)/i,
       /\b(research|use cases|team)\b/i,
+      /creditworthy/i,
+      /testimonial|trusted by|\d[\d,]*\+? (users|freelancers)/i,
     ])
       expect(text, String(banned)).not.toMatch(banned);
     const pillar = page.locator('.pillar', { hasText: 'Practise before the call' });
@@ -95,108 +113,165 @@ test.describe('showcase: text first and true copy', () => {
     await expect(page.locator('#privacy')).toHaveCount(1);
   });
 
-  test('the full story is semantic HTML with a text alternative for the scene', async ({
-    page,
-  }) => {
+  test('the full story is semantic HTML: headings in order, one h1', async ({ page }) => {
     await page.goto('/');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText(
+      'Lowballs stop at your floor.',
+    );
     for (const name of ['Floor', 'Target', 'Opening'])
       await expect(
         page.getByRole('heading', { level: 3, name: new RegExp(`^${name}`) }),
       ).toBeVisible();
-    await expect(stage(page)).toHaveAttribute('aria-hidden', 'true');
-    await expect(page.locator('.stage-alt')).toContainText('slab of stone');
-    await expect(page.locator('.stage-alt')).toContainText('bar of warm light');
   });
 });
 
-test.describe('showcase: poster first, 3D only after the first interaction', () => {
-  test('the poster is the first frame and nothing 3D loads until the visitor acts', async ({
+test.describe('showcase: the hero phones', () => {
+  test('three real app screens, sized, labelled as sample data, alt text without numbers', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const imgs = page.locator('[data-phones] img');
+    await expect(imgs).toHaveCount(3);
+    const info = await imgs.evaluateAll((els) =>
+      els.map((e) => ({
+        src: e.getAttribute('src'),
+        srcset: e.getAttribute('srcset'),
+        loading: e.getAttribute('loading'),
+        w: Number(e.getAttribute('width')),
+        h: Number(e.getAttribute('height')),
+        alt: e.getAttribute('alt') ?? '',
+      })),
+    );
+    expect(info.map((i) => i.src)).toEqual([
+      '/product/app-reply-480.webp',
+      '/product/app-ladder-480.webp',
+      '/product/app-options-480.webp',
+    ]);
+    expect(info.map((i) => i.loading)).toEqual(['lazy', 'eager', 'lazy']);
+    for (const i of info) {
+      expect(i.srcset).toMatch(/480w, .+ 780w$/);
+      expect(i.w).toBeGreaterThan(0);
+      expect(i.h).toBeGreaterThan(0);
+      expect(i.alt.length).toBeGreaterThan(20);
+      expect(i.alt).not.toMatch(/[\d₹]/);
+    }
+    await expect(page.locator('[data-phones] .phones-note')).toContainText('Sample data');
+    await expect(page.locator('[data-phones] .phones-note')).toContainText('synthetic');
+    for (const f of ['ladder', 'reply', 'options'])
+      for (const size of ['', '-480']) {
+        const res = await page.request.get(`/product/app-${f}${size}.webp`);
+        expect(res.headers()['content-type']).toContain('image/webp');
+        expect((await res.body()).length, `${f}${size} under 80 KB`).toBeLessThan(80 * 1024);
+      }
+  });
+
+  test('parallax follows the scroll; the float pauses off screen; nothing is 3D', async ({
     browser,
   }) => {
-    const ctx = await browser.newContext();
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const rec = recordTransfers(ctx);
     const page = await ctx.newPage();
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(3000);
-    await expect(stage(page)).toHaveAttribute('data-hero', 'poster');
-    await expect(page.locator('.poster')).toBeVisible();
-    expect(await page.locator('.poster').evaluate((e) => getComputedStyle(e).opacity)).toBe('1');
-    await expect(page.locator('[data-stage] canvas')).toHaveCount(0);
-    expect(sceneRequests(rec.requests.map((r) => r.url()))).toEqual([]);
-    const before = await stage(page).boundingBox();
-
-    await page.mouse.wheel(0, 30); // first interaction
-    await expect(stage(page)).toHaveAttribute('data-hero', 'live', { timeout: 20_000 });
-    expect(sceneRequests(rec.requests.map((r) => r.url())).length).toBeGreaterThan(0);
-    await page.evaluate(() => scrollTo(0, 0));
-    await page.waitForTimeout(300);
-    expect(await stage(page).boundingBox(), 'the stage does not move or resize').toEqual(before);
+    const phones = page.locator('[data-phones]');
+    await expect(page.locator('.phone-front .phone-body')).toHaveCSS('animation-name', 'mb-float');
+    await page.mouse.wheel(0, 400);
+    await expect
+      .poll(() => phones.evaluate((e) => Number(e.style.getPropertyValue('--p'))))
+      .toBeGreaterThan(0);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect(phones).toHaveClass(/is-off/);
+    await expect(page.locator('.phone-front .phone-body')).toHaveCSS(
+      'animation-play-state',
+      'paused',
+    );
+    await page.waitForTimeout(500);
+    expect(await page.locator('canvas').count()).toBe(0);
+    expect(rec.requests.map((r) => r.url()).filter((u) => THREE_D.test(u))).toEqual([]);
     await ctx.close();
   });
+});
 
-  test('a key press is a first interaction too', async ({ browser }) => {
-    const ctx = await browser.newContext();
-    const rec = recordTransfers(ctx);
-    const page = await ctx.newPage();
-    await page.goto('/');
-    await page.waitForTimeout(1500);
-    expect(sceneRequests(rec.requests.map((r) => r.url()))).toEqual([]);
-    await page.keyboard.press('Tab');
-    await expect(stage(page)).toHaveAttribute('data-hero', 'live', { timeout: 20_000 });
-    await expect(page.locator('[data-stage] canvas')).toHaveAttribute('aria-hidden', 'true');
-    await ctx.close();
-  });
-
-  test('without WebGL: the poster stays, the same text shows, no 3D code is downloaded', async ({
-    browser,
+test.describe('showcase: the floor holds', () => {
+  test('offers fall, stop at the floor in every frame, stack, fade; rungs light; scrolling back undoes it', async ({
+    page,
   }) => {
-    const ctx = await browser.newContext();
-    await disableWebGL(ctx);
-    const rec = recordTransfers(ctx);
-    const page = await ctx.newPage();
     await page.goto('/');
-    await page.mouse.wheel(0, 2000);
-    await page.waitForTimeout(3000);
-    await expect(stage(page)).toHaveAttribute('data-hero', 'poster');
-    await expect(page.locator('[data-stage] canvas')).toHaveCount(0);
-    await expect(page.locator('.poster')).toBeVisible();
-    for (const r of ladder.rungs) await expect(page.getByText(r.value).first()).toBeAttached();
-    expect(sceneRequests(rec.requests.map((r) => r.url()))).toEqual([]);
-    await ctx.close();
-  });
-
-  test('a lost WebGL context brings the poster back', async ({ page }) => {
-    await page.goto('/');
-    await page.mouse.wheel(0, 30);
-    await expect(stage(page)).toHaveAttribute('data-hero', 'live', { timeout: 20_000 });
+    await expect(floor(page)).toHaveAttribute('data-motion', 'on');
+    // sample every frame: no card's bottom edge ever goes below the floor line
     await page.evaluate(() => {
-      const gl = document.querySelector('canvas')?.getContext('webgl2');
-      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+      const w = window as unknown as { __worst: number; __frames: number };
+      w.__worst = -Infinity;
+      w.__frames = 0;
+      const line = document.querySelector<HTMLElement>('[data-floor-line]')!;
+      const cards = [...document.querySelectorAll<HTMLElement>('[data-offer]')];
+      const tick = () => {
+        for (const c of cards) {
+          // the card's untilted box in the stage: its layout box moved by its translate
+          const m = new DOMMatrix(getComputedStyle(c).transform);
+          const bottom = c.offsetTop + c.offsetHeight + m.m42;
+          w.__worst = Math.max(w.__worst, bottom - line.offsetTop);
+        }
+        w.__frames++;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     });
-    await expect(stage(page)).toHaveAttribute('data-hero', 'poster');
-    await expect(page.locator('.poster')).toBeVisible();
+    for (let p = 0; p <= 1.0001; p += 0.05) {
+      await floorTo(page, p);
+      await page.waitForTimeout(80);
+    }
+    await expect(page.locator('[data-offer].is-down')).toHaveCount(3, { timeout: 5000 });
+    await expect(page.locator('[data-rung="target"]')).toHaveClass(/is-lit/);
+    await expect(page.locator('[data-rung="opening"]')).toHaveClass(/is-lit/);
+    const { worst, frames } = await page.evaluate(() => {
+      const w = window as unknown as { __worst: number; __frames: number };
+      return { worst: w.__worst, frames: w.__frames };
+    });
+    expect(frames).toBeGreaterThan(30);
+    expect(worst, 'a card crossed the floor line').toBeLessThanOrEqual(0.5);
+    await floorTo(page, 0);
+    await expect(page.locator('[data-offer].is-down')).toHaveCount(0, { timeout: 5000 });
+    await expect(page.locator('[data-rung].is-lit')).toHaveCount(0);
   });
 
-  test('reduced motion: never downloads 3D, even after scrolling; scroll stays native', async ({
+  test('reduced motion: the static composed layout, no motion anywhere, scroll stays native', async ({
     browser,
   }) => {
     const ctx = await browser.newContext({ reducedMotion: 'reduce' });
-    const rec = recordTransfers(ctx);
     const page = await ctx.newPage();
     await page.goto('/');
-    // Tab before the wheel: Tab focuses the skip link at the top, and focusing scrolls it into
-    // view, so a Tab after the wheel raced the wheel's scroll (scrollY 0 in 1 of 5 CI-mode runs)
     await page.keyboard.press('Tab');
     await page.mouse.wheel(0, 3000);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
-    await page.waitForTimeout(2500);
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
-    await expect(stage(page)).toHaveAttribute('data-hero', 'poster');
-    await expect(page.locator('[data-stage] canvas')).toHaveCount(0);
-    await expect(page.locator('.poster')).toBeVisible();
-    const urls = rec.requests.map((r) => r.url());
-    expect(urls.filter((u) => SCENE_CHUNK.test(u) || /HeroScene/.test(u))).toEqual([]);
+    await page.locator('[data-floor]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await expect(floor(page)).not.toHaveAttribute('data-motion', 'on');
+    for (const card of await page.locator('[data-offer]').all())
+      expect(await card.evaluate((e) => (e as HTMLElement).style.transform)).toBe('');
+    await expect(page.locator('.phone-front .phone-body')).toHaveCSS('animation-name', 'none');
+    expect(
+      await page.locator('[data-phones]').evaluate((e) => e.style.getPropertyValue('--p')),
+    ).toBe('');
+    for (const o of OFFERS) await expect(page.locator('.floor-offer', { hasText: o })).toBeVisible();
+    await ctx.close();
+  });
+
+  test('without WebGL: everything works the same (nothing needs it)', async ({ browser }) => {
+    const ctx = await browser.newContext();
+    await disableWebGL(ctx);
+    const errors: string[] = [];
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/');
+    await expect(floor(page)).toHaveAttribute('data-motion', 'on');
+    for (let p = 0; p <= 1.0001; p += 0.1) {
+      await floorTo(page, p);
+      await page.waitForTimeout(80);
+    }
+    await expect(page.locator('[data-offer].is-down')).toHaveCount(3, { timeout: 5000 });
+    for (const r of ladder.rungs) await expect(page.getByText(r.value).first()).toBeAttached();
+    expect(errors).toEqual([]);
     await ctx.close();
   });
 });
@@ -217,12 +292,12 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
           text: (el.innerText || el.getAttribute('aria-label') || '').trim(),
           ring: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2,
           onScreen: r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight,
-          inStage: Boolean(el.closest('[data-stage]')),
+          inStage: Boolean(el.closest('[data-phones], [data-floor]')),
         };
       });
       expect(info.ring, `focus ring on ${info.text}`).toBe(true);
       expect(info.onScreen, `${info.text} visible when focused`).toBe(true);
-      expect(info.inStage, 'nothing in the decorative stage takes focus').toBe(false);
+      expect(info.inStage, 'nothing in the pictures takes focus').toBe(false);
       order.push(info.text);
     }
     expect(order).toEqual([
@@ -231,7 +306,7 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
       'How it works',
       'Privacy',
       'Try it',
-      'Try the price ladder',
+      'Start a deal',
       'See how it works',
       'Try the price ladder', // the real app section
       'Try the price ladder', // how it works
@@ -259,7 +334,7 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
       360,
     );
     const touch = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-stage], [data-stage] *')].map(
+      [...document.querySelectorAll('[data-phones], [data-phones] *, [data-floor], [data-floor] *')].map(
         (e) => getComputedStyle(e).touchAction,
       ),
     );
@@ -277,7 +352,7 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
   });
 
   for (const width of [360, 1280])
-    test(`axe: no serious or critical violations at ${width} px, poster and live`, async ({
+    test(`axe: no serious or critical violations at ${width} px, at the top and with the floor settled`, async ({
       browser,
     }) => {
       const ctx = await browser.newContext({ viewport: { width, height: 800 } });
@@ -300,25 +375,25 @@ test.describe('showcase: keyboard, touch and accessibility', () => {
           .map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`);
       };
       expect(await check()).toEqual([]);
-      await page.mouse.wheel(0, 30);
-      await expect(stage(page)).toHaveAttribute('data-hero', 'live', { timeout: 20_000 });
-      await page.locator('.story .room').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(800);
+      for (let p = 0; p <= 1.0001; p += 0.1) {
+        await floorTo(page, p);
+        await page.waitForTimeout(80);
+      }
+      await expect(page.locator('[data-offer].is-down')).toHaveCount(3, { timeout: 5000 });
+      await page.waitForTimeout(800); // the settled cards' fade
       expect(await check()).toEqual([]);
       await ctx.close();
     });
 });
 
 test.describe('privacy', () => {
-  test('every request is same-origin and read-only, including the 3D scene', async ({
+  test('every request is same-origin and read-only, and nothing 3D is requested', async ({
     browser,
   }) => {
     const ctx = await browser.newContext();
     const rec = recordTransfers(ctx);
     const page = await ctx.newPage();
     await page.goto('/');
-    await page.mouse.wheel(0, 30);
-    await expect(stage(page)).toHaveAttribute('data-hero', 'live', { timeout: 20_000 });
     await page.mouse.wheel(0, 6000);
     await page.waitForTimeout(1500);
     const origin = new URL(page.url()).origin;
@@ -327,65 +402,25 @@ test.describe('privacy', () => {
       .filter((r) => !r.url.startsWith('data:') && !r.url.startsWith('blob:'))
       .filter((r) => new URL(r.url).origin !== origin || r.method !== 'GET');
     expect(foreign).toEqual([]);
-    expect(rec.requests.some((r) => SCENE_CHUNK.test(r.url()))).toBe(true);
+    expect(rec.requests.map((r) => r.url()).filter((u) => THREE_D.test(u))).toEqual([]);
     await ctx.close();
   });
 });
 
-test.describe('showcase: atmosphere, product shot, reveals', () => {
-  /** Counts WebGL draw calls, so a test can tell whether the scene is still rendering. */
-  const countDraws = (page: Page) =>
-    page.addInitScript(() => {
-      const w = window as unknown as { __draws: number };
-      w.__draws = 0;
-      for (const proto of [WebGLRenderingContext.prototype, WebGL2RenderingContext.prototype])
-        for (const name of ['drawArrays', 'drawElements'] as const) {
-          const original = proto[name] as (...a: unknown[]) => void;
-          (proto as unknown as Record<string, unknown>)[name] = function (
-            this: unknown,
-            ...a: unknown[]
-          ) {
-            w.__draws++;
-            return original.apply(this, a);
-          };
-        }
-    });
-  const draws = (page: Page) =>
-    page.evaluate(() => (window as unknown as { __draws: number }).__draws);
-
-  test('dust motes keep the scene drawing on screen, and drawing stops off screen', async ({
-    page,
-  }) => {
-    await countDraws(page);
-    await page.goto('/');
-    await hydrated(page);
-    await page.keyboard.press('Shift');
-    await expect(stage(page)).toHaveAttribute('data-hero', 'live', { timeout: 20_000 });
-    const a = await draws(page);
-    await page.waitForTimeout(1000);
-    expect(await draws(page), 'ambient frames while the stage is visible').toBeGreaterThan(a);
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    await page.waitForTimeout(1500); // the scroll ease settles
-    const b = await draws(page);
-    await page.waitForTimeout(1000);
-    expect(await draws(page), 'no frames once the stage is off screen').toBe(b);
-  });
-
-  test('the real app shot: same-origin, lazy, sized, captioned as made-up example data', async ({
+test.describe('showcase: product shot, icons, reveals', () => {
+  test('the real app shot: same-origin, lazy, sized, captioned as sample data', async ({
     page,
   }) => {
     await page.goto('/');
     const img = page.locator('.device img');
     await expect(img).toHaveAttribute('loading', 'lazy');
     await expect(img).toHaveAttribute('src', /^\/product\/.+\.webp$/);
+    await expect(img).toHaveAttribute('srcset', /480w, .+ 780w$/);
     expect(Number(await img.getAttribute('width'))).toBeGreaterThan(0);
     expect(Number(await img.getAttribute('height'))).toBeGreaterThan(0);
     await expect(page.locator('.device-wrap figcaption')).toHaveText(
-      'The real app (example data, made up)',
+      'The real app. Sample data',
     );
-    const res = await page.request.get('/product/app-ladder.webp');
-    expect(res.headers()['content-type']).toContain('image/webp');
-    expect((await res.body()).length, 'product shot under 80 KB').toBeLessThan(80 * 1024);
   });
 
   test('one icon set: four inline SVGs on a 24 px grid with one stroke weight', async ({

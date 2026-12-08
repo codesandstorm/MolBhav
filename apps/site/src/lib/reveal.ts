@@ -4,8 +4,7 @@
  * hidden unless this runs and motion is allowed, so without JavaScript, or with reduced
  * motion, every section is simply there.
  */
-import { clamp01 } from './choreography.ts';
-import { watchProgress } from './scroll-progress.ts';
+import { clamp01, watchProgress } from './scroll-progress.ts';
 
 /** 0 when the element's top reaches the bottom of the viewport, 1 when it is `span` × vh higher. */
 export const riseFrom = (top: number, vh: number, span = 0.75) =>
