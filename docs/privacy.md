@@ -37,7 +37,7 @@ The browser also sends what every web request carries: your IP address and stand
 
 ## The model provider: Cloudflare Workers AI
 
-The default provider is Cloudflare Workers AI, reached through the Worker's `AI` binding. It needs no API key. The model is `@cf/google/gemma-4-26b-a4b-it`; its model page marks it "Zero data retention". The Worker has interfaces for other providers, but they are not implemented and are not used.
+The default provider is Cloudflare Workers AI, reached through the Worker's `AI` binding. It needs no API key. The model is `@cf/ibm-granite/granite-4.0-h-micro`; its model page marks it "Zero data retention" (checked 2026-12-08). It replaced `@cf/google/gemma-4-26b-a4b-it`, which did not answer within the Worker's 8 s limit on the first live call. The Worker has interfaces for other providers, but they are not implemented and are not used.
 
 The passages below are quoted from Cloudflare's Workers AI data usage page, <https://developers.cloudflare.com/workers-ai/platform/data-usage/>. The page metadata says it was last modified on 2026-10-16. It was accessed on 2026-12-07.
 
