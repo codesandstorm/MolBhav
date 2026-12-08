@@ -8,15 +8,13 @@ import { amountsConfirmed, CLIENT_RESPONSES } from '@molbhav/thread';
 import { App } from '../src/App.tsx';
 import { deleteEverything } from '../src/storage.ts';
 import { exampleForm, toLadderInput } from '../src/form.ts';
-import { emptyPrefs } from '../src/reply.ts';
 import {
   buildPlaybook,
-  threadFromText,
   threadState,
   understand,
   understandingExplanations,
 } from '../src/flow/seams.ts';
-import { emailBody } from '../src/flow/standin-extract.ts';
+import { buildThread, fromText } from '../src/extract/build.ts';
 import { briefJson } from '../src/flow/draft-client.ts';
 
 // jsdom has no Worker: the test runs the same rules directly (the browser runs them in the Worker)
@@ -45,14 +43,18 @@ const toReview = async (text = CONVO) => {
   const view = render(<App />);
   fireEvent.click(screen.getByRole('button', { name: 'Add a client conversation' }));
   await screen.findByRole('heading', { name: 'Add the conversation' });
-  fireEvent.change(screen.getByLabelText('Paste the conversation'), { target: { value: text } });
-  fireEvent.click(screen.getByRole('button', { name: 'Read the conversation' }));
-  await screen.findByRole('heading', { name: 'Check what we found' });
+  fireEvent.change(screen.getByLabelText('Or paste the messages'), { target: { value: text } });
+  fireEvent.click(screen.getByRole('button', { name: 'Read messages' }));
+  await screen.findByRole('heading', { name: 'Check what was read' });
   return view;
+};
+const confirmAll = () => {
+  for (const b of screen.queryAllByRole('button', { name: 'Confirm' })) fireEvent.click(b);
 };
 const toUnderstand = async (text = CONVO) => {
   const view = await toReview(text);
-  fireEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+  confirmAll();
+  fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
   await screen.findByRole('heading', { name: 'What they’re saying' });
   await screen.findByText('In short');
   return view;
@@ -65,76 +67,30 @@ const toPlaybook = async (text = CONVO) => {
   return view;
 };
 
-describe('S1–S3: input, extracting, review', () => {
-  it('an empty box asks for the conversation and reads nothing', async () => {
-    render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add a client conversation' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Read the conversation' }));
-    expect(screen.getByRole('alert').textContent).toContain('Paste the conversation or add a file');
-    expect(screen.getByRole('heading', { name: 'Add the conversation' })).toBeTruthy();
-  });
-
-  it('splits speakers, marks amounts, and asks to confirm them', async () => {
+describe('S1–S3: T1’s input and review in the flow', () => {
+  it('S1 and S3 sit in the progress bar; a corrected amount reaches S4', async () => {
     const { container } = await toReview();
-    const msgs = container.querySelectorAll('.review-msg');
-    expect(msgs).toHaveLength(2);
-    expect(within(msgs[0] as HTMLElement).getByRole('radio', { name: 'Me' })).toHaveProperty(
-      'checked',
-      true,
-    );
-    expect(within(msgs[1] as HTMLElement).getByRole('radio', { name: 'Client' })).toHaveProperty(
-      'checked',
-      true,
-    );
-    const amounts = screen.getAllByLabelText('Amount in this message') as HTMLInputElement[];
-    expect(amounts.map((a) => a.value)).toEqual(['45,000', '40,000']);
-    expect(amounts[1]!.closest('[data-label]')?.getAttribute('data-label')).toBe('ESTIMATE');
-    fireEvent.change(amounts[1]!, { target: { value: '40 k' } });
-    expect(screen.getByText('Use whole rupees')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Confirm and continue' })).toHaveProperty(
-      'disabled',
-      true,
-    );
-    fireEvent.change(amounts[1]!, { target: { value: '41,000' } });
-    expect(amounts[1]!.closest('[data-label]')?.getAttribute('data-label')).toBe('USER DECISION');
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+    expect(container.querySelector('[aria-current="step"]')?.textContent).toContain('Review');
+    expect(screen.getByRole('button', { name: 'Continue' })).toHaveProperty('disabled', true);
+    const bubbles = container.querySelectorAll('.bubble');
+    const client = bubbles[bubbles.length - 1] as HTMLElement;
+    fireEvent.click(within(client).getByRole('button', { name: 'Correct it' }));
+    fireEvent.change(within(client).getByLabelText('The right amount, in rupees'), {
+      target: { value: '41,000' },
+    });
+    fireEvent.click(within(client).getByRole('button', { name: 'Save amount' }));
+    confirmAll();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     await screen.findByText('In short');
     expect(container.querySelector('[data-understand="amount"]')!.textContent).toContain('₹41,000');
   });
 
-  it('text with no speakers is one client message, flagged for checking', async () => {
-    await toReview('Can you do it for 30k?');
-    expect(screen.getByText('Please check who sent this.')).toBeTruthy();
-  });
-
-  it('with no client message the review cannot continue', async () => {
-    await toReview('Me: my price is 45k');
-    expect(screen.getByRole('button', { name: 'Confirm and continue' })).toHaveProperty(
-      'disabled',
-      true,
-    );
-    fireEvent.click(screen.getByRole('radio', { name: 'Client' }));
-    expect(screen.getByRole('button', { name: 'Confirm and continue' })).toHaveProperty(
-      'disabled',
-      false,
-    );
-  });
-
-  it('a screenshot shows the error state (OCR arrives with T1) and goes back to S1', async () => {
-    const { container } = render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Add a client conversation' }));
-    const file = new File([new Uint8Array([137, 80, 78, 71])], 'chat.png', { type: 'image/png' });
-    fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [file] } });
-    fireEvent.click(screen.getByRole('button', { name: 'Read the conversation' }));
-    await screen.findByText(/Reading screenshots is not available/);
-    fireEvent.click(screen.getByRole('button', { name: 'Back to add the conversation' }));
+  it('Back from the review returns to S1, and Back from S1 to the start', async () => {
+    await toReview();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     await screen.findByRole('heading', { name: 'Add the conversation' });
-  });
-
-  it('an email file is read in memory, without its headers or quoted lines', () => {
-    expect(emailBody('From: a@b.c\nSubject: x\n\nCan you do 40k?\n> old quoted 45k')).toBe(
-      'Can you do 40k?',
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await screen.findByRole('button', { name: 'Add a client conversation' });
   });
 });
 
@@ -275,7 +231,7 @@ describe('S7 draft and check', () => {
     await screen.findByText('Everything on this device was deleted.');
     fireEvent.click(screen.getByRole('button', { name: 'MolBhav' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Add a client conversation' }));
-    expect((screen.getByLabelText('Paste the conversation') as HTMLTextAreaElement).value).toBe('');
+    expect((screen.getByLabelText('Or paste the messages') as HTMLTextAreaElement).value).toBe('');
   });
 });
 
@@ -284,7 +240,7 @@ describe('stand-ins against the contract', () => {
   if (!ladder.ok) throw new Error('example ladder');
   const build = async (text: string) => {
     const { analyse } = await import('@molbhav/analyser');
-    const t = threadFromText(text);
+    const t = buildThread([fromText(text, 'paste', {})]);
     const thread = {
       messages: t.messages.map((m) => ({
         ...m,
@@ -301,9 +257,6 @@ describe('stand-ins against the contract', () => {
       thread,
       state: threadState(thread),
       understanding: u,
-      quoteSent: true,
-      currentQuote: 45000n,
-      prefs: emptyPrefs,
       understandingSet: understandingExplanations(u, a, false),
     });
   };

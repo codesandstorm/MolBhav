@@ -74,11 +74,11 @@ test('setup, ladder, the conversation flow and delete-all work under the CSP', a
 
   await page.getByRole('button', { name: 'MolBhav' }).click();
   await page.getByRole('button', { name: 'Add a client conversation' }).click();
-  await page.getByLabel('Paste the conversation').fill('Can you do it for 28k?');
-  await page.getByRole('radio', { name: 'Yes', exact: true }).check();
-  await page.getByRole('button', { name: 'Read the conversation' }).click();
-  await expect(page.getByLabel('Amount in this message')).toHaveValue('28,000');
-  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await page.getByLabel('Or paste the messages').fill('Can you do it for 28k?');
+  await page.getByRole('button', { name: 'Read messages' }).click();
+  await expect(page.getByRole('heading', { name: 'Check what was read' })).toBeVisible();
+  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByText('In short')).toBeVisible();
   await expect(page.locator('[data-understand="amount"]')).toContainText('₹28,000');
 

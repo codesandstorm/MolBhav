@@ -32,13 +32,19 @@ const toInput = async (page: Page) => {
 };
 const toReview = async (page: Page, text = CONVO) => {
   await toInput(page);
-  await page.getByLabel('Paste the conversation').fill(text);
-  await page.getByRole('button', { name: 'Read the conversation' }).click();
-  await expect(page.getByRole('heading', { name: 'Check what we found' })).toBeVisible();
+  await page.getByLabel('Or paste the messages').fill(text);
+  await page.getByRole('button', { name: 'Read messages' }).click();
+  await expect(page.getByRole('heading', { name: 'Check what was read' })).toBeVisible();
+};
+/** S3: confirm every amount the review asks about */
+const confirmAll = async (page: Page) => {
+  const confirm = page.getByRole('button', { name: 'Confirm', exact: true });
+  while ((await confirm.count()) > 0) await confirm.first().click();
 };
 const toUnderstand = async (page: Page, text = CONVO) => {
   await toReview(page, text);
-  await page.getByRole('button', { name: 'Confirm and continue' }).click();
+  await confirmAll(page);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByText('In short')).toBeVisible();
 };
 const toPlaybook = async (page: Page, text = CONVO) => {
@@ -54,10 +60,23 @@ const toDraft = async (page: Page) => {
   await page.getByRole('button', { name: 'Draft this reply', disabled: false }).first().click();
   await expect(page.getByRole('heading', { name: 'Draft your reply' })).toBeVisible();
 };
+/** a 1×1 PNG: enough to start S2's on-device reading */
 const screenshotFile = {
   name: 'chat.png',
   mimeType: 'image/png',
-  buffer: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+  buffer: Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+    'base64',
+  ),
+};
+/** S2 in progress: the OCR files are held back, so the reading state stays on screen */
+const toReading = async (page: Page) => {
+  await page.route('**/ocr/**', () => undefined);
+  await toInput(page);
+  await page.locator('input[type="file"]').setInputFiles(screenshotFile);
+  await page.getByRole('button', { name: 'Read messages' }).click();
+  await expect(page.getByText('Reading screenshot 1 of 1…')).toBeVisible();
+  await expect(page.getByText('Step 2 of 7')).toBeAttached();
 };
 
 test('keyboard only: S1 → S7, with the Why drawer and focus kept in view', async ({
@@ -69,14 +88,18 @@ test('keyboard only: S1 → S7, with the Why drawer and focus kept in view', asy
   await tabTo(page, 'Add a client conversation');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Add the conversation' })).toBeFocused();
-  await tabTo(page, 'Paste the conversation');
+  await tabTo(page, 'Or paste the messages');
   await page.keyboard.type('Me: my quote is 45k.');
   await page.keyboard.press('Enter');
   await page.keyboard.type('Rahul: Too high. Can you do 40k?');
-  await tabTo(page, 'Read the conversation');
+  await tabTo(page, 'Read messages');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Check what we found' })).toBeFocused();
-  await tabTo(page, 'Confirm and continue');
+  await expect(page.getByRole('heading', { name: 'Check what was read' })).toBeFocused();
+  for (let i = 0; i < 2; i++) {
+    await tabTo(page, 'Confirm');
+    await page.keyboard.press('Enter');
+  }
+  await tabTo(page, 'Continue');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'What they’re saying' })).toBeFocused();
   await expect(page.getByText('In short')).toBeVisible();
@@ -102,22 +125,25 @@ test('keyboard only: S1 → S7, with the Why drawer and focus kept in view', asy
 
 test('axe: every flow screen and state, no serious or critical issues', async ({ page }) => {
   test.setTimeout(600_000);
-  // S1: empty, then the empty error
+  // S1: empty, then a file it cannot read
   await toInput(page);
   expect(await seriousInEveryState(page)).toEqual([]);
-  await page.getByRole('button', { name: 'Read the conversation' }).click();
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'notes.pdf', mimeType: 'application/pdf', buffer: Buffer.from('x') });
   await expect(page.getByRole('alert')).toBeVisible();
   expect(await serious(page)).toEqual([]);
-  // S2: the error state (screenshot reading arrives with T1)
-  await page.getByLabel('Or add a file').setInputFiles(screenshotFile);
-  await page.getByRole('button', { name: 'Read the conversation' }).click();
-  await expect(page.getByText(/Reading screenshots is not available/)).toBeVisible();
+  // S2: reading a screenshot on the device
+  await toReading(page);
   expect(await seriousInEveryState(page)).toEqual([]);
+  await page.unroute('**/ocr/**');
   // S3: review, and an amount error
   await toReview(page);
   expect(await seriousInEveryState(page)).toEqual([]);
-  await page.getByLabel('Amount in this message').last().fill('40 k');
-  await expect(page.getByText('Use whole rupees')).toBeVisible();
+  await page.getByRole('button', { name: 'Correct it' }).last().click();
+  await page.getByLabel('The right amount, in rupees').fill('lots');
+  await page.getByRole('button', { name: 'Save amount' }).click();
+  await expect(page.getByText(/whole rupees/)).toBeVisible();
   expect(await serious(page)).toEqual([]);
   // S4: no ladder; low confidence; a pick
   await toUnderstand(page);
@@ -172,15 +198,18 @@ for (const width of [360, 768, 1280]) {
     await toInput(page);
     expect(await layoutProblems(page)).toEqual([]);
     await shot(page, 's1-input');
-    await page.getByLabel('Or add a file').setInputFiles(screenshotFile);
-    await page.getByRole('button', { name: 'Read the conversation' }).click();
-    await expect(page.getByText(/Reading screenshots is not available/)).toBeVisible();
+    await toReading(page);
     expect(await layoutProblems(page)).toEqual([]);
-    await shot(page, 's2-extracting-error');
+    await shot(page, 's2-extracting');
+    // Back while reading cancels: the late result never opens the review
+    await page.getByRole('button', { name: 'Back' }).click();
+    await expect(page.getByRole('button', { name: 'Add a client conversation' })).toBeVisible();
+    await page.unroute('**/ocr/**');
     await toReview(page);
     expect(await layoutProblems(page)).toEqual([]);
     await shot(page, 's3-review');
-    await page.getByRole('button', { name: 'Confirm and continue' }).click();
+    await confirmAll(page);
+    await page.getByRole('button', { name: 'Continue', exact: true }).click();
     await expect(page.getByText('In short')).toBeVisible();
     expect(await layoutProblems(page)).toEqual([]);
     await shot(page, 's4-understand');

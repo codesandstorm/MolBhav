@@ -104,22 +104,27 @@ describe('no unlabelled number can render (S7)', () => {
       'Kitne din lagenge?',
       'Okay, I can stretch to 38k if you finish by the 20th.',
     ]) {
-      fireEvent.change(screen.getByLabelText('Paste the conversation'), {
+      fireEvent.change(screen.getByLabelText('Or paste the messages'), {
         target: { value: text },
       });
-      fireEvent.click(screen.getByRole('button', { name: 'Read the conversation' }));
-      await screen.findByRole('heading', { name: 'Check what we found' });
+      fireEvent.click(screen.getByRole('button', { name: 'Read messages' }));
+      await screen.findByRole('heading', { name: 'Check what was read' });
       expect(unlabelledDigits(container)).toEqual([]);
-      const amount = screen.queryAllByLabelText('Amount in this message')[0];
-      if (amount) {
-        fireEvent.change(amount, { target: { value: '41,000' } });
+      const correct = screen.queryAllByRole('button', { name: 'Correct it' })[0];
+      if (correct) {
+        fireEvent.click(correct);
+        fireEvent.change(screen.getByLabelText('The right amount, in rupees'), {
+          target: { value: '41,000' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Save amount' }));
         expect(unlabelledDigits(container)).toEqual([]);
       }
-      fireEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+      for (const b of screen.queryAllByRole('button', { name: 'Confirm' })) fireEvent.click(b);
+      fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
       await screen.findByText('In short');
       expect(unlabelledDigits(container)).toEqual([]);
       fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-      await screen.findByRole('heading', { name: 'Check what we found' });
+      await screen.findByRole('heading', { name: 'Check what was read' });
       fireEvent.click(screen.getByRole('button', { name: 'Back' }));
       await screen.findByRole('heading', { name: 'Add the conversation' });
     }
@@ -156,12 +161,13 @@ describe('no unlabelled number can render (S7)', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add their conversation' }));
       let drafts = 0;
       {
-        fireEvent.change(screen.getByLabelText('Paste the conversation'), {
+        fireEvent.change(screen.getByLabelText('Or paste the messages'), {
           target: { value: text },
         });
-        fireEvent.click(screen.getByRole('button', { name: 'Read the conversation' }));
-        await screen.findByRole('heading', { name: 'Check what we found' });
-        fireEvent.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Read messages' }));
+        await screen.findByRole('heading', { name: 'Check what was read' });
+        for (const b of screen.queryAllByRole('button', { name: 'Confirm' })) fireEvent.click(b);
+        fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
         fireEvent.click(await screen.findByRole('button', { name: 'See my playbook' }));
         await screen.findByRole('heading', { name: 'Your playbook' });
         for (const d of container.querySelectorAll('details')) d.open = true;
@@ -212,7 +218,7 @@ describe('no unlabelled number can render (S7)', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Back to your playbook' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Back to what they’re saying' }));
         fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
-        await screen.findByRole('heading', { name: 'Check what we found' });
+        await screen.findByRole('heading', { name: 'Check what was read' });
         fireEvent.click(screen.getByRole('button', { name: 'Back' }));
         await screen.findByRole('heading', { name: 'Add the conversation' });
       }

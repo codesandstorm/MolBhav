@@ -19,11 +19,14 @@ export function Input({
   onIdentity,
   onDone,
   onBack,
+  onReading,
 }: {
   identity: Identity;
   onIdentity?: (id: Identity) => void;
   onDone: (r: ExtractResult) => void;
   onBack?: () => void;
+  /** told when reading (S2) starts and ends, for the flow's progress bar */
+  onReading?: (reading: boolean) => void;
 }) {
   const [files, setFiles] = useState<{ file: File; kind: FileKind }[]>([]);
   const [paste, setPaste] = useState('');
@@ -52,6 +55,7 @@ export function Input({
   const read = async () => {
     if (empty || pasteError) return;
     setBusy(true);
+    onReading?.(true);
     setFailed(false);
     try {
       const r = await extract({ files, paste, identity, hindi }, setStep);
@@ -60,6 +64,7 @@ export function Input({
       setFailed(true);
     } finally {
       setBusy(false);
+      onReading?.(false);
       setStep(null);
     }
   };

@@ -9,7 +9,7 @@ import {
   type OptionKind,
   type PlanOption,
 } from '@molbhav/planner';
-import type { Sender, Thread } from '@molbhav/thread';
+import type { Thread } from '@molbhav/thread';
 import { copy } from './copy.ts';
 import { emptyForm, errorField, exampleForm, toLadderInput, type DealForm } from './form.ts';
 import { Setup } from './screens/Setup.tsx';
@@ -28,7 +28,6 @@ import {
 } from './storage.ts';
 import {
   allowedForPlan,
-  currentQuote,
   emptyPrefs,
   ladderKey,
   templateText,
@@ -39,22 +38,20 @@ import {
 import { flow } from './flow/copy.ts';
 import { Stepper, type Step } from './flow/Stepper.tsx';
 import { WhyProvider } from './flow/ExplainDrawer.tsx';
-import { emptyInput, S1Input, type InputState } from './flow/S1Input.tsx';
-import { S2Extracting, type ExtractView } from './flow/S2Extracting.tsx';
-import { amountKey, grouped, rupeesText, S3Review, type AmountEdits } from './flow/S3Review.tsx';
+import { Input } from './extract/Input.tsx';
+import type { ExtractResult } from './extract/extract.ts';
+import { Review } from './extract/Review.tsx';
+import type { Identity } from './extract/sender.ts';
 import { S4Understand } from './flow/S4Understand.tsx';
 import { S5Playbook } from './flow/S5Playbook.tsx';
 import { Draft, type DraftChoices } from './flow/S7Draft.tsx';
 import {
   buildPlaybook,
-  extractFile,
-  isImage,
   latestClientMessage,
-  threadFromText,
+  quoteSentBefore,
   threadState,
   understand,
   understandingExplanations,
-  type ExtractResult,
   type ReadOverrides,
 } from './flow/seams.ts';
 
@@ -65,7 +62,6 @@ type Screen =
   | 'evidence'
   | 'settings'
   | 'input'
-  | 'extracting'
   | 'review'
   | 'understand'
   | 'playbook'
@@ -74,7 +70,6 @@ type Screen =
 /** where each flow screen sits in S1–S7 (S6 is the "Why this?" drawer) */
 const STEP: Partial<Record<Screen, Step>> = {
   input: 1,
-  extracting: 2,
   review: 3,
   understand: 4,
   playbook: 5,
@@ -98,9 +93,7 @@ interface DraftSession {
 const requestOf = (s: DraftSession): DraftRequest | null =>
   s.base === null ? null : withChoices(s.base, s.choices);
 
-const emptyExtract: ExtractView = { stage: 'reading', progress: null, error: null };
 const noOverrides: ReadOverrides = { move: null, objection: null };
-const tick = () => new Promise((r) => setTimeout(r, 0));
 
 export function App() {
   const [screen, setScreen] = useState<Screen>('welcome');
@@ -110,12 +103,11 @@ export function App() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [deals, setDeals] = useState<StoredDeal[]>([]);
   // The conversation and everything read from it live in memory only, never in storage.
-  const [input, setInput] = useState<InputState>(emptyInput);
+  const [identity, setIdentity] = useState<Identity>({});
   const [inputFrom, setInputFrom] = useState<Screen>('welcome');
-  const [extract, setExtract] = useState<ExtractView>(emptyExtract);
-  const abort = useRef<AbortController | null>(null);
+  /** S2: T1's Input is reading the conversation on this device */
+  const [reading, setReading] = useState(false);
   const [thread, setThread] = useState<Thread | null>(null);
-  const [edits, setEdits] = useState<AmountEdits>({});
   const [read, setRead] = useState<{
     status: 'reading' | 'done' | 'error';
     analysis: Analysis | null;
@@ -185,76 +177,18 @@ export function App() {
     setScreen('input');
   };
 
-  const startExtract = async () => {
-    abort.current?.abort();
-    const ac = new AbortController();
-    abort.current = ac;
-    setExtract(emptyExtract);
-    setScreen('extracting');
-    let r: ExtractResult;
-    if (input.file) {
-      r = await extractFile(
-        input.file,
-        (stage, progress) => {
-          if (!ac.signal.aborted) setExtract({ stage, progress, error: null });
-        },
-        ac.signal,
-      );
-    } else {
-      await tick();
-      if (ac.signal.aborted) return;
-      setExtract({ stage: 'splitting', progress: null, error: null });
-      await tick();
-      if (ac.signal.aborted) return;
-      setExtract({ stage: 'amounts', progress: null, error: null });
-      const t = threadFromText(input.text, 'paste');
-      r = t.messages.length === 0 ? { ok: false, reason: 'empty' } : { ok: true, thread: t };
-    }
-    if (ac.signal.aborted) return;
-    if (!r.ok) {
-      setExtract({ stage: 'reading', progress: null, error: r.reason });
-      return;
-    }
+  // T1's Input stays mounted while it reads; leaving it (Back) cancels: a late result is dropped
+  const onInputScreen = useRef(false);
+  useEffect(() => {
+    onInputScreen.current = screen === 'input';
+  }, [screen]);
+  const onRead = (r: ExtractResult) => {
+    if (!onInputScreen.current) return;
     setThread(r.thread);
-    setEdits({});
     setScreen('review');
   };
 
-  const cancelExtract = () => {
-    abort.current?.abort();
-    setScreen('input');
-  };
-
-  const setSender = (id: string, sender: Sender) =>
-    setThread((t) =>
-      t === null
-        ? t
-        : {
-            messages: t.messages.map((m) =>
-              m.id === id
-                ? { ...m, sender, senderGuess: { sender, confidence: 1, reason: 'user_toggle' } }
-                : m,
-            ),
-          },
-    );
-
-  const confirmReview = () => {
-    if (!thread) return;
-    const confirmed: Thread = {
-      messages: thread.messages.map((m) => ({
-        ...m,
-        amounts: m.amounts.map((a, i) => {
-          const v = rupeesText(edits[amountKey(m, i)] ?? grouped(a.rupees ?? ''));
-          if (v === undefined) return a;
-          return {
-            ...a,
-            rupees: v,
-            rupeesHigh: v === a.rupees ? a.rupeesHigh : null,
-            confirmed: v !== null,
-          };
-        }),
-      })),
-    };
+  const confirmReview = (confirmed: Thread) => {
     setThread(confirmed);
     setOverridesState(noOverrides);
     setDraft(null);
@@ -266,9 +200,7 @@ export function App() {
       return;
     }
     // the message goes to the analyser Worker on this device, never over the network
-    analyseMessage(latest.text, {
-      quoteSent: input.quoteSent === 'unknown' ? null : input.quoteSent === 'yes',
-    })
+    analyseMessage(latest.text, { quoteSent: quoteSentBefore(confirmed, latest.id) })
       .then((analysis) => setRead({ status: 'done', analysis }))
       .catch(() => setRead({ status: 'error', analysis: null }));
   };
@@ -287,10 +219,10 @@ export function App() {
             understanding,
             read.analysis,
             overrides.objection !== null,
-            input.quoteSent === 'unknown' ? null : input.quoteSent === 'yes',
+            thread ? quoteSentBefore(thread, understanding.messageId) : null,
           )
         : {},
-    [understanding, read.analysis, overrides.objection, input.quoteSent],
+    [understanding, read.analysis, overrides.objection, thread],
   );
   const built = useMemo(() => {
     if (!result || !thread || !understanding) return null;
@@ -300,12 +232,9 @@ export function App() {
       thread,
       state: threadState(thread),
       understanding,
-      quoteSent: input.quoteSent === 'unknown' ? null : input.quoteSent === 'yes',
-      currentQuote: currentQuote(result),
-      prefs,
       understandingSet,
     });
-  }, [result, form, thread, understanding, input.quoteSent, prefs, understandingSet]);
+  }, [result, form, thread, understanding, understandingSet]);
   const whySet = built?.playbook.explanations ?? understandingSet;
 
   // S7: save the reply with the deal on every change (IndexedDB, this device only). The reply
@@ -436,7 +365,7 @@ export function App() {
     setScreen('setup');
   };
 
-  const step = STEP[screen];
+  const step = screen === 'input' && reading ? 2 : STEP[screen];
   const backFromDraft =
     draft?.from === 'playbook' && built ? 'playbook' : result ? 'ladder' : 'welcome';
 
@@ -482,28 +411,19 @@ export function App() {
           <Evidence claims={claimsFor(form, result)} onClose={() => setScreen('ladder')} />
         )}
         {screen === 'input' && (
-          <S1Input
-            state={input}
-            set={(p) => setInput((x) => ({ ...x, ...p }))}
-            onRead={() => void startExtract()}
+          <Input
+            identity={identity}
+            onIdentity={setIdentity}
+            onReading={setReading}
+            onDone={onRead}
             onBack={() => setScreen(inputFrom === 'ladder' && result ? 'ladder' : 'welcome')}
           />
         )}
-        {screen === 'extracting' && (
-          <S2Extracting
-            view={extract}
-            screenshot={input.file !== null && isImage(input.file)}
-            onCancel={cancelExtract}
-            onRetry={() => setScreen('input')}
-          />
-        )}
         {screen === 'review' && thread && (
-          <S3Review
+          <Review
             thread={thread}
-            edits={edits}
-            setEdit={(k, v) => setEdits((e) => ({ ...e, [k]: v }))}
-            setSender={setSender}
-            onConfirm={confirmReview}
+            onChange={setThread}
+            onContinue={confirmReview}
             onBack={() => setScreen('input')}
           />
         )}
@@ -552,15 +472,13 @@ export function App() {
         {screen === 'settings' && (
           <Settings
             onDeleted={async () => {
-              abort.current?.abort();
               await deleteEverything();
               setDeals([]);
               setResult(null);
               setForm(emptyForm);
               setDeal(null);
-              setInput(emptyInput);
+              setIdentity({});
               setThread(null);
-              setEdits({});
               setRead({ status: 'reading', analysis: null });
               setOverridesState(noOverrides);
               setPrefsState(emptyPrefs);
