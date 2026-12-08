@@ -970,6 +970,21 @@ h1 em {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
     gap: var(--mb-space-6);
   }
+  /* without the sticky phone (no motion, or a tablet): each step's screen beside its text */
+  .how-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 12rem;
+    grid-template-rows: auto 1fr;
+    column-gap: var(--mb-space-7);
+    align-items: start;
+    max-width: 48rem;
+  }
+  .how-shot {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 100%;
+    margin: 0;
+  }
   .foot-inner {
     grid-template-columns: 1fr auto;
     align-items: start;
@@ -1025,6 +1040,7 @@ h1 em {
   }
   /* each step's text sits level with the sticky phone's middle as it passes */
   [data-motion='on'] .how-step {
+    display: block;
     min-height: 60svh;
     padding-top: 22svh;
   }
