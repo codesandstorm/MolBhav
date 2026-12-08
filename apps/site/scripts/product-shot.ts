@@ -1,7 +1,8 @@
 /**
- * The showcase's product shots: three real app screens at phone size, all on the app's own
- * made-up example deal. ladder: the price ladder. review: S3, T1's synthetic chat screenshot
- * as the app's own OCR read it. playbook: S5, the playbook for that conversation. Writes
+ * The showcase's product shots: four real app screens at phone size, on the app's own made-up
+ * example deal and T1's synthetic chat screenshot. input: S1 with the chat added. review: S3,
+ * the chat as the app's own OCR read it. understand: S4, their offer in plain words.
+ * playbook: S5, the playbook for that conversation. Writes
  * public/product/app-<id>.webp and the manifest src/lib/product-shot.json (size, screen, the
  * fixture used and a hash of each screen's source files).
  * Not part of the site build. Re-run it whenever one of those app screens changes:
@@ -94,12 +95,12 @@ try {
   await page.goto(APP);
   await page.getByRole('button', { name: 'Try an example deal' }).click();
   await page.getByRole('heading', { name: 'Your price ladder' }).waitFor();
-  await settle();
-  pngs.ladder = await page.screenshot({ type: 'png' });
 
   await page.getByRole('button', { name: 'MolBhav' }).click();
   await page.getByRole('button', { name: 'Add a client conversation' }).click();
   await page.locator('input[type=file]').first().setInputFiles(fixtureImage());
+  await settle();
+  pngs.input = await page.screenshot({ type: 'png' });
   await page.getByRole('button', { name: 'Read messages' }).click();
   await page.getByRole('heading', { name: 'Check what was read' }).waitFor({ timeout: 90_000 });
   await settle();
@@ -109,6 +110,9 @@ try {
   while ((await confirm.count()) > 0) await confirm.first().click();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByText('In short').waitFor();
+  await page.evaluate(() => scrollTo(0, 0));
+  await settle();
+  pngs.understand = await page.screenshot({ type: 'png' });
   await page.getByRole('button', { name: 'See my playbook' }).click();
   await page.getByRole('heading', { name: 'Your playbook' }).waitFor();
   await page.evaluate(() => scrollTo(0, 0));
@@ -131,7 +135,7 @@ try {
       small: `/product/app-${id}-${SMALL}.webp`,
       width: w / 2,
       height: h / 2,
-      fixture: id === 'ladder' ? null : REVIEW_FIXTURE,
+      fixture: REVIEW_FIXTURE,
       sourceSha256: shotSourceHash(id),
     });
     console.log(

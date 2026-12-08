@@ -3,8 +3,8 @@
  * Serve the build first, then:
  *   node scripts/serve.mjs 4190
  *   node scripts/visual-shots.ts http://localhost:4190
- * JPEG at quality 78. Each width gets the hero, THE FLOOR HOLDS mid-fall and settled, and the
- * same section with reduced motion (the static layout).
+ * JPEG at quality 78, at 360, 768 and 1280 px: every section of the landing, THE FLOOR HOLDS
+ * mid-fall and settled, and the whole set again with reduced motion (the static layout).
  */
 import { chromium, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
@@ -21,9 +21,22 @@ const floorAt = async (page: Page, p: number) => {
   }, p);
 };
 
+/** Puts a section's top just under the sticky bar (or its middle, for tall ones). */
+const at = async (page: Page, sel: string, offset = 64) => {
+  await page.evaluate(
+    ([sel, offset]) => {
+      const s = document.querySelector<HTMLElement>(sel as string)!;
+      scrollTo(0, s.getBoundingClientRect().top + scrollY - (offset as number));
+    },
+    [sel, offset] as const,
+  );
+  await page.waitForTimeout(900);
+};
+
 const browser = await chromium.launch(process.env.CI ? {} : { channel: 'msedge' });
 for (const [w, h] of [
   [360, 740],
+  [768, 1024],
   [1280, 800],
 ] as const) {
   for (const reduced of [false, true]) {
@@ -37,16 +50,25 @@ for (const [w, h] of [
     await page.waitForLoadState('networkidle');
     await page.evaluate(() => document.fonts.ready);
     const shot = (name: string) =>
-      page.screenshot({ path: join(out, `${name}-${w}.jpg`), type: 'jpeg', quality: 78 });
+      page.screenshot({
+        path: join(out, `${name}${reduced ? '-reduced-motion' : ''}-${w}.jpg`),
+        type: 'jpeg',
+        quality: 78,
+      });
+    await page.waitForTimeout(600);
+    await shot('hero');
+    if (w === 360) {
+      await at(page, '[data-phones]', 24);
+      await shot('hero-phones');
+    }
+    // the story half lit (all lit under reduced motion)
+    await page.evaluate(() => {
+      const s = document.querySelector<HTMLElement>('[data-story]')!;
+      scrollTo(0, s.getBoundingClientRect().top + scrollY - innerHeight * 0.4);
+    });
+    await page.waitForTimeout(700);
+    await shot('story');
     if (!reduced) {
-      await shot('hero');
-      if (w === 360) {
-        await page.evaluate(() =>
-          scrollTo(0, document.querySelector<HTMLElement>('[data-phones]')!.offsetTop - 24),
-        );
-        await page.waitForTimeout(600);
-        await shot('hero-phones');
-      }
       // walk in, so each card is released by the scroll, then catch one mid-fall
       for (const p of [0.05, 0.12, 0.2, 0.3, 0.38]) {
         await floorAt(page, p);
@@ -58,9 +80,23 @@ for (const [w, h] of [
       await page.waitForTimeout(1800);
       await shot('floor-settled');
     } else {
-      await page.locator('[data-floor]').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
-      await shot('floor-reduced-motion');
+      await at(page, '[data-floor]');
+      await shot('floor');
+    }
+    // how it works: the second step in the middle of the screen
+    await page.evaluate(() => {
+      const h3 = document.querySelectorAll<HTMLElement>('[data-step] h3')[1]!;
+      scrollTo(0, h3.getBoundingClientRect().top + scrollY - innerHeight / 2);
+    });
+    await page.waitForTimeout(900);
+    await shot('how');
+    for (const [name, sel] of [
+      ['tiles', '.features'],
+      ['trust', '.trust'],
+      ['final', '.final'],
+    ] as const) {
+      await at(page, sel);
+      await shot(name);
     }
     await ctx.close();
   }

@@ -1,13 +1,13 @@
 {
   "shots": [
     {
-      "id": "ladder",
-      "src": "/product/app-ladder.webp",
-      "small": "/product/app-ladder-480.webp",
+      "id": "input",
+      "src": "/product/app-input.webp",
+      "small": "/product/app-input-480.webp",
       "width": 390,
       "height": 760,
-      "fixture": null,
-      "sourceSha256": "b45f79e96fb8dcb42b96a116e93e946892baa7c9cc554ffb819f8311c305361a"
+      "fixture": "chat-02-k-hinglish",
+      "sourceSha256": "9a57267bdf17b0af9eb09f30a583b85c316f01ca9032666aa159e34dbf3d96d2"
     },
     {
       "id": "review",
@@ -17,6 +17,15 @@
       "height": 760,
       "fixture": "chat-02-k-hinglish",
       "sourceSha256": "ed3cd13222f366db0647ccedf98e9715d8f9cb942f416b9e65e716b548086897"
+    },
+    {
+      "id": "understand",
+      "src": "/product/app-understand.webp",
+      "small": "/product/app-understand-480.webp",
+      "width": 390,
+      "height": 760,
+      "fixture": "chat-02-k-hinglish",
+      "sourceSha256": "dc63e15e5ca7aa8c749626c812e04eb0ae2d361f2a013edcd69c0d6b0bb983e2"
     },
     {
       "id": "playbook",

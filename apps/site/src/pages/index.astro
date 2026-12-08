@@ -1,95 +1,110 @@
 ---
 /**
- * The showcase (T8, docs/design/VISUAL_DIRECTION.md). Plain HTML carries the whole story and
- * every number in its final, static layout; motion (floating phones, THE FLOOR HOLDS) is a
- * layer on top, added only when motion is allowed. Copy: docs/product/08_experience_and_brand.md §7;
- * claims: 11_claims_register.md C1, C2, S1, T4. Anything not built yet says "Planned".
+ * The showcase (T8): docs/design/DESIGN.md, built on VISUAL_DIRECTION.md, checked against the
+ * "How MolBhav differs" list in REFERENCE_NOTES.md. Plain HTML carries the whole story and every
+ * number in its final, static layout; motion is a layer on top, added only when motion is
+ * allowed. Every rupee value comes from @molbhav/engine at build time (lib/example.ts) and sits
+ * in a labelled element. Claims: docs/privacy.md and 11_claims_register.md.
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/600.css';
 import '@fontsource-variable/fraunces/wght.css';
 import '@fontsource-variable/fraunces/wght-italic.css';
 import '@molbhav/tokens/tokens.css';
 import '../styles/site.css';
-import Icon from '../components/Icon.astro';
+import Illustration from '../components/Illustration.astro';
 import Phone from '../components/Phone.astro';
 import manifest from '../lib/product-shot.json';
-import { heroLadder } from '../lib/example.ts';
-import { formatINR } from '@molbhav/engine';
+import { exampleOffers, heroLadder } from '../lib/example.ts';
 
 const appUrl = import.meta.env.PUBLIC_APP_URL ?? '/app/';
+const privacyUrl = 'https://github.com/codesandstorm/MolBhav/blob/main/docs/privacy.md';
 const ladder = heroLadder();
-const shot = (id: string) => manifest.shots.find((s) => s.id === id)!;
-// the client's lowball offers in the example: made-up inputs, shown as offers
-const offers = [35000n, 30000n, 25000n].map(formatINR);
 const byId = Object.fromEntries(ladder.rungs.map((r) => [r.id, r]));
-const roomLine = ladder.noRoom
-  ? 'No room at this price: the opening and target are the same.'
-  : `From the opening you can come down up to ${ladder.roomPct} and still reach the target.`;
+const offers = exampleOffers();
+const shot = (id: string) => manifest.shots.find((s) => s.id === id)!;
 
-const steps = {
-  floor: {
-    title: 'Floor',
-    tagline: 'Don’t go below this.',
-    caption:
-      'The lowest price that still pays what you need to earn for the days this work takes, plus its costs.',
-  },
-  target: {
-    title: 'Target',
-    tagline: 'What you aim for.',
-    caption:
-      'Your floor plus a margin. This is the price you hope to settle at, with its working shown.',
-  },
-  opening: {
-    title: 'Opening',
-    tagline: 'Where you start.',
-    caption:
-      'Your target plus room for one or two concessions that still land on target. Say this number first.',
-  },
-} as const;
+// the owner's hero video, used only when both files are there (DESIGN.md §5.1)
+const media = join(process.cwd(), 'public', 'media');
+const hasVideo = existsSync(join(media, 'hero.mp4')) && existsSync(join(media, 'hero-poster.webp'));
 
-const pillars = [
+const story =
+  'Most freelancers name a number and hope. The client pushes back, the number slips, and the work stays exactly the same. MolBhav starts from your floor: the lowest price that still pays for your days and your costs. Below it, you hold or walk away. Above it, every rupee is yours to argue for.'.split(
+    ' ',
+  );
+
+const steps = [
   {
-    icon: 'exact',
-    title: 'Exact numbers',
-    text: 'Money is worked in whole rupees with exact arithmetic, by an engine checked against hand-worked examples.',
-    planned: false,
+    id: 'input',
+    title: 'Add the chat',
+    text: 'Drop in screenshots of the chat or the emails, or paste the messages. They are read on your phone and never leave it.',
+    alt: 'The app’s first step: a sample chat screenshot added, ready to be read on the device.',
   },
   {
-    icon: 'label',
-    title: 'Every claim labelled',
-    text: 'Every number shows its working and a label: a calculation, your own decision, or a suggestion you can change.',
-    planned: false,
+    id: 'review',
+    title: 'Check the amounts',
+    text: 'MolBhav marks every amount it found. You confirm or correct each one before anything is worked out.',
+    alt: 'The app’s review step: the sample chat as it was read, with each amount waiting to be confirmed.',
   },
   {
-    icon: 'device',
-    title: 'Private on your device',
-    text: 'Your deals stay on this device. Nothing you type is sent to us.',
-    planned: false,
+    id: 'understand',
+    title: 'Understand their offer',
+    text: 'Their latest message in plain words: what they are doing, why, and their number, each with its label.',
+    alt: 'The app’s understand step: what the client is doing, their reason and their number, each labelled.',
   },
   {
-    icon: 'practise',
-    title: 'Practise before the call',
-    text: 'Rehearse the price talk against a client who pushes back, before the real one.',
-    planned: true,
+    id: 'playbook',
+    title: 'Get your playbook',
+    text: 'Ways to reply from your own price ladder, and what to do next if they accept, push back or go quiet.',
+    alt: 'The app’s playbook: your position against your ladder and the ways to reply, every number labelled.',
   },
 ] as const;
 
-const how = [
+const tiles = [
   {
-    title: 'Prepare',
-    text: 'Enter the days the work takes, what you need to earn and your costs. Get your floor, target and opening, with the working shown.',
-    planned: false,
+    id: 'read',
+    title: 'Read the chat',
+    text: 'Screenshots are read on your phone by on-device text recognition. You confirm every amount it finds.',
   },
   {
-    title: 'Practise',
-    text: 'Paste your client’s reply and rehearse a counter that trades instead of caves.',
-    planned: true,
+    id: 'floor',
+    title: 'Find your floor',
+    text: 'Your days, the money you need and your costs give a floor, a target and an opening, with the working shown.',
   },
   {
-    title: 'Debrief',
-    text: 'After the deal, see what you gave away and what you got for it.',
-    planned: true,
+    id: 'plan',
+    title: 'Plan the reply',
+    text: 'A playbook for what they just said: hold, trade or step, and what to do if they push back.',
+  },
+  {
+    id: 'side',
+    title: 'See their side',
+    text: 'What they are likely doing and why, in plain words, with how sure the rules are.',
+  },
+] as const;
+
+const trust = [
+  {
+    claim: 'The client’s chat is read on your device',
+    how: 'Screenshots, emails and pasted messages are read by the app on your phone. They are never logged, stored or sent.',
+  },
+  {
+    claim: 'Only a structured brief is ever sent, and only if you opt in',
+    how: 'One optional step, Improve wording with AI, sends a short brief: the kind of reply you chose, a few fixed tags such as tone and language, and that reply’s confirmed numbers. Never the client’s message, never your floor, never free text. You see the exact brief first.',
+  },
+  {
+    claim: 'No accounts',
+    how: 'There is nothing to sign up for. Your deals stay in this browser’s storage, and one button in Settings and privacy deletes them.',
+  },
+  {
+    claim: 'Your numbers, checked',
+    how: 'A reworded draft must carry exactly your confirmed numbers and no others. If it does not, MolBhav shows its own template instead.',
+  },
+  {
+    claim: 'MolBhav never contacts your client',
+    how: 'You copy the reply and send it yourself, when you are ready.',
   },
 ] as const;
 ---
@@ -101,10 +116,10 @@ const how = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="MolBhav calculates your floor, target and opening price from your own costs and hours, before the price talk."
+      content="MolBhav reads the client’s chat on your phone, works out your floor from your own costs and plans your reply. Know your floor. Name your price."
     />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0F0D0E" />
+    <meta name="theme-color" content="#060B0A" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <title>MolBhav: know your floor, name your price</title>
   </head>
@@ -127,37 +142,59 @@ const how = [
     <main id="main" tabindex="-1">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow">Price-talk prep for freelancers in India</p>
+          <p class="kicker">Price-talk prep for freelancers in India</p>
           <h1 id="hero-title"><span class="h1-line">Know your floor.</span> <em>Name your price.</em></h1>
           <p class="hinglish" lang="hi-Latn">Apna rate, apni baat.</p>
           <p class="promise">
-            Your floor, target and opening are calculated from your own inputs. Every number shows
-            its working.
+            Add the client’s chat. MolBhav reads it on your phone, finds their number and plans your
+            reply from a floor worked out from your own costs.
           </p>
           <div class="ctas">
             <a class="button button-primary" href={appUrl}>
               Start a deal <span class="arrow" aria-hidden="true"></span>
             </a>
-            <a class="button button-secondary" href="#how">See how it works</a>
+            <a class="text-link" href="#how">See how it works</a>
           </div>
         </div>
-        <div class="phones" data-phones>
-          <Phone
-            shot={shot('review')}
-            place="left"
-            alt="The app’s review screen: a sample chat screenshot in Hinglish, read on the phone, each amount waiting to be confirmed."
-          />
-          <Phone
-            shot={shot('ladder')}
-            place="front"
-            eager
-            alt="The app’s price ladder screen for a sample deal: opening, target and floor, each with its calculation label."
-          />
-          <Phone
-            shot={shot('playbook')}
-            place="right"
-            alt="The app’s playbook for that chat: their price is below your floor, with your position and every number labelled."
-          />
+        <div class="hero-visual">
+          {
+            hasVideo ? (
+              <video
+                class="hero-bg hero-video"
+                data-video
+                muted
+                loop
+                playsinline
+                preload="none"
+                poster="/media/hero-poster.webp"
+                aria-hidden="true"
+                tabindex="-1"
+              >
+                <source src="/media/hero.mp4" type="video/mp4" />
+              </video>
+            ) : (
+              <canvas class="hero-bg hero-dust" data-dust aria-hidden="true" />
+            )
+          }
+          <div class="hero-floor" aria-hidden="true"></div>
+          <div class="phones" data-phones>
+            <Phone
+              shot={shot('review')}
+              place="left"
+              alt="The app’s review screen: a sample client chat in Hinglish, read on the phone, each amount waiting to be confirmed."
+            />
+            <Phone
+              shot={shot('understand')}
+              place="front"
+              eager
+              alt="The app’s understand screen: the client’s offer pulled out of the chat, with what they are doing and their number, each labelled."
+            />
+            <Phone
+              shot={shot('playbook')}
+              place="right"
+              alt="The app’s playbook for that chat: their price against your floor, and your position, every number labelled."
+            />
+          </div>
           <p class="phones-note">
             <span class="example-tag">Sample data</span> Real app screens. The deal is made up and
             the chat is a synthetic test screenshot.
@@ -165,11 +202,24 @@ const how = [
         </div>
       </section>
 
+      <section class="story" aria-labelledby="story-title" data-story>
+        <h2 class="kicker" id="story-title">Why a floor</h2>
+        <p class="story-text">
+          {
+            story.map((w) => (
+              <>
+                <span class="w">{w}</span>{' '}
+              </>
+            ))
+          }
+        </p>
+      </section>
+
       <section class="floor" aria-labelledby="floor-title" data-floor>
         <div class="floor-sticky">
           <div class="floor-copy">
             <p class="kicker">The floor holds</p>
-            <h2 id="floor-title">Lowballs stop <em>at your floor.</em></h2>
+            <h2 id="floor-title">Let the offers fall. <em>Your floor holds.</em></h2>
             <p class="floor-caption">
               Nothing goes below your floor, and every number is explained.
             </p>
@@ -194,13 +244,20 @@ const how = [
                 <span class="chip">CALCULATION</span>
               </p>
             </div>
-            <ul class="floor-offers" aria-label="Their offers, stopped at your floor">
+            <ul class="floor-offers" aria-label="Their offers against your floor">
               {
                 offers.map((o, i) => (
-                  <li class={`floor-offer floor-offer-${i}`} data-offer data-label="FACT">
+                  <li
+                    class={`floor-offer floor-offer-${i} ${o.below ? 'is-below' : 'is-above'}`}
+                    data-offer
+                    data-label="FACT"
+                  >
                     <span class="floor-offer-label">Their offer</span>
-                    <strong class="floor-offer-value">{o}</strong>
+                    <strong class="floor-offer-value">{o.value}</strong>
                     <span class="chip">FACT</span>
+                    <span class="floor-offer-note">
+                      {o.below ? 'Stops at your floor' : 'Above your floor: worth a counter'}
+                    </span>
                   </li>
                 ))
               }
@@ -209,133 +266,109 @@ const how = [
         </div>
       </section>
 
-      <div class="journey">
-        <section class="story" aria-labelledby="story-title">
-          <h2 id="story-title">How a ladder is built</h2>
-          <p class="lede">
-            A made-up website project: a monthly need, the days the work takes and its costs. The
-            numbers are calculated by the same engine the app uses.
-          </p>
-          <ol class="steps">
+      <section class="how" id="how" aria-labelledby="how-title" data-how>
+        <p class="kicker">Four steps</p>
+        <h2 id="how-title">How it <em>works</em></h2>
+        <div class="how-grid">
+          <div class="how-phone" aria-hidden="true">
+            <div class="phone-body how-screen">
+              <div class="how-window">
+              <div class="how-strip" data-how-strip>
+                {
+                  steps.map((s) => (
+                    <img
+                      src={shot(s.id).small}
+                      srcset={`${shot(s.id).small} 480w, ${shot(s.id).src} 780w`}
+                      sizes="17rem"
+                      width={shot(s.id).width}
+                      height={shot(s.id).height}
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                    />
+                  ))
+                }
+              </div>
+              </div>
+            </div>
+          </div>
+          <ol class="how-steps">
             {
-              (['floor', 'target', 'opening'] as const).map((id) => (
-                <li class={`step step-${id}`} aria-labelledby={`step-${id}`}>
-                  <h3 id={`step-${id}`}>
-                    {steps[id].title} <span class="tagline">{steps[id].tagline}</span>
-                  </h3>
-                  <p>{steps[id].caption}</p>
-                  <p class="value" data-label="CALCULATION">
-                    <strong>{byId[id]?.value}</strong> <span class="chip">CALCULATION</span>
-                  </p>
+              steps.map((s) => (
+                <li class="how-step" data-step>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                  <figure class="how-shot">
+                    <div class="phone-body">
+                      <img
+                        src={shot(s.id).small}
+                        width={shot(s.id).width}
+                        height={shot(s.id).height}
+                        loading="lazy"
+                        decoding="async"
+                        alt={s.alt}
+                      />
+                    </div>
+                  </figure>
                 </li>
               ))
             }
           </ol>
-          <p class="room" data-label="CALCULATION">
-            {roomLine} <span class="chip">CALCULATION</span>
-          </p>
-          <p class="note">Calculated from made-up inputs. This is not a market rate.</p>
-        </section>
-      </div>
-
-      <section class="section product" aria-labelledby="product-title" data-reveal>
-        <div class="product-copy">
-          <p class="kicker">The app</p>
-          <h2 id="product-title">The same ladder, <em>in your hands</em></h2>
-          <p class="lede">
-            Enter your own days, needs and costs. The app works out your floor, target and opening,
-            and shows the working behind each one.
-          </p>
-          <a class="button button-primary" href={appUrl}>
-            Try the price ladder <span class="arrow" aria-hidden="true"></span>
-          </a>
         </div>
-        <figure class="device-wrap">
-          <div class="device glass" data-rise>
-            <img
-              src={shot('ladder').small}
-              srcset={`${shot('ladder').small} 480w, ${shot('ladder').src} 780w`}
-              sizes="(min-width: 48rem) 20rem, 70vw"
-              width={shot('ladder').width}
-              height={shot('ladder').height}
-              loading="lazy"
-              decoding="async"
-              alt="The MolBhav app’s price ladder screen, filled in with its made-up example deal: opening, target and floor, each with its calculation label."
-            />
-          </div>
-          <figcaption>The real app. <span class="example-tag">Sample data</span></figcaption>
-        </figure>
+        <p class="note">
+          <span class="example-tag">Sample data</span> Real app screens, on the made-up example deal.
+        </p>
       </section>
 
-      <section class="band why" aria-labelledby="why-title" data-reveal>
-        <div class="band-head">
-          <div>
-            <p class="kicker">Principles</p>
-            <h2 id="why-title">Why <em>MolBhav</em></h2>
-          </div>
-          <p>Built to be checked, not trusted on faith.</p>
-        </div>
-        <ul class="pillars">
+      <section class="features" aria-labelledby="features-title" data-reveal>
+        <p class="kicker">What it does</p>
+        <h2 id="features-title">Four things, <em>done on your phone</em></h2>
+        <ul class="tiles">
           {
-            pillars.map((p) => (
-              <li class="pillar">
-                <span class="icon-tile">
-                  <Icon name={p.icon} />
-                </span>
-                <h3>
-                  {p.title} {p.planned && <span class="chip chip-planned">Planned</span>}
-                </h3>
-                <p>{p.text}</p>
+            tiles.map((t) => (
+              <li class={`tile tile-${t.id}`}>
+                <Illustration name={t.id} />
+                <h3>{t.title}</h3>
+                <p>{t.text}</p>
               </li>
             ))
           }
         </ul>
       </section>
 
-      <section class="section how" id="how" aria-labelledby="how-title" data-reveal>
-        <p class="kicker">The flow</p>
-        <h2 id="how-title">How it <em>works</em></h2>
-        <ol class="how-steps">
+      <section class="trust" id="privacy" aria-labelledby="privacy-title" data-reveal>
+        <div class="trust-head">
+          <p class="kicker">Privacy</p>
+          <h2 id="privacy-title">Private <em>by default</em></h2>
+          <p class="lede">
+            What stays on your phone, and the one thing that can leave it, only when you ask.
+          </p>
+          <a class="text-link" href={privacyUrl}>Read exactly what is sent</a>
+        </div>
+        <dl class="trust-list">
           {
-            how.map((s) => (
-              <li class={`how-step${s.planned ? ' is-planned' : ''}`}>
-                <h3>
-                  {s.title} {s.planned && <span class="chip chip-planned">Planned</span>}
-                </h3>
-                <p>{s.text}</p>
-              </li>
+            trust.map((t) => (
+              <div class="trust-row">
+                <dt>{t.claim}</dt>
+                <dd>{t.how}</dd>
+              </div>
             ))
           }
-        </ol>
-        <a class="button button-primary" href={appUrl}>
-          Try the price ladder <span class="arrow" aria-hidden="true"></span>
-        </a>
+        </dl>
       </section>
 
-      <section class="band trust" id="privacy" aria-labelledby="privacy-title" data-reveal>
-        <p class="kicker">Privacy</p>
-        <h2 id="privacy-title">Private <em>by default</em></h2>
-        <div class="trust-grid">
-          <div class="glass trust-card">
-            <h3>Stays on your device</h3>
-            <p>The deals you save, in your browser’s own storage, and the app itself.</p>
-          </div>
-          <div class="glass trust-card">
-            <h3>Never leaves it</h3>
-            <p>Anything you type: names, prices, costs, quotes, and the ladders made from them.</p>
-          </div>
-          <div class="glass trust-card">
-            <h3>Delete everything</h3>
-            <p>
-              One button in Settings and privacy removes every deal from this device. It can’t be
-              undone, so the app asks first.
-            </p>
-          </div>
+      <section class="final" aria-labelledby="final-title">
+        <h2 id="final-title">Walk in <em>knowing your floor.</em></h2>
+        <p class="lede">Add the chat, check the amounts, and take your playbook into the talk.</p>
+        <div class="final-line">
+          <a class="button button-primary" href={appUrl}>
+            Start a deal <span class="arrow" aria-hidden="true"></span>
+          </a>
         </div>
       </section>
     </main>
 
-    <footer class="foot" data-reveal>
+    <footer class="foot">
       <div class="foot-inner">
         <div class="foot-brand">
           <p class="wordmark">
@@ -360,12 +393,24 @@ const how = [
     <script>
       import { startReveals } from '../lib/reveal.ts';
       import { startHeroPhones } from '../lib/hero-phones.ts';
+      import { startStory } from '../lib/story.ts';
       import { startFloorHolds } from '../lib/floor-holds.ts';
+      import { startHow } from '../lib/how.ts';
+      import { startDust, startVideo } from '../lib/ambient.ts';
+      const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s);
       startReveals();
-      const phones = document.querySelector<HTMLElement>('[data-phones]');
+      const phones = $('[data-phones]');
       if (phones) startHeroPhones(phones);
-      const floor = document.querySelector<HTMLElement>('[data-floor]');
+      const story = $('[data-story]');
+      if (story) startStory(story);
+      const floor = $('[data-floor]');
       if (floor) startFloorHolds(floor);
+      const how = $('[data-how]');
+      if (how) startHow(how);
+      const video = $<HTMLVideoElement>('[data-video]');
+      if (video) startVideo(video);
+      const dust = $<HTMLCanvasElement>('[data-dust]');
+      if (dust) startDust(dust);
     </script>
   </body>
 </html>

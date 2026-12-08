@@ -8,15 +8,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 export const SHOTS = {
-  ladder: ['screens/Ladder.tsx', 'components/Rung.tsx', 'quote-track.ts'],
+  input: ['extract/Input.tsx', 'copy.ts'],
   review: ['extract/Input.tsx', 'extract/Review.tsx', 'extract/extract.ts'],
+  understand: ['flow/S4Understand.tsx', 'flow/copy.ts'],
   playbook: ['flow/S5Playbook.tsx', 'flow/playbook.ts'],
 } as const;
 export type ShotId = keyof typeof SHOTS;
 export const SHOT_IDS = Object.keys(SHOTS) as ShotId[];
 
 /**
- * The conversation on the review and playbook shots: T1's synthetic test fixture, a made-up
+ * The conversation on every shot: T1's synthetic test fixture, a made-up
  * chat screenshot (apps/app/test/fixtures/chats/<id>.png, no real client text) that the app
  * reads with its own on-device OCR. truth.json holds what it says.
  */

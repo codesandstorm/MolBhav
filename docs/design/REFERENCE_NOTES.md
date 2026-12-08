@@ -120,7 +120,7 @@ Rules for every section below:
 - **Nothing on the MolBhav page may be a recognisable reproduction of any section above.**
 - **Copy:** our own lines only: "Know your floor. Name your price.", "Apna rate, apni baat.", "Let the offers fall. Your floor holds."
 - **Assets:** our own illustrations, our own app screens, our own code.
-- **Palette:** our emerald/gold proposal (see [DESIGN.md](DESIGN.md) §3).
+- **Palette:** the owner's palette (tokens v1.1; see the owner decisions at the top of [DESIGN.md](DESIGN.md)).
 - **Metaphor:** **the gold floor line and the offers that stop on it.** It is a working, explained calculation, not a mood.
 
 ### Whole page (global)
@@ -128,9 +128,9 @@ Rules for every section below:
 - [ ] **Metaphor:** the floor line, a horizontal gold rule that is a real number from the user's own costs. Theirs is architecture and arrival (hall, door) and luck (falling rewards).
 - [ ] **Type:** Fraunces in **sentence case with capitals**, at a medium-heavy weight with **soft optical serifs**, against IBM Plex Sans at **regular weight**. No all-lowercase headlines and no ultra-heavy, high-contrast display cut.
 - [ ] **Colour:**
-  - A deep **emerald** base with **gold** reserved for the floor line, the floor value and the primary action.
+  - A near-black base, **emerald** for what you can press, and **gold** reserved for money and the floor line.
   - Colour belongs to the interface and the data, not to rendered scenes.
-  - No electric magenta, violet or teal, and no per-feature neon.
+  - No electric magenta or saturated neon. The four feature tiles each have a soft, low-alpha glow (owner decision, 2026-12-09); it never carries meaning.
 - [ ] **Imagery:**
   - No photoreal 3D renders, glass or architecture.
   - Flat, line-based **illustration** (rungs, rules, ledger ticks) and **real app screenshots** marked "Sample data".
@@ -232,9 +232,9 @@ Differences (at least 3):
 
 - Any rendered architecture: halls, fins, doorways, light through a gap.
 - Glass spheres, or any decorative falling objects that are not our labelled offers.
-- Paragraphs that brighten word by word or line by line as you scroll (also banned by our no-fade rule).
+- Paragraphs that **fade** in word by word or line by line as you scroll. (The owner asked for one story paragraph that brightens; ours is a colour step between two AA colours, never an opacity fade, on our own copy, and every word is bright without JavaScript or under reduced motion.)
 - All-lowercase heavy serif headlines.
 - A persistent floating scan-code or download panel.
-- Saturated neon product lighting, or a different accent colour per feature.
+- Saturated neon product lighting. (Each feature tile's soft glow is an owner decision; the accent colour stays one emerald.)
 - Rating figures, star rows or member counts.
 - Spaced-caps outlined buttons as the main action style.

@@ -28,8 +28,7 @@ describe('the product shots match the app they claim to show', () => {
     });
 
   it('the conversation is T1’s synthetic fixture, not real client text', () => {
-    for (const s of manifest.shots)
-      expect(s.fixture).toBe(s.id === 'ladder' ? null : REVIEW_FIXTURE);
+    for (const s of manifest.shots) expect(s.fixture).toBe(REVIEW_FIXTURE);
     expect(existsSync(fixtureImage())).toBe(true);
     expect(fixtureMessage()).toBe('Thoda kam karo, 30 hazaar me final karte hain');
   });
