@@ -9,7 +9,8 @@
  *   are immutable and the service worker is no-cache;
  * - app: the ladder computes in a real browser (Playwright: fill the setup, see the floor),
  *   with no CSP violation and no request to another origin except the Worker;
- * - app: the OCR worker starts, once track T1 has shipped one (skipped with a notice before);
+ * - app: the OCR worker (found by following the lazy chunks) loads tesseract, its wasm and the
+ *   English data and reads a synthetic image, under the live CSP (skipped before track T1);
  * - site (optional): the page loads with its security headers;
  * - worker (optional): GET /health is OK; POST /v1/draft rejects bad input with a 4xx; CORS
  *   answers only the app origin, never `*` or a foreign origin.
@@ -112,7 +113,8 @@ try {
     if (/Content Security Policy|Refused to/i.test(m.text())) violations.push(m.text());
   });
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('request', (r) => {
+  // context-wide, so requests from the OCR Worker and tesseract's nested worker count too
+  context.on('request', (r) => {
     const u = r.url();
     if (/^https?:/.test(u) && !allowed.includes(new URL(u).origin)) foreign.push(u);
   });
@@ -138,30 +140,62 @@ try {
   });
 
   // ---------- app: OCR worker (track T1) ----------
-  const bundles = [...appHtml.matchAll(/src="(\/assets\/[^"]+\.js)"/g)].map((m) => m[1]);
+  // The OCR Worker is referenced from a lazy chunk, not from the entry script, so follow every
+  // /assets/*.js the bundle references until the worker file turns up.
+  const seen = new Set();
+  const queue = [...appHtml.matchAll(/src="\/(assets\/[^"]+\.js)"/g)].map((m) => m[1]);
   let ocrUrl;
-  for (const b of bundles) {
-    const js = await (await fetch(`${APP}${b}`)).text();
-    ocrUrl = /["'`](\/?assets\/ocr\.worker[^"'`]*\.js)["'`]/.exec(js)?.[1];
-    if (ocrUrl) break;
+  while (queue.length && !ocrUrl && seen.size < 100) {
+    const b = queue.shift();
+    if (seen.has(b)) continue;
+    seen.add(b);
+    const js = await (await fetch(`${APP}/${b}`)).text();
+    // chunks name each other as `assets/x.js` or, for lazy imports, `./x.js` (same folder)
+    for (const m of js.matchAll(/(?:assets\/|\.\/)([\w.-]+\.js)/g)) {
+      const u = `assets/${m[1]}`;
+      if (/^assets\/ocr\.worker[\w.-]*\.js$/.test(u)) ocrUrl = u;
+      else if (!seen.has(u)) queue.push(u);
+    }
   }
   if (!ocrUrl) {
-    skip('app OCR worker starts', 'this build has no OCR worker yet (track T1 not landed)');
+    skip('app OCR worker runs', `no ocr.worker in ${seen.size} chunks (track T1 not landed)`);
   } else {
-    await check('app OCR worker starts', async () => {
-      const url = new URL(ocrUrl, `${APP}/`).href;
+    await check('app OCR worker runs', async () => {
+      const before = { violations: violations.length, foreign: foreign.length };
+      // Start the Worker exactly as the app does and give it a synthetic image (drawn here, no
+      // client text): this loads tesseract, its wasm core and the English data from /ocr/
+      // under the live CSP, and recognises one line.
       const outcome = await page.evaluate(
-        (u) =>
-          new Promise((resolve) => {
+        async (u) => {
+          const canvas = new globalThis.OffscreenCanvas(480, 80);
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, 480, 80);
+          ctx.fillStyle = '#000';
+          ctx.font = '40px sans-serif';
+          ctx.fillText('Budget 45000', 16, 55);
+          const image = await canvas.convertToBlob({ type: 'image/png' });
+          return new Promise((resolve) => {
             const w = new globalThis.Worker(u, { type: 'module' });
-            const t = setTimeout(() => (w.terminate(), resolve('started')), 4000);
-            w.onerror = (e) => (clearTimeout(t), w.terminate(), resolve(`error: ${e.message}`));
-          }),
-        url,
+            const t = setTimeout(() => (w.terminate(), resolve({ type: 'timeout' })), 120000);
+            const end = (r) => (clearTimeout(t), w.terminate(), resolve(r));
+            w.onerror = (e) => end({ type: 'error', message: e.message });
+            w.onmessage = (e) => {
+              if (e.data?.type === 'done') end({ type: 'done', page: JSON.stringify(e.data.page) });
+              else if (e.data?.type === 'error') end({ type: 'error', message: e.data.message });
+            };
+            w.postMessage({ id: 1, image, hindi: false });
+          });
+        },
+        new URL(ocrUrl, `${APP}/`).href,
       );
-      expect(outcome === 'started', outcome);
-      expect(violations.length === 0, `CSP violations: ${violations.join(' | ')}`);
-      return ocrUrl;
+      expect(outcome.type === 'done', `OCR ${outcome.type}: ${outcome.message ?? ''}`);
+      expect(/45000/.test(outcome.page), 'OCR finished but did not read the number 45000');
+      const v = violations.slice(before.violations);
+      const f = foreign.slice(before.foreign);
+      expect(v.length === 0, `CSP violations: ${v.join(' | ')}`);
+      expect(f.length === 0, `requests to other origins: ${f.join(', ')}`);
+      return `${ocrUrl} read "45000" from a synthetic image, no CSP violation, same-origin only`;
     });
   }
 } finally {
