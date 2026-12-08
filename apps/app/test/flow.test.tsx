@@ -213,7 +213,7 @@ describe('S7 draft and check', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Improve wording with AI' }));
     fetchMock.mockRejectedValueOnce(new Error('offline'));
     fireEvent.click(screen.getByRole('button', { name: 'Send this brief' }));
-    await screen.findByText(/Couldn’t reach the wording service/);
+    await screen.findByText(/Offline wording: the AI service didn’t answer/);
     expect((screen.getByLabelText('Your draft') as HTMLTextAreaElement).value).toBe(template);
   });
 
