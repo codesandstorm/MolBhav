@@ -120,13 +120,16 @@ export function Input({
         </div>
 
         {rejected.length > 0 && (
-          <ul className="rejections" role="alert" data-rule="">
-            {rejected.map((r, i) => (
-              <li key={i} className="error">
-                {r.message}
-              </li>
-            ))}
-          </ul>
+          // the alert wraps the list: role="alert" on the <ul> itself would drop its list role
+          <div role="alert">
+            <ul className="rejections" data-rule="">
+              {rejected.map((r, i) => (
+                <li key={i} className="error">
+                  {r.message}
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {files.length > 0 && (

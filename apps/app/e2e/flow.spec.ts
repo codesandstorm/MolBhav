@@ -22,6 +22,8 @@ const shot = async (page: Page, name: string) => {
   if (!SHOTS) return;
   mkdirSync(shotDir, { recursive: true });
   const w = page.viewportSize()!.width;
+  // from the top, so the sticky header sits where it belongs in the full-page image
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: join(shotDir, `${name}-${w}.png`), fullPage: true });
 };
 

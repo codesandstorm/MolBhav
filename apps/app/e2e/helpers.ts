@@ -114,8 +114,13 @@ export const layoutProblems = (page: Page) =>
       'main button, main select, main input:not([type="radio"]), main .choice-option, main textarea, main summary',
     );
     for (const c of controls) {
-      const r = c.getBoundingClientRect();
+      // a checkbox inside its label is tapped through the label: measure the label
+      const wrap =
+        c instanceof HTMLInputElement && c.type === 'checkbox' ? c.closest('label') : null;
+      const r = (wrap ?? c).getBoundingClientRect();
       if (r.width === 0 && r.height === 0) continue; // not shown
+      // clipped to nothing and out of the tab order (a file input opened by its button)
+      if (c.classList.contains('visually-hidden') && c.tabIndex < 0) continue;
       if (r.height < 44)
         bad.push(
           `${c.tagName.toLowerCase()} "${(c.textContent ?? '').trim().slice(0, 30)}" is ${r.height.toFixed(0)} px tall`,

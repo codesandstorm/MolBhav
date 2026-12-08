@@ -182,6 +182,11 @@ export function App() {
   useEffect(() => {
     onInputScreen.current = screen === 'input';
   }, [screen]);
+  // T1's S1 and S3 do not move focus themselves: take it to the new screen's heading, as S4–S7 do
+  useEffect(() => {
+    if (screen === 'input' || screen === 'review')
+      document.querySelector<HTMLElement>('main .screen h2')?.focus();
+  }, [screen]);
   const onRead = (r: ExtractResult) => {
     if (!onInputScreen.current) return;
     setThread(r.thread);
