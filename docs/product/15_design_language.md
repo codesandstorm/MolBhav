@@ -1,6 +1,6 @@
 # 15 · Design language
 
-**LOCKED v1.0**, 2026-11-11 (Phase A2 revision). Tags: [EVIDENCE: path or command] · [HYPOTHESIS] · [GAP]. Nothing here has been tested with users; every "feels like" statement is a [HYPOTHESIS] until measured with consent ([04_research_integrity.md](04_research_integrity.md) §4).
+**LOCKED v1.1**, 2026-12-08 (emerald/gold palette, owner decision; v1.0 2026-11-11, Phase A2 revision). Tags: [EVIDENCE: path or command] · [HYPOTHESIS] · [GAP]. Nothing here has been tested with users; every "feels like" statement is a [HYPOTHESIS] until measured with consent ([04_research_integrity.md](04_research_integrity.md) §4).
 
 The source of truth is code: [packages/tokens/src/index.ts](../../packages/tokens/src/index.ts). `tokens.css` is generated from it. Four tests guard it [EVIDENCE: packages/tokens/test/tokens.test.ts]:
 - drift: `tokens.css` must equal what `index.ts` generates;
@@ -69,6 +69,62 @@ Glass, glow and gradient tokens: `--mb-glass-fill` (tint `#1E1918` at 0.86), `--
 | button label `#100F0E` on `#F7D2B0` | 13.5:1 | fine; the gradient's darker end needed checking | label `#1A1210` checked on both ends | 13.0 / 8.7:1 |
 
 **Every pair in use** (41 pairs plus 7 on-glass checks, all WCAG AA): text 14.3–18.0:1 · textMuted 7.2–9.0:1 · accent 10.9–13.7:1 · rung colours 6.9–15.5:1 · chips 9.4–11.0:1 · danger 7.8–9.8:1 · focus 13.1–14.6:1 (UI) · borderStrong 4.3–4.8:1 (UI) · scene marks 4.2–15.5:1 (UI) [EVIDENCE: `npx vitest run` in packages/tokens].
+
+### 4.1 v1.1: the emerald/gold palette (owner decision, 2026-12-08)
+
+The owner replaced the copper palette (the token unlock for this change was explicitly approved). The owner's values are used **as given**:
+
+| Owner role | Token | Value |
+|---|---|---|
+| background | `bg` | `#060B0A` |
+| surface | `surface` | `#0D1514` |
+| raised | `surfaceRaised` | `#141F1D` |
+| border | `border` | `#22302D` |
+| text | `text` | `#F3F1EA` |
+| muted | `textMuted` | `#9FA8A3` |
+| emerald: everything interactive (buttons, links, focus rings) | `accent`, `focus` | `#2EE6A6` |
+| gold: money and the floor line **only**, never decoration | `money` (new), `rungFloor`, `rungTarget`, `rungOpening` | `#F2C46D` |
+| red: warning and walk-away **only** | `danger` | `#FF5C5C` |
+
+Roles the owner's list does not name were derived from it:
+
+| Token | Value | How and why |
+|---|---|---|
+| `bgBand`, `surfaceSunken` | `#0A100F` | Midway between `bg` and `surface`, for bands and sunken panels. |
+| `borderStrong` | `#4E6F68` | The owner's `border` measures 1.23–1.44:1, so it cannot be a control border (3:1). It stays as the decorative hairline. Control borders use the same hue with its lightness raised from 16 % to 37 %, the minimum that reaches 3:1 on `surfaceRaised`. |
+| `accentDeep` | `#22C48C` | The darker end of the emerald button gradient. |
+| `textOnAccent` | `#060B0A` | The page background, used as the label colour on emerald. |
+| `chipBg` / `chipText` | `#12231F` / `#D7E4DE` | Neutral emerald-grey label chips: the chip text carries the meaning. |
+| `plannedText` | `#C9D1CC` | A neutral colour. It is not a hue, so "Planned" is never confused with money or an action. |
+| `warningBg` / `warningText` | `#2A1213` / `#FF7A7A` | The red family, for the warning box only. |
+| Scene roles (retired 3D poster) | muted, gold, gold, `borderStrong` | Kept, so the role list stays stable. |
+
+Other changes:
+- Glass now uses tint `surface` at **0.9** (was 0.86). At 0.86 the owner's red measured 4.21:1 on glass over the brightest backdrop; at 0.9 it measures 4.78:1. Rim: text colour at 0.4. Border: emerald at 0.16.
+- Glow is emerald at 0.28. Gradient runs `#2EE6A6` → `#22C48C`.
+- The elevation inset highlight is the text colour at 0.05 / 0.08.
+- **Feature-tile glows** (`tileGlow`, owner decision: each showcase feature tile has its own soft glow): sky `#6CB8FF`, cyan `#5ED8E8`, violet `#A98BFF` and periwinkle `#8C9BFF`, all at 0.22. They are background light only, never text or borders, so they have no contrast pair. They avoid the reserved hues: emerald, gold and red.
+
+**Gold and emerald have nearly equal luminance** (12.16 vs 12.25:1 on `bg`). So a label, an icon or position always carries the meaning (FACT/CALCULATION chips, the floor line's label, button text), never hue alone.
+
+**Measured (WCAG 2.x)** [EVIDENCE: `npx vitest run` in packages/tokens; scratchpad computation, this session]:
+
+| Pair | Ratio |
+|---|---|
+| text on bg / surface / raised | 17.53 / 16.38 / 14.94 |
+| textMuted on bg / surface / raised | 8.12 / 7.58 / 6.92 |
+| emerald on bg / surface / raised | 12.25 / 11.45 / 10.44 |
+| gold on bg / surface / raised | 12.16 / 11.36 / 10.37 |
+| red on bg / surface / raised | 6.54 / 6.12 / 5.58 |
+| label on emerald (`textOnAccent` on `accent` / `accentDeep`) | 12.25 / 8.81 |
+| chips | 12.47 |
+| Planned | 10.48 |
+| warning | 6.96 |
+| `borderStrong` (UI) on bg / surface / raised | 3.58 / 3.35 / 3.05 |
+| owner `border` (decorative only) | 1.44 / 1.35 / 1.23 (fails 3:1, which is why it is never a control border) |
+| on glass (composite `#242B29`) | text 12.79 · muted 5.92 · emerald 8.94 · gold 8.88 · red 4.78 |
+
+The tables above this section record v1.0 and its history.
 
 ## 5. Showcase visual style: stone, glass and light
 **One scene model, two renderers** (A2.1). Camera, framing, geometry and shading live in one pure module; the live scene (WebGL) and the poster (SVG, projected at build time) are both drawn from it, so the poster is the live scene's first frame by construction [EVIDENCE: apps/site/src/lib/scene-model.ts, poster.ts; apps/site/test/scene-model.test.ts].
@@ -168,7 +224,7 @@ Spacing: 0, 0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6 rem. Radius: sm 0.5 · md 0.875 
 - Copying any other site's or the concept image's pixels, layout, assets or code.
 
 ## 10. Lock and change process
-This language is **LOCKED v1.0**. To change any token:
+This language is **LOCKED v1.1**. To change any token:
 1. Add a new row to the changelog below with the next version, the date (YYYY-MM-DD), the reason, the before/after screenshots (paths under `docs/product/screens/`), and the new hash.
 2. Bump `designVersion` in `packages/tokens/src/index.ts`, run `npm run build:css -w packages/tokens`, and update the "LOCKED vX.Y" line at the top of this doc.
 3. `npm test` must pass. The lock test reads the last row, so editing tokens without a new row fails.
@@ -184,6 +240,7 @@ Limits [GAP]: the test cannot stop someone from editing the hash in an existing 
 | Version | Date | Change and reason | Screenshots (before → after) | Token source sha256 |
 |---|---|---|---|---|
 | 1.0 | 2026-11-11 | Re-skin to the concept-art language (dark, cream, peach-copper, glass, stone/glass/light rungs); contrast fixes in §4; glass, glow and gradient tokens; light theme retired; lock introduced. | A2 v0.1 shots (paper/ink, replaced) → `docs/product/screens/*-{360,768,1280}.jpg` | `cd480357d1d85313c498e68041b24ccb518f1fc30343ade8c354dc5e3df3b8e8` |
+| 1.1 | 2026-12-08 | Owner decision: the emerald/gold palette replaces copper (§4.1). Emerald = interactive, gold (new `money` role, and the rungs) = money and the floor line only, red = warning and walk-away only; derived roles, glass alpha 0.86 → 0.9 so red keeps AA on glass, emerald glow and gradient; four soft feature-tile glows. App: colour only (the unconfirmed-amount highlight moved from the warning colours to gold on the chip background, since red now means warning); no layout change. | `docs/product/screens/s{1..7}-*-{360,768,1280}.png` at `6e6100b` → the same paths in this change | `bc0e5ac2fc3e9e03975b82bf31325a38f449e30589f4ce8839071d279a7d5167` |
 
 ## 11. Asset and licence register
 | Asset | Version | Licence | Where |

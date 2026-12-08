@@ -5,9 +5,9 @@ import { WHY_CSS } from '../src/components/whyStyles.ts';
 
 it('components/why.css is the drawer CSS from whyStyles.ts (served as a file for the CSP)', () => {
   const file = readFileSync(new URL('../src/components/why.css', import.meta.url), 'utf8');
-  // the file takes the scrim from the bg token (#0F0D0E) where whyStyles.ts spells it out, since
+  // the file takes the scrim from the bg token (#060B0A) where whyStyles.ts spells it out, since
   // the tokens test allows no raw colours in a stylesheet
-  const SCRIM = 'background: rgb(15 13 14 / 0.72);';
+  const SCRIM = 'background: rgb(6 11 10 / 0.72);';
   const body = file
     .slice(file.indexOf('*/') + 2)
     .replace(/\/\*[^*]*\*\//g, '')

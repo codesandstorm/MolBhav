@@ -5,7 +5,7 @@
  *
  * Accessible: a modal dialog with a focus trap, Escape and the close button close it, focus goes
  * back to where it was, every target is at least 44 px, it fits a 360 px screen, and it does not
- * animate under prefers-reduced-motion. Styling: locked tokens v1.0 only (whyStyles.ts).
+ * animate under prefers-reduced-motion. Styling: locked tokens only (whyStyles.ts).
  */
 import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
 import {

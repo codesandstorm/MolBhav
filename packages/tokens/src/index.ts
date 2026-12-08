@@ -1,5 +1,5 @@
 /**
- * MolBhav design tokens v1.0 (LOCKED): the single source of truth for colour, glass, glow,
+ * MolBhav design tokens v1.1 (LOCKED): the single source of truth for colour, glass, glow,
  * type, spacing, radius, elevation, motion and z-layers. `src/tokens.css` is generated from
  * this file (`npm run build:css -w packages/tokens`); a test fails if the two drift apart, and
  * the design-lock test fails if this file changes without a new changelog row in
@@ -7,7 +7,7 @@
  */
 
 /** Bump with a new changelog row in docs/product/15_design_language.md §9. */
-export const designVersion = '1.0';
+export const designVersion = '1.1';
 
 /** Semantic colour roles. Names say what a colour is for, never what it looks like. */
 export type ColorRole =
@@ -24,6 +24,7 @@ export type ColorRole =
   | 'accent'
   | 'accentDeep'
   | 'focus'
+  | 'money'
   | 'rungFloor'
   | 'rungTarget'
   | 'rungOpening'
@@ -39,63 +40,82 @@ export type ColorRole =
   | 'scenePost';
 
 /**
- * Dark is the only theme. Sampled from the private concept art (docs/product/reference/,
- * never shipped) and tuned for contrast: provenance and every fix in 15 §4.
+ * Dark is the only theme. v1.1 (owner decision, 2026-12-08): the emerald/gold palette.
+ * The owner's values are used as given: bg, surface, surfaceRaised, border, text, textMuted,
+ * emerald (accent: everything interactive), gold (money and the floor line only) and red
+ * (danger: warning and walk-away only). Derived roles, with the reason for each, are in
+ * docs/product/15_design_language.md §4. Gold and emerald have nearly equal luminance, so a
+ * label or icon always carries the meaning, never hue alone.
  */
 export const color: Record<ColorRole, string> = {
-  bg: '#0F0D0E',
-  bgBand: '#141215',
-  surface: '#1E1918',
-  surfaceSunken: '#171314',
-  surfaceRaised: '#2A2321',
-  border: '#332B29',
-  borderStrong: '#8C7C72',
-  text: '#FDF5ED',
-  textMuted: '#B8AFA9',
-  textOnAccent: '#1A1210',
-  accent: '#F7D2B0',
-  accentDeep: '#E2A673',
-  focus: '#FFD9B0',
-  rungFloor: '#B9ABA2',
-  rungTarget: '#EBB487',
-  rungOpening: '#FFE2B5',
-  chipBg: '#2E2622',
-  chipText: '#F3D9C2',
-  plannedText: '#D9C7F0',
-  danger: '#FF9F8A',
-  warningBg: '#33261A',
-  warningText: '#F7D59E',
-  sceneStone: '#85706A',
-  sceneCopper: '#E2A673',
-  sceneGlow: '#FFE2B5',
-  scenePost: '#8C7C72',
+  bg: '#060B0A',
+  bgBand: '#0A100F',
+  surface: '#0D1514',
+  surfaceSunken: '#0A100F',
+  surfaceRaised: '#141F1D',
+  border: '#22302D',
+  borderStrong: '#4E6F68',
+  text: '#F3F1EA',
+  textMuted: '#9FA8A3',
+  textOnAccent: '#060B0A',
+  accent: '#2EE6A6',
+  accentDeep: '#22C48C',
+  focus: '#2EE6A6',
+  money: '#F2C46D',
+  rungFloor: '#F2C46D',
+  rungTarget: '#F2C46D',
+  rungOpening: '#F2C46D',
+  chipBg: '#12231F',
+  chipText: '#D7E4DE',
+  plannedText: '#C9D1CC',
+  danger: '#FF5C5C',
+  warningBg: '#2A1213',
+  warningText: '#FF7A7A',
+  sceneStone: '#9FA8A3',
+  sceneCopper: '#F2C46D',
+  sceneGlow: '#F2C46D',
+  scenePost: '#4E6F68',
 };
 
 /**
- * Glass: a warm tint at high opacity, so text on glass always meets AA even when the
- * brightest thing on the page (the accent) sits behind it. The test composites the fill over
- * `glass.worstBackdrop` and checks every text pair on the result.
+ * Glass: a dark emerald-grey tint at high opacity, so text on glass always meets AA even when
+ * the brightest thing on the page (the text colour) sits behind it. The test composites the
+ * fill over `glass.worstBackdrop` and checks every text pair on the result. v1.1 raised the
+ * alpha from 0.86 to 0.9 so the owner's red keeps 4.5:1 on glass.
  */
 export const glass = {
-  tint: '#1E1918',
-  alpha: 0.86,
+  tint: '#0D1514',
+  alpha: 0.9,
   strongAlpha: 0.94,
-  border: '#F7D2B0',
+  border: '#2EE6A6',
   borderAlpha: 0.16,
-  rim: '#FFE2B5',
-  rimAlpha: 0.55,
+  rim: '#F3F1EA',
+  rimAlpha: 0.4,
   blur: '18px',
-  worstBackdrop: '#F7D2B0',
+  worstBackdrop: '#F3F1EA',
 } as const;
 
-/** Peach-to-copper, top to bottom. Primary buttons and the opening rung. */
+/** Emerald, top to bottom. Primary buttons. */
 export const gradient = {
-  from: '#F7D2B0',
-  to: '#E2A673',
+  from: '#2EE6A6',
+  to: '#22C48C',
 } as const;
 
-/** Soft copper glow around the opening rung and the primary button on hover. */
-export const glow = { color: '#F7B98A', alpha: 0.32, radius: '28px' } as const;
+/** Soft emerald glow around the primary button on hover (interactive only, never money). */
+export const glow = { color: '#2EE6A6', alpha: 0.28, radius: '28px' } as const;
+
+/**
+ * Soft glows behind the four showcase feature tiles (v1.1, owner decision): one hue each,
+ * chosen to stay clear of the reserved meanings (emerald = interactive, gold = money, red =
+ * warning). Background light only, never a text or border colour, so no contrast pair.
+ */
+export const tileGlow = {
+  read: '#6CB8FF',
+  floor: '#5ED8E8',
+  plan: '#A98BFF',
+  side: '#8C9BFF',
+  alpha: 0.22,
+} as const;
 
 /** Text roles that may sit on glass (tested on the composited fill). */
 export const onGlass: ColorRole[] = [
@@ -149,6 +169,15 @@ export const contrastPairs: { fg: ColorRole; bg: ColorRole; kind: ContrastKind; 
   { fg: 'rungTarget', bg: 'bg', kind: 'text', use: 'target caption on the page' },
   { fg: 'rungOpening', bg: 'surface', kind: 'text', use: 'opening rung name' },
   { fg: 'rungOpening', bg: 'bg', kind: 'text', use: 'opening caption on the page' },
+  { fg: 'money', bg: 'bg', kind: 'text', use: 'rupee amounts and the floor line on the page' },
+  { fg: 'money', bg: 'surface', kind: 'text', use: 'rupee amounts on cards' },
+  { fg: 'money', bg: 'surfaceRaised', kind: 'text', use: 'rupee amounts on raised cards' },
+  {
+    fg: 'money',
+    bg: 'chipBg',
+    kind: 'text',
+    use: 'an amount found in the chat, not yet confirmed',
+  },
   { fg: 'focus', bg: 'bg', kind: 'ui', use: 'focus ring on the page' },
   { fg: 'focus', bg: 'surface', kind: 'ui', use: 'focus ring on cards' },
   { fg: 'focus', bg: 'bgBand', kind: 'ui', use: 'focus ring on bands' },
@@ -202,8 +231,8 @@ export const radius = { sm: '0.5rem', md: '0.875rem', lg: '1.5rem', pill: '999re
 /** Dark only: deep, soft shadows under glass. */
 export const elevation = {
   '0': 'none',
-  '1': '0 1px 0 rgb(255 226 181 / 0.06) inset, 0 6px 18px rgb(0 0 0 / 0.35)',
-  '2': '0 1px 0 rgb(255 226 181 / 0.1) inset, 0 18px 48px rgb(0 0 0 / 0.5)',
+  '1': '0 1px 0 rgb(243 241 234 / 0.05) inset, 0 6px 18px rgb(0 0 0 / 0.35)',
+  '2': '0 1px 0 rgb(243 241 234 / 0.08) inset, 0 18px 48px rgb(0 0 0 / 0.5)',
 } as const;
 
 /**
@@ -262,6 +291,9 @@ export const toCss = (): string => {
     `  --mb-gradient-accent: linear-gradient(180deg, ${gradient.from}, ${gradient.to});`,
     `  --mb-glow: 0 0 ${glow.radius} ${rgba(glow.color, glow.alpha)};`,
     `  --mb-glow-color: ${rgba(glow.color, glow.alpha)};`,
+    ...(['read', 'floor', 'plan', 'side'] as const).map(
+      (k) => `  --mb-glow-tile-${k}: ${rgba(tileGlow[k], tileGlow.alpha)};`,
+    ),
     ...Object.entries(elevation).map(([k, v]) => `  --mb-shadow-${k}: ${v};`),
     `  --mb-font-text: ${font.text};`,
     `  --mb-font-display: ${font.display};`,
