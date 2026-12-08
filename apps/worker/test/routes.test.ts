@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import worker, { VERSION, handle } from '../src/index.ts';
+import worker, { VERSION, createHandler, type Env } from '../src/index.ts';
 import { MAX_BODY_BYTES, parseBrief, toWire } from '../src/brief.ts';
+import { RateLimiter } from '../src/ratelimit.ts';
 
 const URL_BASE = 'https://worker.test';
+const SITE = 'https://app.test';
+const env: Env = { SITE_ORIGIN: SITE };
+// no AI binding: a valid brief can only get the fallback; logs are dropped; no rate limit here
+const h = createHandler({ log: () => {}, limiter: new RateLimiter(1_000_000) });
+const handle = (req: Request) => h(req, env);
 const SENTINEL = 'CLIENT_MESSAGE_SENTINEL mera budget sirf 20000 hai';
 
 const brief = {
@@ -20,14 +26,14 @@ const post = (body: unknown, headers: Record<string, string> = {}, raw = false) 
   handle(
     new Request(`${URL_BASE}/v1/draft`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json', ...headers },
+      headers: { 'content-type': 'application/json', origin: SITE, ...headers },
       body: raw ? (body as string) : JSON.stringify(body),
     }),
   );
 
 describe('routes', () => {
   it('GET /health answers ok and the version', async () => {
-    const res = await worker.fetch(new Request(`${URL_BASE}/health`));
+    const res = await worker.fetch(new Request(`${URL_BASE}/health`), env);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toMatch(/^application\/json/);
     expect(await res.json()).toEqual({ ok: true, version: VERSION });
@@ -37,15 +43,17 @@ describe('routes', () => {
     for (const path of ['/', '/v1', '/v1/draft/', '/health/x', '/v2/draft'])
       expect((await handle(new Request(`${URL_BASE}${path}`))).status).toBe(404);
     expect((await handle(new Request(`${URL_BASE}/health`, { method: 'POST' }))).status).toBe(405);
-    expect((await handle(new Request(`${URL_BASE}/v1/draft`))).status).toBe(405);
+    expect(
+      (await handle(new Request(`${URL_BASE}/v1/draft`, { headers: { origin: SITE } }))).status,
+    ).toBe(405);
   });
 });
 
-describe('POST /v1/draft (skeleton)', () => {
-  it('a valid brief gets the template fallback', async () => {
+describe('POST /v1/draft: input', () => {
+  it('a valid brief with no provider gets the template fallback', async () => {
     const res = await post(brief);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ fallback: 'template' });
+    expect(await res.json()).toEqual({ fallback: 'template', reason: 'provider_unavailable' });
   });
 
   it('rejects free text, unknown keys, non-enum strings and bad numbers', async () => {
