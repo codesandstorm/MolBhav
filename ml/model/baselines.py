@@ -13,9 +13,9 @@ Labels were produced by an LLM annotator (two passes), with 32 messages labelled
 scores measure agreement with the LLM annotator, not accuracy on real-world messages.
 
 Without --embed it runs the scikit-learn baselines and writes
-ml/model/results/baselines.json. With --embed it runs only the sentence-embedding baseline
+ml/results/baselines/baselines.json. With --embed it runs only the sentence-embedding baseline
 (all-MiniLM-L6-v2 from the local Hugging Face cache, offline, CPU; needs `transformers` and
-`torch`) and writes ml/model/results/baselines_embed.json. Output: scores, sizes, timings and
+`torch`) and writes ml/results/baselines/baselines_embed.json. Output: scores, sizes, timings and
 confusion matrices; never message text or per-message labels.
 """
 
@@ -42,7 +42,7 @@ import gate  # noqa: E402
 import metrics  # noqa: E402
 import silver as slv  # noqa: E402
 
-RESULTS = HERE / "results"
+RESULTS = HERE.parent / "results" / "baselines"  # outside ml/model: no scores in committed files there
 ORDER = {"move": slv.MOVES, "objection": slv.OBJECTIONS}
 HEADS = ("move", "objection")
 

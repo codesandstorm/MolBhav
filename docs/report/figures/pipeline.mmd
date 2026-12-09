@@ -1,0 +1,31 @@
+flowchart TD
+  classDef dev fill:#e3f1ec,stroke:#1f6f5c,color:#10231d
+  classDef det fill:#fbf2dc,stroke:#c9962e,color:#2b2210
+  classDef net fill:#f7e3df,stroke:#b3412f,color:#2b1410,stroke-dasharray: 5 3
+  IN["Add conversation<br/>screenshot · .eml · .txt · paste · sample<br/>[on-device]"]:::dev
+  PRE["Pre-process image<br/>greyscale, invert dark mode, PGM<br/>[on-device, deterministic]"]:::det
+  OCR["OCR in a Web Worker<br/>tesseract.js, eng (+hin on request)<br/>[on-device]"]:::dev
+  EML["Parse email<br/>postal-mime, quotes + signature stripped<br/>[on-device, deterministic]"]:::det
+  TXT["Split chat text<br/>WhatsApp lines / speaker names / blank lines<br/>[on-device, deterministic]"]:::det
+  BUB["Bubbles + senders + times<br/>layout rules, confidence per guess<br/>[on-device, deterministic]"]:::det
+  AMT["Find amounts<br/>₹, lakh, k, L, hazaar, words; flags<br/>[on-device, deterministic]"]:::det
+  REV["S3 Review gate<br/>user fixes senders, confirms every amount<br/>[on-device, user decision]"]:::dev
+  AN["S4 Understand<br/>65 rules: move, objection, evidence<br/>[on-device, deterministic]"]:::det
+  LAD["Ladder<br/>floor, target, opening (BigInt)<br/>[on-device, deterministic]"]:::det
+  PB["S5 Playbook<br/>2-4 replies, tree, exchange, walk-away, client view<br/>[on-device, deterministic]"]:::det
+  WHY["S6 Why this?<br/>traces + labels<br/>[on-device, deterministic]"]:::det
+  DR["S7 Template draft<br/>44 templates, slots filled<br/>[on-device, deterministic]"]:::det
+  CK{"checkDraft<br/>fail-closed<br/>[on-device, deterministic]"}:::det
+  AI["Improve wording (opt-in)<br/>brief → Worker → Workers AI<br/>[optional network]"]:::net
+  OUT["Final draft<br/>user copies it; nothing is sent to the client"]:::dev
+  IN --> PRE --> OCR --> BUB
+  IN --> EML
+  IN --> TXT
+  EML --> AMT
+  TXT --> AMT
+  BUB --> AMT
+  AMT --> REV --> AN --> PB
+  LAD --> PB
+  PB --> WHY
+  PB --> DR --> CK --> OUT
+  DR -. "user chooses" .-> AI -. "draft or fallback" .-> CK

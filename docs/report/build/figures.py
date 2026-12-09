@@ -2,7 +2,7 @@
 
     python docs/report/build/figures.py
 
-Reads ml/model/results/baselines.json and baselines_embed.json (aggregate scores, no message
+Reads ml/results/baselines/baselines.json and baselines_embed.json (aggregate scores, no message
 text). The ladder figure uses the worked example of docs/product/13_price_ladder_spec.md §3.6;
 the test pyramid uses the counts from docs/report/SPRINT_REPORT.md §0 (main 6b59550).
 """
@@ -19,7 +19,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 FIG = ROOT / "docs" / "report" / "figures"
-RES = ROOT / "ml" / "model" / "results"
+RES = ROOT / "ml" / "results" / "baselines"
 plt.rcParams.update({"font.family": "Segoe UI", "font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
 INK, MUTED, GOLD, GREEN, RED = "#1f2a27", "#6b7570", "#c9962e", "#1f6f5c", "#b3412f"
 

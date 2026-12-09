@@ -18,8 +18,7 @@ rule baseline only if the ship rule passes on the frozen gold test split
 | `synthetic/` | the SYNTHETIC smoke set and its generator (see its README) |
 | `export/` | SYNTHETIC parity fixtures for `packages/analyser/test/model.test.ts` |
 | `tests/` | pytest |
-| `baselines.py` | baselines on the frozen silver split for the technical report (majority, rules, NB, linear SVM, word/char LR, MiniLM embeddings); gated like `silver`; writes aggregates only to `results/` |
-| `results/` | committed aggregate baseline results (scores, sizes, timings, confusion matrices; no message text) |
+| `baselines.py` | baselines on the frozen silver split for the technical report (majority, rules, NB, linear SVM, word/char LR, MiniLM embeddings); gated like `silver`; writes aggregates only to `ml/results/baselines/` (outside `ml/model/`, which holds no scores) |
 
 ## Running
 

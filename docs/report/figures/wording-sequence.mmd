@@ -1,0 +1,24 @@
+sequenceDiagram
+  autonumber
+  actor U as User
+  participant A as App (S7, device)
+  participant W as Worker /v1/draft
+  participant M as Workers AI (granite-4.0-h-micro)
+  U->>A: Improve wording with AI
+  A->>U: shows the exact brief JSON (USER DECISION)
+  U->>A: Send this brief
+  A->>W: POST brief (≤ 1 KiB, credentials omitted, 10 s client timeout)
+  W->>W: origin = SITE_ORIGIN? rate limit 10/60 s? JSON? ≤ 1 KiB? parseBrief?
+  W->>W: fillTemplate(brief) → template draft
+  W->>W: budget.reserve(worst case Neurons)
+  W->>M: system prompt + "Language, Tone, Draft: <template>" (8 s timeout)
+  M-->>W: reworded text
+  W->>W: checkWording: checkDraft, same numbers, placeholders kept, ≤ 800 chars
+  alt passes
+    W-->>A: 200 {draft, provider}
+    A->>A: checkDraft again (device)
+    A->>U: new wording + "passed the number check"
+  else any failure
+    W-->>A: 200 {fallback: "template", reason} or 4xx/429
+    A->>U: template kept + "Offline wording" note
+  end
