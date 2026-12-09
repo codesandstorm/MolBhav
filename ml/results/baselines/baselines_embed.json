@@ -1,0 +1,285 @@
+{
+ "wording": "labels were produced by an LLM annotator (two passes), with 32 messages labelled by a human; scores measure agreement with the LLM annotator, not accuracy on real-world messages.",
+ "test_sha256": "d8a9720e0a184bb868044f737b9d279a0e5bce6d91aefbfc09bd693f8e3df37d",
+ "n": {
+  "train": 180,
+  "dev": 60,
+  "test": 60,
+  "human": 32
+ },
+ "environment": {
+  "python": "3.11.3",
+  "sklearn": "1.5.2",
+  "numpy": "2.0.2",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "os": "Windows-10-10.0.26300-SP0"
+ },
+ "systems": {
+  "minilm_lr (all-MiniLM-L6-v2 mean-pooled embeddings, LR)": {
+   "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+   "encoder_parameters": 22713216,
+   "embedding_dim": 384,
+   "embed_train_seconds": 4.958701399969868,
+   "move": {
+    "selected_on_dev": {
+     "c": 2.0
+    },
+    "dev_macro_f1": 0.6593719806763285,
+    "test": {
+     "macro_f1": 0.6363858363858363,
+     "ci95": [
+      0.5134305935292778,
+      0.7416633336568864
+     ],
+     "accuracy": 0.6333333333333333,
+     "delta_vs_rules": {
+      "point": 0.035907367486314734,
+      "ci95": [
+       -0.11420966474447762,
+       0.18017189009426807
+      ]
+     },
+     "per_class": {
+      "PRICE_POSITION": {
+       "support": 10,
+       "f1": 0.6666666666666667,
+       "too_few": false
+      },
+      "PUSHBACK": {
+       "support": 9,
+       "f1": null,
+       "too_few": true
+      },
+      "CONCESSION": {
+       "support": 11,
+       "f1": 0.39999999999999997,
+       "too_few": false
+      },
+      "INFO_REQUEST": {
+       "support": 11,
+       "f1": 0.761904761904762,
+       "too_few": false
+      },
+      "ACCEPT": {
+       "support": 12,
+       "f1": 0.6666666666666666,
+       "too_few": false
+      },
+      "OTHER": {
+       "support": 7,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "PRICE_POSITION",
+       "PUSHBACK",
+       "CONCESSION",
+       "INFO_REQUEST",
+       "ACCEPT",
+       "OTHER"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        9,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        4,
+        1,
+        1,
+        1,
+        0
+       ],
+       [
+        4,
+        1,
+        3,
+        0,
+        3,
+        0
+       ],
+       [
+        0,
+        3,
+        0,
+        8,
+        0,
+        0
+       ],
+       [
+        2,
+        1,
+        0,
+        1,
+        8,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        0,
+        6
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.3761724386724387,
+    "size": {
+     "head_parameters": 2310,
+     "encoder_parameters": 22713216
+    },
+    "latency_ms_per_message": 22.527986665954813
+   },
+   "objection": {
+    "selected_on_dev": {
+     "c": 16.0
+    },
+    "dev_macro_f1": 0.7381818181818182,
+    "test": {
+     "macro_f1": 0.6429669292128946,
+     "ci95": [
+      0.4755111638570285,
+      0.7728966665056642
+     ],
+     "accuracy": 0.6833333333333333,
+     "delta_vs_rules": {
+      "point": 0.19290862503165185,
+      "ci95": [
+       -0.05337717856719734,
+       0.33606000089301186
+      ]
+     },
+     "per_class": {
+      "NONE": {
+       "support": 25,
+       "f1": 0.6808510638297872,
+       "too_few": false
+      },
+      "BUDGET": {
+       "support": 10,
+       "f1": 0.7058823529411764,
+       "too_few": false
+      },
+      "SCOPE": {
+       "support": 8,
+       "f1": null,
+       "too_few": true
+      },
+      "TIMELINE": {
+       "support": 4,
+       "f1": null,
+       "too_few": true
+      },
+      "PAYMENT_TERMS": {
+       "support": 10,
+       "f1": 0.9473684210526316,
+       "too_few": false
+      },
+      "TRUST": {
+       "support": 2,
+       "f1": null,
+       "too_few": true
+      },
+      "COMPETITOR": {
+       "support": 1,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "NONE",
+       "BUDGET",
+       "SCOPE",
+       "TIMELINE",
+       "PAYMENT_TERMS",
+       "TRUST",
+       "COMPETITOR"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        16,
+        0,
+        6,
+        0,
+        0,
+        3,
+        0
+       ],
+       [
+        2,
+        6,
+        0,
+        0,
+        0,
+        0,
+        2
+       ],
+       [
+        3,
+        1,
+        4,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        9,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.5552777777777778,
+    "size": {
+     "head_parameters": 2695,
+     "encoder_parameters": 22713216
+    },
+    "latency_ms_per_message": 21.990661666495726
+   }
+  }
+ }
+}

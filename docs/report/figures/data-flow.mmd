@@ -1,0 +1,14 @@
+flowchart LR
+  C["Client text<br/>(screenshot / email / paste)"] --> X["Extraction<br/>on device"]
+  X --> T["Thread<br/>(memory only)"]
+  T --> A["Analyser<br/>move, objection, amount"]
+  F["Deal form<br/>monthly need, days, costs"] --> E["Engine<br/>floor, target, opening"]
+  F --> D[("IndexedDB")]
+  A --> P["Planner + playbook"]
+  E --> P
+  P --> R["Template draft"]
+  R --> K{"checkDraft<br/>fail-closed"}
+  K -- pass --> U["Shown to user<br/>copy to clipboard"]
+  P -. "opt-in brief:<br/>enums + allowed numbers" .-> W["Worker"]
+  W -. "draft" .-> K
+  C -. "never sent, never stored" .-x W

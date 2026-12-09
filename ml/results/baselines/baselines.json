@@ -1,0 +1,2545 @@
+{
+ "wording": "labels were produced by an LLM annotator (two passes), with 32 messages labelled by a human; scores measure agreement with the LLM annotator, not accuracy on real-world messages.",
+ "test_sha256": "d8a9720e0a184bb868044f737b9d279a0e5bce6d91aefbfc09bd693f8e3df37d",
+ "n": {
+  "train": 180,
+  "dev": 60,
+  "test": 60,
+  "human": 32
+ },
+ "environment": {
+  "python": "3.11.3",
+  "sklearn": "1.9.0",
+  "numpy": "2.4.4",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "os": "Windows-10-10.0.26300-SP0"
+ },
+ "systems": {
+  "majority (most frequent train class)": {
+   "move": {
+    "predicts": "INFO_REQUEST",
+    "test": {
+     "macro_f1": 0.05164319248826291,
+     "ci95": [
+      0.030186480186480194,
+      0.0735930735930736
+     ],
+     "accuracy": 0.18333333333333332,
+     "delta_vs_rules": {
+      "point": -0.5488352764112587,
+      "ci95": [
+       -0.6604851242902597,
+       -0.4271633204805935
+      ]
+     },
+     "per_class": {
+      "PRICE_POSITION": {
+       "support": 10,
+       "f1": 0.0,
+       "too_few": false
+      },
+      "PUSHBACK": {
+       "support": 9,
+       "f1": null,
+       "too_few": true
+      },
+      "CONCESSION": {
+       "support": 11,
+       "f1": 0.0,
+       "too_few": false
+      },
+      "INFO_REQUEST": {
+       "support": 11,
+       "f1": 0.30985915492957744,
+       "too_few": false
+      },
+      "ACCEPT": {
+       "support": 12,
+       "f1": 0.0,
+       "too_few": false
+      },
+      "OTHER": {
+       "support": 7,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "PRICE_POSITION",
+       "PUSHBACK",
+       "CONCESSION",
+       "INFO_REQUEST",
+       "ACCEPT",
+       "OTHER"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        0,
+        0,
+        0,
+        10,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        9,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        11,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        11,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        12,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        7,
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.05982905982905983,
+    "size": {
+     "parameters": 1
+    }
+   },
+   "objection": {
+    "predicts": "NONE",
+    "test": {
+     "macro_f1": 0.08403361344537816,
+     "ci95": [
+      0.06593406593406594,
+      0.12284029038112504
+     ],
+     "accuracy": 0.4166666666666667,
+     "delta_vs_rules": {
+      "point": -0.3660246907358645,
+      "ci95": [
+       -0.5238286598776056,
+       -0.25549149705289664
+      ]
+     },
+     "per_class": {
+      "NONE": {
+       "support": 25,
+       "f1": 0.5882352941176471,
+       "too_few": false
+      },
+      "BUDGET": {
+       "support": 10,
+       "f1": 0.0,
+       "too_few": false
+      },
+      "SCOPE": {
+       "support": 8,
+       "f1": null,
+       "too_few": true
+      },
+      "TIMELINE": {
+       "support": 4,
+       "f1": null,
+       "too_few": true
+      },
+      "PAYMENT_TERMS": {
+       "support": 10,
+       "f1": 0.0,
+       "too_few": false
+      },
+      "TRUST": {
+       "support": 2,
+       "f1": null,
+       "too_few": true
+      },
+      "COMPETITOR": {
+       "support": 1,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "NONE",
+       "BUDGET",
+       "SCOPE",
+       "TIMELINE",
+       "PAYMENT_TERMS",
+       "TRUST",
+       "COMPETITOR"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        25,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.10638297872340426,
+    "size": {
+     "parameters": 1
+    }
+   }
+  },
+  "rules (the shipped analyser)": {
+   "move": {
+    "test": {
+     "macro_f1": 0.6004784688995216,
+     "ci95": [
+      0.4788128180235044,
+      0.7059747905458874
+     ],
+     "accuracy": 0.65,
+     "delta_vs_rules": {
+      "point": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "per_class": {
+      "PRICE_POSITION": {
+       "support": 10,
+       "f1": 0.8,
+       "too_few": false
+      },
+      "PUSHBACK": {
+       "support": 9,
+       "f1": null,
+       "too_few": true
+      },
+      "CONCESSION": {
+       "support": 11,
+       "f1": 0.4210526315789474,
+       "too_few": false
+      },
+      "INFO_REQUEST": {
+       "support": 11,
+       "f1": 0.8181818181818182,
+       "too_few": false
+      },
+      "ACCEPT": {
+       "support": 12,
+       "f1": 0.8181818181818182,
+       "too_few": false
+      },
+      "OTHER": {
+       "support": 7,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "PRICE_POSITION",
+       "PUSHBACK",
+       "CONCESSION",
+       "INFO_REQUEST",
+       "ACCEPT",
+       "OTHER"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        10,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        1,
+        1,
+        0,
+        5
+       ],
+       [
+        4,
+        0,
+        4,
+        0,
+        1,
+        2
+       ],
+       [
+        0,
+        0,
+        2,
+        9,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        0,
+        9,
+        2
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        0,
+        6
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.35814022578728455,
+    "abstained_test": 10
+   },
+   "objection": {
+    "test": {
+     "macro_f1": 0.4500583041812427,
+     "ci95": [
+      0.34683468607140705,
+      0.6248216197299076
+     ],
+     "accuracy": 0.7166666666666667,
+     "delta_vs_rules": {
+      "point": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "per_class": {
+      "NONE": {
+       "support": 25,
+       "f1": 0.7586206896551725,
+       "too_few": false
+      },
+      "BUDGET": {
+       "support": 10,
+       "f1": 0.8695652173913044,
+       "too_few": false
+      },
+      "SCOPE": {
+       "support": 8,
+       "f1": null,
+       "too_few": true
+      },
+      "TIMELINE": {
+       "support": 4,
+       "f1": null,
+       "too_few": true
+      },
+      "PAYMENT_TERMS": {
+       "support": 10,
+       "f1": 0.9,
+       "too_few": false
+      },
+      "TRUST": {
+       "support": 2,
+       "f1": null,
+       "too_few": true
+      },
+      "COMPETITOR": {
+       "support": 1,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "NONE",
+       "BUDGET",
+       "SCOPE",
+       "TIMELINE",
+       "PAYMENT_TERMS",
+       "TRUST",
+       "COMPETITOR"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        22,
+        0,
+        0,
+        0,
+        1,
+        2,
+        0
+       ],
+       [
+        0,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        6,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        9,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.35486111111111107,
+    "abstained_test": 10
+   }
+  },
+  "t5_model (as evaluated: C=8, min_df=2 chosen on dev move, rounded weights)": {
+   "move": {
+    "test": {
+     "macro_f1": 0.7687466800510278,
+     "ci95": [
+      0.6397385090399796,
+      0.8679443899180742
+     ],
+     "accuracy": 0.7833333333333333,
+     "delta_vs_rules": {
+      "point": 0.16826821115150614,
+      "ci95": [
+       -0.002322511817921177,
+       0.3196532529026599
+      ]
+     },
+     "per_class": {
+      "PRICE_POSITION": {
+       "support": 10,
+       "f1": 0.761904761904762,
+       "too_few": false
+      },
+      "PUSHBACK": {
+       "support": 9,
+       "f1": null,
+       "too_few": true
+      },
+      "CONCESSION": {
+       "support": 11,
+       "f1": 0.8695652173913043,
+       "too_few": false
+      },
+      "INFO_REQUEST": {
+       "support": 11,
+       "f1": 0.8181818181818182,
+       "too_few": false
+      },
+      "ACCEPT": {
+       "support": 12,
+       "f1": 0.8799999999999999,
+       "too_few": false
+      },
+      "OTHER": {
+       "support": 7,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "PRICE_POSITION",
+       "PUSHBACK",
+       "CONCESSION",
+       "INFO_REQUEST",
+       "ACCEPT",
+       "OTHER"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        8,
+        1,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        5,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        10,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        9,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        11,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        2,
+        4
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.3601953601953602,
+    "size": {
+     "parameters": 26004,
+     "features": 4333
+    },
+    "latency_ms_per_message": 1.0042333335150033
+   },
+   "objection": {
+    "test": {
+     "macro_f1": 0.6428339756955413,
+     "ci95": [
+      0.5235606317998898,
+      0.8592490156615541
+     ],
+     "accuracy": 0.8166666666666667,
+     "delta_vs_rules": {
+      "point": 0.19277567151429864,
+      "ci95": [
+       0.05662690205063034,
+       0.3394728800055058
+      ]
+     },
+     "per_class": {
+      "NONE": {
+       "support": 25,
+       "f1": 0.8627450980392156,
+       "too_few": false
+      },
+      "BUDGET": {
+       "support": 10,
+       "f1": 0.8421052631578948,
+       "too_few": false
+      },
+      "SCOPE": {
+       "support": 8,
+       "f1": null,
+       "too_few": true
+      },
+      "TIMELINE": {
+       "support": 4,
+       "f1": null,
+       "too_few": true
+      },
+      "PAYMENT_TERMS": {
+       "support": 10,
+       "f1": 0.9473684210526316,
+       "too_few": false
+      },
+      "TRUST": {
+       "support": 2,
+       "f1": null,
+       "too_few": true
+      },
+      "COMPETITOR": {
+       "support": 1,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "NONE",
+       "BUDGET",
+       "SCOPE",
+       "TIMELINE",
+       "PAYMENT_TERMS",
+       "TRUST",
+       "COMPETITOR"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        22,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        2,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        1,
+        5,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        9,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.6031746031746031,
+    "size": {
+     "parameters": 30338,
+     "features": 4333
+    },
+    "latency_ms_per_message": 1.0431599997294445
+   }
+  },
+  "tfidf_lr (T5 features and LR, re-tuned per head on dev)": {
+   "move": {
+    "selected_on_dev": {
+     "c": 8.0,
+     "min_df": 2
+    },
+    "dev_macro_f1": 0.8277161395959349,
+    "test": {
+     "macro_f1": 0.7687466800510278,
+     "ci95": [
+      0.6397385090399796,
+      0.8679443899180742
+     ],
+     "accuracy": 0.7833333333333333,
+     "delta_vs_rules": {
+      "point": 0.16826821115150614,
+      "ci95": [
+       -0.002322511817921177,
+       0.3196532529026599
+      ]
+     },
+     "per_class": {
+      "PRICE_POSITION": {
+       "support": 10,
+       "f1": 0.761904761904762,
+       "too_few": false
+      },
+      "PUSHBACK": {
+       "support": 9,
+       "f1": null,
+       "too_few": true
+      },
+      "CONCESSION": {
+       "support": 11,
+       "f1": 0.8695652173913043,
+       "too_few": false
+      },
+      "INFO_REQUEST": {
+       "support": 11,
+       "f1": 0.8181818181818182,
+       "too_few": false
+      },
+      "ACCEPT": {
+       "support": 12,
+       "f1": 0.8799999999999999,
+       "too_few": false
+      },
+      "OTHER": {
+       "support": 7,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "PRICE_POSITION",
+       "PUSHBACK",
+       "CONCESSION",
+       "INFO_REQUEST",
+       "ACCEPT",
+       "OTHER"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        8,
+        1,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        5,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        10,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        9,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        11,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        2,
+        4
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.3601953601953602,
+    "size": {
+     "features": 4333,
+     "classes": 6,
+     "parameters": 26004,
+     "idf_values": 4333,
+     "pickle_bytes": 298841
+    },
+    "train_seconds": 0.2053143000230193,
+    "latency_ms_per_message": 1.281520000581319
+   },
+   "objection": {
+    "selected_on_dev": {
+     "c": 1.0,
+     "min_df": 1
+    },
+    "dev_macro_f1": 0.8346433435034093,
+    "test": {
+     "macro_f1": 0.7828703251635583,
+     "ci95": [
+      0.6110363044704309,
+      0.8909614365508093
+     ],
+     "accuracy": 0.8,
+     "delta_vs_rules": {
+      "point": 0.33281202098231555,
+      "ci95": [
+       0.09681983757307637,
+       0.4513183303045499
+      ]
+     },
+     "per_class": {
+      "NONE": {
+       "support": 25,
+       "f1": 0.7916666666666667,
+       "too_few": false
+      },
+      "BUDGET": {
+       "support": 10,
+       "f1": 0.8421052631578948,
+       "too_few": false
+      },
+      "SCOPE": {
+       "support": 8,
+       "f1": null,
+       "too_few": true
+      },
+      "TIMELINE": {
+       "support": 4,
+       "f1": null,
+       "too_few": true
+      },
+      "PAYMENT_TERMS": {
+       "support": 10,
+       "f1": 0.9523809523809523,
+       "too_few": false
+      },
+      "TRUST": {
+       "support": 2,
+       "f1": null,
+       "too_few": true
+      },
+      "COMPETITOR": {
+       "support": 1,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "NONE",
+       "BUDGET",
+       "SCOPE",
+       "TIMELINE",
+       "PAYMENT_TERMS",
+       "TRUST",
+       "COMPETITOR"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        19,
+        0,
+        2,
+        2,
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        1,
+        5,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        10,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.560646053293112,
+    "size": {
+     "features": 8442,
+     "classes": 7,
+     "parameters": 59101,
+     "idf_values": 8442,
+     "pickle_bytes": 663415
+    },
+    "train_seconds": 0.1515472000464797,
+    "latency_ms_per_message": 1.127784999941165
+   }
+  },
+  "tfidf_nb (same features, multinomial Naive Bayes)": {
+   "move": {
+    "selected_on_dev": {
+     "alpha": 0.01,
+     "min_df": 2
+    },
+    "dev_macro_f1": 0.7750567787332493,
+    "test": {
+     "macro_f1": 0.7302505827505827,
+     "ci95": [
+      0.6035990950961281,
+      0.8329497934651439
+     ],
+     "accuracy": 0.75,
+     "delta_vs_rules": {
+      "point": 0.12977211385106113,
+      "ci95": [
+       -0.024288888940914206,
+       0.27845494470865867
+      ]
+     },
+     "per_class": {
+      "PRICE_POSITION": {
+       "support": 10,
+       "f1": 0.7272727272727272,
+       "too_few": false
+      },
+      "PUSHBACK": {
+       "support": 9,
+       "f1": null,
+       "too_few": true
+      },
+      "CONCESSION": {
+       "support": 11,
+       "f1": 0.7500000000000001,
+       "too_few": false
+      },
+      "INFO_REQUEST": {
+       "support": 11,
+       "f1": 0.7999999999999999,
+       "too_few": false
+      },
+      "ACCEPT": {
+       "support": 12,
+       "f1": 0.9600000000000001,
+       "too_few": false
+      },
+      "OTHER": {
+       "support": 7,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "PRICE_POSITION",
+       "PUSHBACK",
+       "CONCESSION",
+       "INFO_REQUEST",
+       "ACCEPT",
+       "OTHER"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        8,
+        1,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        3,
+        3,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        9,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        8,
+        0,
+        1
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        12,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        1,
+        5
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.384004884004884,
+    "size": {
+     "features": 4333,
+     "classes": 6,
+     "parameters": 26004,
+     "idf_values": 4333,
+     "pickle_bytes": 506736
+    },
+    "train_seconds": 0.03517680009827018,
+    "latency_ms_per_message": 1.4027616668802996
+   },
+   "objection": {
+    "selected_on_dev": {
+     "alpha": 0.1,
+     "min_df": 2
+    },
+    "dev_macro_f1": 0.7529955841985917,
+    "test": {
+     "macro_f1": 0.610251820026256,
+     "ci95": [
+      0.4720396462494203,
+      0.8343675938071053
+     ],
+     "accuracy": 0.7833333333333333,
+     "delta_vs_rules": {
+      "point": 0.1601935158450133,
+      "ci95": [
+       0.03318189430170725,
+       0.3114179912507947
+      ]
+     },
+     "per_class": {
+      "NONE": {
+       "support": 25,
+       "f1": 0.8571428571428571,
+       "too_few": false
+      },
+      "BUDGET": {
+       "support": 10,
+       "f1": 0.7368421052631577,
+       "too_few": false
+      },
+      "SCOPE": {
+       "support": 8,
+       "f1": null,
+       "too_few": true
+      },
+      "TIMELINE": {
+       "support": 4,
+       "f1": null,
+       "too_few": true
+      },
+      "PAYMENT_TERMS": {
+       "support": 10,
+       "f1": 0.888888888888889,
+       "too_few": false
+      },
+      "TRUST": {
+       "support": 2,
+       "f1": null,
+       "too_few": true
+      },
+      "COMPETITOR": {
+       "support": 1,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "NONE",
+       "BUDGET",
+       "SCOPE",
+       "TIMELINE",
+       "PAYMENT_TERMS",
+       "TRUST",
+       "COMPETITOR"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        24,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        2,
+        3,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        8,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.6149425287356322,
+    "size": {
+     "features": 4333,
+     "classes": 7,
+     "parameters": 30338,
+     "idf_values": 4333,
+     "pickle_bytes": 576108
+    },
+    "train_seconds": 0.0321419999236241,
+    "latency_ms_per_message": 1.2768983317073435
+   }
+  },
+  "tfidf_svm (same features, linear SVM)": {
+   "move": {
+    "selected_on_dev": {
+     "c": 2.0,
+     "min_df": 1
+    },
+    "dev_macro_f1": 0.8168949061105922,
+    "test": {
+     "macro_f1": 0.7929894179894181,
+     "ci95": [
+      0.6708848724049099,
+      0.8866008645809368
+     ],
+     "accuracy": 0.8,
+     "delta_vs_rules": {
+      "point": 0.19251094908989652,
+      "ci95": [
+       0.044538752262398576,
+       0.3336989302849252
+      ]
+     },
+     "per_class": {
+      "PRICE_POSITION": {
+       "support": 10,
+       "f1": 0.761904761904762,
+       "too_few": false
+      },
+      "PUSHBACK": {
+       "support": 9,
+       "f1": null,
+       "too_few": true
+      },
+      "CONCESSION": {
+       "support": 11,
+       "f1": 0.8333333333333333,
+       "too_few": false
+      },
+      "INFO_REQUEST": {
+       "support": 11,
+       "f1": 0.8571428571428572,
+       "too_few": false
+      },
+      "ACCEPT": {
+       "support": 12,
+       "f1": 0.9166666666666666,
+       "too_few": false
+      },
+      "OTHER": {
+       "support": 7,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "PRICE_POSITION",
+       "PUSHBACK",
+       "CONCESSION",
+       "INFO_REQUEST",
+       "ACCEPT",
+       "OTHER"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        8,
+        1,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        5,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        10,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        9,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        1,
+        0,
+        11,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        1,
+        5
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.37087912087912084,
+    "size": {
+     "features": 8442,
+     "classes": 6,
+     "parameters": 50658,
+     "idf_values": 8442,
+     "pickle_bytes": 595726
+    },
+    "train_seconds": 0.06306229997426271,
+    "latency_ms_per_message": 1.2090066661282133
+   },
+   "objection": {
+    "selected_on_dev": {
+     "c": 4.0,
+     "min_df": 1
+    },
+    "dev_macro_f1": 0.8775360960234911,
+    "test": {
+     "macro_f1": 0.7851349986688333,
+     "ci95": [
+      0.633019300853262,
+      0.8927089504698199
+     ],
+     "accuracy": 0.8166666666666667,
+     "delta_vs_rules": {
+      "point": 0.3350766944875906,
+      "ci95": [
+       0.11528060541086078,
+       0.4457058217041288
+      ]
+     },
+     "per_class": {
+      "NONE": {
+       "support": 25,
+       "f1": 0.8461538461538461,
+       "too_few": false
+      },
+      "BUDGET": {
+       "support": 10,
+       "f1": 0.8421052631578948,
+       "too_few": false
+      },
+      "SCOPE": {
+       "support": 8,
+       "f1": null,
+       "too_few": true
+      },
+      "TIMELINE": {
+       "support": 4,
+       "f1": null,
+       "too_few": true
+      },
+      "PAYMENT_TERMS": {
+       "support": 10,
+       "f1": 0.9473684210526316,
+       "too_few": false
+      },
+      "TRUST": {
+       "support": 2,
+       "f1": null,
+       "too_few": true
+      },
+      "COMPETITOR": {
+       "support": 1,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "NONE",
+       "BUDGET",
+       "SCOPE",
+       "TIMELINE",
+       "PAYMENT_TERMS",
+       "TRUST",
+       "COMPETITOR"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        22,
+        0,
+        2,
+        0,
+        0,
+        1,
+        0
+       ],
+       [
+        2,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        3,
+        1,
+        4,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        9,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.619047619047619,
+    "size": {
+     "features": 8442,
+     "classes": 7,
+     "parameters": 59101,
+     "idf_values": 8442,
+     "pickle_bytes": 663298
+    },
+    "train_seconds": 0.06720689998473972,
+    "latency_ms_per_message": 1.1401750011524807
+   }
+  },
+  "word_lr (word 1-2-grams only, LR)": {
+   "move": {
+    "selected_on_dev": {
+     "c": 0.5,
+     "min_df": 2
+    },
+    "dev_macro_f1": 0.8104335751394575,
+    "test": {
+     "macro_f1": 0.7528860028860028,
+     "ci95": [
+      0.631901959930611,
+      0.8510224908676921
+     ],
+     "accuracy": 0.75,
+     "delta_vs_rules": {
+      "point": 0.15240753398648121,
+      "ci95": [
+       0.003104727823103363,
+       0.2947731576576781
+      ]
+     },
+     "per_class": {
+      "PRICE_POSITION": {
+       "support": 10,
+       "f1": 0.8571428571428572,
+       "too_few": false
+      },
+      "PUSHBACK": {
+       "support": 9,
+       "f1": null,
+       "too_few": true
+      },
+      "CONCESSION": {
+       "support": 11,
+       "f1": 0.8181818181818182,
+       "too_few": false
+      },
+      "INFO_REQUEST": {
+       "support": 11,
+       "f1": 0.6666666666666666,
+       "too_few": false
+      },
+      "ACCEPT": {
+       "support": 12,
+       "f1": 0.8181818181818182,
+       "too_few": false
+      },
+      "OTHER": {
+       "support": 7,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "PRICE_POSITION",
+       "PUSHBACK",
+       "CONCESSION",
+       "INFO_REQUEST",
+       "ACCEPT",
+       "OTHER"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        9,
+        1,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        5,
+        2,
+        1,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        9,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        3,
+        0,
+        7,
+        0,
+        1
+       ],
+       [
+        0,
+        1,
+        0,
+        2,
+        9,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        1,
+        6
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.37214082214082217,
+    "size": {
+     "features": 1089,
+     "classes": 6,
+     "parameters": 6540,
+     "idf_values": 1089,
+     "pickle_bytes": 79611
+    },
+    "train_seconds": 0.04716880002524704,
+    "latency_ms_per_message": 1.0711816663388163
+   },
+   "objection": {
+    "selected_on_dev": {
+     "c": 8.0,
+     "min_df": 2
+    },
+    "dev_macro_f1": 0.751809468726762,
+    "test": {
+     "macro_f1": 0.6148343105642013,
+     "ci95": [
+      0.48023318113477276,
+      0.8224981388785251
+     ],
+     "accuracy": 0.7833333333333333,
+     "delta_vs_rules": {
+      "point": 0.16477600638295864,
+      "ci95": [
+       0.027733454805596348,
+       0.3188261691053807
+      ]
+     },
+     "per_class": {
+      "NONE": {
+       "support": 25,
+       "f1": 0.830188679245283,
+       "too_few": false
+      },
+      "BUDGET": {
+       "support": 10,
+       "f1": 0.8421052631578948,
+       "too_few": false
+      },
+      "SCOPE": {
+       "support": 8,
+       "f1": null,
+       "too_few": true
+      },
+      "TIMELINE": {
+       "support": 4,
+       "f1": null,
+       "too_few": true
+      },
+      "PAYMENT_TERMS": {
+       "support": 10,
+       "f1": 0.888888888888889,
+       "too_few": false
+      },
+      "TRUST": {
+       "support": 2,
+       "f1": null,
+       "too_few": true
+      },
+      "COMPETITOR": {
+       "support": 1,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "NONE",
+       "BUDGET",
+       "SCOPE",
+       "TIMELINE",
+       "PAYMENT_TERMS",
+       "TRUST",
+       "COMPETITOR"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        22,
+        0,
+        1,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        2,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        1,
+        4,
+        1,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        8,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.6031746031746031,
+    "size": {
+     "features": 1089,
+     "classes": 7,
+     "parameters": 7630,
+     "idf_values": 1089,
+     "pickle_bytes": 88359
+    },
+    "train_seconds": 0.05233060009777546,
+    "latency_ms_per_message": 1.0549350001383573
+   }
+  },
+  "char_lr (char 3-4-grams only, LR)": {
+   "move": {
+    "selected_on_dev": {
+     "c": 8.0,
+     "min_df": 2
+    },
+    "dev_macro_f1": 0.8277161395959349,
+    "test": {
+     "macro_f1": 0.7578625078625079,
+     "ci95": [
+      0.6393655594902398,
+      0.8543284989434369
+     ],
+     "accuracy": 0.7666666666666667,
+     "delta_vs_rules": {
+      "point": 0.15738403896298625,
+      "ci95": [
+       -0.000755019562375128,
+       0.30698664974874335
+      ]
+     },
+     "per_class": {
+      "PRICE_POSITION": {
+       "support": 10,
+       "f1": 0.761904761904762,
+       "too_few": false
+      },
+      "PUSHBACK": {
+       "support": 9,
+       "f1": null,
+       "too_few": true
+      },
+      "CONCESSION": {
+       "support": 11,
+       "f1": 0.7272727272727273,
+       "too_few": false
+      },
+      "INFO_REQUEST": {
+       "support": 11,
+       "f1": 0.8571428571428572,
+       "too_few": false
+      },
+      "ACCEPT": {
+       "support": 12,
+       "f1": 0.923076923076923,
+       "too_few": false
+      },
+      "OTHER": {
+       "support": 7,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "PRICE_POSITION",
+       "PUSHBACK",
+       "CONCESSION",
+       "INFO_REQUEST",
+       "ACCEPT",
+       "OTHER"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        8,
+        1,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        4,
+        2,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        2,
+        8,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        9,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        12,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        1,
+        5
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.3497474747474747,
+    "size": {
+     "features": 3244,
+     "classes": 6,
+     "parameters": 19470,
+     "idf_values": 3244,
+     "pickle_bytes": 220771
+    },
+    "train_seconds": 0.13471999997273088,
+    "latency_ms_per_message": 1.1882266669999808
+   },
+   "objection": {
+    "selected_on_dev": {
+     "c": 1.0,
+     "min_df": 1
+    },
+    "dev_macro_f1": 0.8760780992238794,
+    "test": {
+     "macro_f1": 0.7967827732596798,
+     "ci95": [
+      0.6247052002619229,
+      0.9054723665661498
+     ],
+     "accuracy": 0.8166666666666667,
+     "delta_vs_rules": {
+      "point": 0.3467244690784371,
+      "ci95": [
+       0.11896543722707949,
+       0.4620612641190683
+      ]
+     },
+     "per_class": {
+      "NONE": {
+       "support": 25,
+       "f1": 0.816326530612245,
+       "too_few": false
+      },
+      "BUDGET": {
+       "support": 10,
+       "f1": 0.8421052631578948,
+       "too_few": false
+      },
+      "SCOPE": {
+       "support": 8,
+       "f1": null,
+       "too_few": true
+      },
+      "TIMELINE": {
+       "support": 4,
+       "f1": null,
+       "too_few": true
+      },
+      "PAYMENT_TERMS": {
+       "support": 10,
+       "f1": 0.9523809523809523,
+       "too_few": false
+      },
+      "TRUST": {
+       "support": 2,
+       "f1": null,
+       "too_few": true
+      },
+      "COMPETITOR": {
+       "support": 1,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "NONE",
+       "BUDGET",
+       "SCOPE",
+       "TIMELINE",
+       "PAYMENT_TERMS",
+       "TRUST",
+       "COMPETITOR"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        20,
+        0,
+        2,
+        1,
+        1,
+        1,
+        0
+       ],
+       [
+        2,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        2,
+        1,
+        5,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        10,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.5742296918767507,
+    "size": {
+     "features": 4556,
+     "classes": 7,
+     "parameters": 31899,
+     "idf_values": 4556,
+     "pickle_bytes": 346119
+    },
+    "train_seconds": 0.11037880007643253,
+    "latency_ms_per_message": 1.1543166649062186
+   }
+  },
+  "char_wb_lr (sklearn char_wb 2-5-grams on raw lower-cased text, LR)": {
+   "move": {
+    "selected_on_dev": {
+     "c": 4.0,
+     "min_df": 2
+    },
+    "dev_macro_f1": 0.8269228627123364,
+    "test": {
+     "macro_f1": 0.7480676943592545,
+     "ci95": [
+      0.6185117102396513,
+      0.8501819141133657
+     ],
+     "accuracy": 0.7666666666666667,
+     "delta_vs_rules": {
+      "point": 0.14758922545973285,
+      "ci95": [
+       -0.011970890822809563,
+       0.29870196338255056
+      ]
+     },
+     "per_class": {
+      "PRICE_POSITION": {
+       "support": 10,
+       "f1": 0.761904761904762,
+       "too_few": false
+      },
+      "PUSHBACK": {
+       "support": 9,
+       "f1": null,
+       "too_few": true
+      },
+      "CONCESSION": {
+       "support": 11,
+       "f1": 0.7826086956521738,
+       "too_few": false
+      },
+      "INFO_REQUEST": {
+       "support": 11,
+       "f1": 0.8571428571428572,
+       "too_few": false
+      },
+      "ACCEPT": {
+       "support": 12,
+       "f1": 0.888888888888889,
+       "too_few": false
+      },
+      "OTHER": {
+       "support": 7,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "PRICE_POSITION",
+       "PUSHBACK",
+       "CONCESSION",
+       "INFO_REQUEST",
+       "ACCEPT",
+       "OTHER"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        8,
+        1,
+        0,
+        1,
+        0,
+        0
+       ],
+       [
+        3,
+        4,
+        2,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        9,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        1,
+        1,
+        9,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        12,
+        0
+       ],
+       [
+        0,
+        1,
+        0,
+        0,
+        2,
+        4
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.3531746031746032,
+    "size": {
+     "features": 5992,
+     "classes": 6,
+     "parameters": 35958,
+     "idf_values": 5992,
+     "pickle_bytes": 396480
+    },
+    "train_seconds": 0.17748979991301894,
+    "latency_ms_per_message": 1.1070999995960544
+   },
+   "objection": {
+    "selected_on_dev": {
+     "c": 1.0,
+     "min_df": 2
+    },
+    "dev_macro_f1": 0.8578211860690069,
+    "test": {
+     "macro_f1": 0.838327962764053,
+     "ci95": [
+      0.6560306337825308,
+      0.9413992116175497
+     ],
+     "accuracy": 0.85,
+     "delta_vs_rules": {
+      "point": 0.38826965858281026,
+      "ci95": [
+       0.1682484972869662,
+       0.5138940008529015
+      ]
+     },
+     "per_class": {
+      "NONE": {
+       "support": 25,
+       "f1": 0.8571428571428572,
+       "too_few": false
+      },
+      "BUDGET": {
+       "support": 10,
+       "f1": 0.8421052631578948,
+       "too_few": false
+      },
+      "SCOPE": {
+       "support": 8,
+       "f1": null,
+       "too_few": true
+      },
+      "TIMELINE": {
+       "support": 4,
+       "f1": null,
+       "too_few": true
+      },
+      "PAYMENT_TERMS": {
+       "support": 10,
+       "f1": 0.9523809523809523,
+       "too_few": false
+      },
+      "TRUST": {
+       "support": 2,
+       "f1": null,
+       "too_few": true
+      },
+      "COMPETITOR": {
+       "support": 1,
+       "f1": null,
+       "too_few": true
+      }
+     },
+     "confusion": {
+      "order": [
+       "NONE",
+       "BUDGET",
+       "SCOPE",
+       "TIMELINE",
+       "PAYMENT_TERMS",
+       "TRUST",
+       "COMPETITOR"
+      ],
+      "rows_gold_cols_pred": [
+       [
+        21,
+        0,
+        2,
+        1,
+        1,
+        0,
+        0
+       ],
+       [
+        2,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        1,
+        1,
+        6,
+        0,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        10,
+        0,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "human32_macro_f1": 0.5742296918767507,
+    "size": {
+     "features": 5992,
+     "classes": 7,
+     "parameters": 41951,
+     "idf_values": 5992,
+     "pickle_bytes": 444452
+    },
+    "train_seconds": 0.167591999983415,
+    "latency_ms_per_message": 1.3243116671219468
+   }
+  }
+ },
+ "t5_model": {
+  "hyperparameters": {
+   "word_ngrams": [
+    1,
+    2
+   ],
+   "char_ngrams_in_word": [
+    3,
+    4
+   ],
+   "min_df": 2,
+   "max_features": null,
+   "sublinear_tf": true,
+   "smooth_idf": true,
+   "norm": "l2"
+  },
+  "vocabulary_size": 4333,
+  "word_features": 1089,
+  "char_features": 3244,
+  "idf_values": 4333,
+  "heads": {
+   "move": {
+    "classes": [
+     "ACCEPT",
+     "CONCESSION",
+     "INFO_REQUEST",
+     "OTHER",
+     "PRICE_POSITION",
+     "PUSHBACK"
+    ],
+    "coef_shape": [
+     6,
+     4333
+    ],
+    "parameters": 26004,
+    "solver": "lbfgs",
+    "C": 8.0,
+    "class_weight": "balanced",
+    "penalty": "l2 (scikit-learn default)",
+    "max_iter": 10000,
+    "n_iter": [
+     29
+    ]
+   },
+   "objection": {
+    "classes": [
+     "BUDGET",
+     "COMPETITOR",
+     "NONE",
+     "PAYMENT_TERMS",
+     "SCOPE",
+     "TIMELINE",
+     "TRUST"
+    ],
+    "coef_shape": [
+     7,
+     4333
+    ],
+    "parameters": 30338,
+    "solver": "lbfgs",
+    "C": 8.0,
+    "class_weight": "balanced",
+    "penalty": "l2 (scikit-learn default)",
+    "max_iter": 10000,
+    "n_iter": [
+     30
+    ]
+   }
+  },
+  "total_parameters_both_heads": 56342,
+  "train_seconds_both_heads": 0.33509519998915493,
+  "export_json_bytes": 362773
+ },
+ "distributions": {
+  "train": {
+   "move": {
+    "OTHER": 16,
+    "PUSHBACK": 33,
+    "INFO_REQUEST": 48,
+    "PRICE_POSITION": 28,
+    "CONCESSION": 16,
+    "ACCEPT": 39
+   },
+   "objection": {
+    "NONE": 73,
+    "SCOPE": 16,
+    "TRUST": 23,
+    "BUDGET": 21,
+    "PAYMENT_TERMS": 15,
+    "TIMELINE": 20,
+    "COMPETITOR": 12
+   }
+  },
+  "dev": {
+   "move": {
+    "OTHER": 10,
+    "ACCEPT": 13,
+    "INFO_REQUEST": 10,
+    "PRICE_POSITION": 12,
+    "CONCESSION": 7,
+    "PUSHBACK": 8
+   },
+   "objection": {
+    "NONE": 26,
+    "BUDGET": 12,
+    "SCOPE": 3,
+    "TRUST": 1,
+    "TIMELINE": 8,
+    "PAYMENT_TERMS": 5,
+    "COMPETITOR": 5
+   }
+  },
+  "test": {
+   "move": {
+    "PUSHBACK": 9,
+    "PRICE_POSITION": 10,
+    "OTHER": 7,
+    "INFO_REQUEST": 11,
+    "CONCESSION": 11,
+    "ACCEPT": 12
+   },
+   "objection": {
+    "BUDGET": 10,
+    "NONE": 25,
+    "PAYMENT_TERMS": 10,
+    "SCOPE": 8,
+    "TIMELINE": 4,
+    "TRUST": 2,
+    "COMPETITOR": 1
+   }
+  },
+  "human32": {
+   "move": {
+    "INFO_REQUEST": 7,
+    "PRICE_POSITION": 9,
+    "ACCEPT": 5,
+    "PUSHBACK": 4,
+    "OTHER": 3,
+    "CONCESSION": 4
+   },
+   "objection": {
+    "NONE": 15,
+    "PAYMENT_TERMS": 8,
+    "BUDGET": 3,
+    "SCOPE": 1,
+    "TRUST": 2,
+    "TIMELINE": 3
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+flowchart TD
+  S0["Welcome<br/>deal setup or 'Try a sample conversation'"] --> S1
+  S1["S1 Input<br/>screenshots, .eml/.txt, paste"] --> S2["S2 Extracting<br/>on-device OCR / email parse"]
+  S2 --> S3["S3 Review<br/>fix senders, confirm amounts<br/>(confirmation gate)"]
+  S3 --> S4["S4 Understand<br/>move, objection, evidence<br/>(rules, in a Web Worker)"]
+  S4 --> S5["S5 Playbook<br/>2-4 ranked replies, if-then tree,<br/>trade, walk-away, client's view"]
+  S5 --> S6["S6 Why this?<br/>trace drawer with labels"]
+  S5 --> S7["S7 Draft<br/>template + checkDraft"]
+  S7 -- "optional: Improve wording" --> W["Worker /v1/draft<br/>(structured brief)"]
+  W -- "checked draft or template fallback" --> S7
