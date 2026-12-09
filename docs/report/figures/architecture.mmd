@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph DEV["User's device (browser, PWA)"]
+    direction TB
+    UI["apps/app<br/>React 19 + Vite PWA<br/>S1-S7 screens"]
+    OCRW["OCR Web Worker<br/>tesseract.js 7 (eng + hin)"]
+    ANW["Analyser Web Worker<br/>packages/analyser (rules)"]
+    ENG["packages/engine<br/>exact BigInt ladder"]
+    PLN["packages/planner<br/>options, templates, checkDraft"]
+    THR["packages/thread<br/>state, playbook, client view"]
+    EXP["packages/explain<br/>traces + 5 labels"]
+    IDB[("IndexedDB<br/>deal form + draft only")]
+    SW["Service worker<br/>precache (offline)"]
+    UI --> OCRW
+    UI --> ANW
+    UI --> THR
+    THR --> PLN
+    PLN --> ENG
+    THR --> EXP
+    UI --> IDB
+    UI -.-> SW
+  end
+  subgraph CF["Cloudflare"]
+    direction TB
+    PAGES1["Pages: molbhav-app<br/>static files + CSP"]
+    PAGES2["Pages: molbhav-es8<br/>Astro landing site"]
+    WK["Worker: molbhav-worker<br/>POST /v1/draft, GET /health"]
+    AI["Workers AI<br/>granite-4.0-h-micro"]
+    WK --> AI
+  end
+  PAGES1 -- "HTML/JS/CSS" --> UI
+  UI -- "opt-in: structured brief only (<= 1 KiB)" --> WK
+  WK -- "checked draft or fallback: template" --> UI
